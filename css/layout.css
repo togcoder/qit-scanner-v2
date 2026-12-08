@@ -1,0 +1,548 @@
+/* App Container */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 1760px;
+    margin: 0 auto;
+    padding: 0 var(--space-md) 36px;
+}
+
+/* Header */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0 8px;
+    background: var(--bg-surface);
+    backdrop-filter: none;
+    border-bottom: 1px solid var(--border-color);
+    gap: 8px;
+}
+
+.header-main-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+.qit-logo-small {
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qit-logo-small:hover {
+    transform: scale(1.06);
+}
+
+.logo-svg {
+    width: 100%;
+    height: 100%;
+}
+
+.brand-text h1 {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    background: var(--surface);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.light-theme .brand-text h1,
+[data-theme="light"] .brand-text h1 {
+    background: var(--surface);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand-sub {
+    font-size: 9px;
+    color: var(--text-muted);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-family: var(--font-mono);
+}
+
+/* ── FOSTER BRAND LOCKUP (A8031 - 0.5A CLEAR SPACE STANDARD) ── */
+.brand-divider {
+    width: 1px;
+    height: 26px;
+    margin: 0 4px;
+    background: var(--surface);
+    flex-shrink: 0;
+}
+
+.foster-lockup {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+/* Khoảng đệm an toàn tuyệt đối 0.5A (9px mỗi cạnh khi A = 18px) */
+.foster-clear-zone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--foster-a) * 0.5); /* 9px khi A = 18px */
+    color: #ffffff; /* Mặc định Dark Mode */
+    flex-shrink: 0;
+    transition: color 0.15s ease;
+}
+
+.foster-logo-svg {
+    height: var(--foster-a);
+    width: auto; /* Tự giữ đúng tỷ lệ 7.215 : 1 (~129.9px) */
+    display: block;
+    shape-rendering: geometricPrecision;
+}
+
+.foster-slogan {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    padding-left: 2px;
+}
+
+body.light-theme .foster-clear-zone,
+[data-theme="light"] .foster-clear-zone,
+body.light-mode .foster-clear-zone {
+    color: var(--foster-blue);
+}
+
+body.light-theme .foster-slogan,
+[data-theme="light"] .foster-slogan,
+body.light-mode .foster-slogan {
+    color: #475569;
+}
+
+@media (max-width: 1520px) {
+    .foster-slogan {
+        display: none;
+    }
+}
+
+@media (max-width: 1280px) {
+    .brand-text .brand-sub {
+        display: none;
+    }
+    .header-main-bar {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+}
+
+/* Navigation Tabs Bar */
+.header-nav-bar {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.header-nav-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.header-nav {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-surface-elevated);
+    padding: 3px 5px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    gap: 3px;
+    max-width: 100%;
+}
+
+.nav-tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    border-radius: var(--btn-radius-sm);
+    cursor: pointer;
+    transition: var(--btn-transition);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    user-select: none;
+}
+
+.nav-tab:hover:not(.active) {
+    color: var(--text-main);
+    background: var(--surface3);
+}
+
+.nav-tab:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.nav-tab:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+.nav-tab.active {
+    background: var(--foster-blue);
+    color: #ffffff;
+    border-color: #004c87;
+    box-shadow: none;
+}
+
+.nav-count-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    background: rgba(4, 18, 27, 0.25);
+    color: inherit;
+}
+
+.nav-tab:not(.active) .nav-count-badge {
+    background: var(--accent-subtle-bg);
+    color: var(--accent-ink);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: none;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+
+.lang-select {
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 9px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-surface-elevated);
+    color: var(--text-main);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Status Bar */
+.app-statusbar {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 7px 14px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-color);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    margin-bottom: 4px;
+}
+
+.sb-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sb-val {
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.sb-right {
+    margin-left: auto;
+}
+
+.sb-dot-pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    animation: qitPulse 1.8s infinite;
+}
+
+@keyframes qitPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(0.85); }
+}
+
+/* Setup Screen */
+.setup-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg) 0;
+    min-height: calc(100vh - 150px);
+}
+
+.setup-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+    width: 100%;
+    max-width: 760px;
+    box-shadow: none;
+    text-align: center;
+}
+
+.setup-header h2 {
+    font-size: 19px;
+    font-weight: 900;
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+}
+
+.setup-header p {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}
+
+.drop-zone {
+    border: 2px dashed rgba(64, 137, 193, 0.4);
+    border-radius: var(--radius-md);
+    padding: 32px 24px;
+    background: rgba(0, 98, 172, 0.03);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.drop-zone:hover, .drop-zone-active, .drop-zone.drag-over {
+    border-color: var(--foster-blue);
+    background: rgba(0, 98, 172, 0.08);
+    box-shadow: none;
+    transform: translateY(-1px);
+}
+
+.drop-zone-active .drop-zone-icon,
+.drop-zone.drag-over .drop-zone-icon {
+    transform: scale(1.12) translateY(-2px);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.drop-zone-icon {
+    font-size: 42px;
+    margin-bottom: 8px;
+    transition: transform 0.2s ease;
+}
+
+.drop-zone-text {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.drop-zone-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.file-input-hidden {
+    display: none;
+}
+
+.file-list-preview {
+    margin: 14px 0;
+    max-height: 170px;
+    overflow-y: auto;
+}
+
+/* Tab Panes */
+.tab-pane {
+    padding: 14px 0;
+}
+
+.tab-pane.active {
+    display: block;
+    animation: tabContentEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tabContentEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Three-region shell; workspace scrolling also handles Windows display scaling. */
+html, body { width: 100%; height: 100%; overflow: hidden; }
+.app-container {
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    grid-template-rows: var(--header-h) minmax(0, 1fr) var(--status-h);
+    grid-template-areas: 'header header' 'rail workspace' 'status status';
+    height: 100dvh; min-height: 0; max-width: none; padding: 0; margin: 0;
+}
+.app-header { grid-area: header; position: relative; padding: 0 16px; gap: 0; min-width: 0; }
+.header-main-bar { height: 100%; flex-wrap: nowrap; gap: 12px; }
+.header-brand { flex-shrink: 1; gap: 8px; overflow: hidden; }
+.brand-text h1, body.light-theme .brand-text h1 { background: none; color: var(--ink); -webkit-text-fill-color: currentColor; font-size: 13px; white-space: nowrap; letter-spacing: .04em; }
+.brand-sub { display: none; }
+.qit-logo-small { width: 28px; height: 28px; flex-shrink: 0; }
+.brand-divider { height: 24px; }
+.foster-lockup { flex-shrink: 0; }
+.foster-logo-svg { height: var(--foster-a); width: auto; max-width: 120px; color: var(--accent); }
+.foster-clear-zone { padding: 0 calc(var(--foster-a) * .5); }
+.foster-slogan { font-size: 9px; line-height: 1.1; color: var(--ink-2); }
+.header-actions { flex-wrap: nowrap; gap: 8px; }
+.header-util-group, .header-workflow-group { gap: 4px; }
+.header-actions .btn { font-size: 12px; padding: 4px 8px; min-height: 30px; }
+.header-actions .btn-icon { width: 30px; height: 30px; padding: 4px; }
+.lang-select { min-height: 30px; font-size: 12px; }
+.navigation-rail { grid-area: rail; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 16px 8px; background: var(--surface); border-right: 1px solid var(--line); border-bottom: none; overflow: auto; }
+.navigation-rail .nav-tab { display: flex; align-items: center; justify-content: flex-start; gap: 10px; flex: 0 0 auto; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 4px; color: var(--ink-2); background: transparent; font-size: 12px; font-weight: 600; text-align: left; white-space: normal; }
+.navigation-rail .nav-tab.active { background: var(--accent-soft); color: var(--accent); box-shadow: inset 2px 0 var(--accent); }
+.navigation-rail .nav-tab:hover { background: var(--surface-3); }
+.navigation-rail .nav-tab::after { display: none; }
+.setup-screen, .main-app-screen { grid-area: workspace; overflow: auto; min-width: 0; min-height: 0; padding: clamp(12px, 1.5vw, 24px); }
+.setup-screen { align-items: flex-start; min-height: 0; }
+.setup-card { max-width: 800px; padding: clamp(16px, 2vw, 28px); margin: auto; }
+.drop-zone { padding: 20px 16px; border-color: var(--line-strong); background: var(--surface-2); }
+.drop-zone:hover { background: var(--accent-soft); box-shadow: none; transform: none; }
+.tab-pane { padding: 0; min-width: 0; }
+.app-statusbar { grid-area: status; display: flex; height: 24px; min-height: 24px; padding: 0 12px; margin: 0; gap: 16px; border-top: 1px solid var(--line); border-bottom: 0; background: var(--surface); overflow: hidden; white-space: nowrap; font-size: 10px; }
+.sb-item { flex-shrink: 0; }
+.sb-dot-pulse { animation: none; background: var(--st-good); box-shadow: none; }
+.modal { padding: 16px; overflow: auto; }
+.modal-content { max-height: calc(100dvh - 32px); overflow: auto; max-width: min(1100px, calc(100vw - 32px)); }
+.modal-body { min-height: 0; overflow: auto; }
+.table-wrapper { max-width: 100%; overflow: auto; }
+@media (max-width: 1280px) {
+    :root { --rail-w: 56px; }
+    .navigation-rail { padding: 12px 4px; }
+    .navigation-rail .nav-tab { justify-content: center; padding: 10px; }
+    .navigation-rail .nav-tab > span { display: none; }
+    .navigation-rail .nav-count-badge { position: absolute; right: 2px; top: 0; }
+    .header-actions { gap: 4px; }
+    .header-workflow-group .btn { max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 760px) {
+    .app-header { padding: 0 8px; }
+    .brand-text, .brand-divider, .header-workflow-group { display: none; }
+    .header-actions { margin-left: auto; }
+    .foster-logo-svg { max-width: 96px; }
+    .setup-screen, .main-app-screen { padding: 8px; }
+}
+
+/* Header Action Groups */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+
+.header-util-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 6px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+
+.header-workflow-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+
+.scan-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--accent-cyan);
+}
+
+.input-glow-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-glow-wrapper input {
+    width: 100%;
+    padding: 15px 44px 15px 18px;
+    font-size: clamp(17px, 1.5vw, 23px);
+    font-weight: 800;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+    color: var(--text-main);
+    background: var(--bg-surface-elevated);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    outline: none;
+    transition: all 0.18s ease;
+}
+
+.input-glow-wrapper input:focus {
+    border-color: var(--foster-blue);
+    box-shadow: none;
+}
+
+.scan-icon-indicator {
+    position: absolute;
+    right: 16px;
+    font-size: 18px;
+    pointer-events: none;
+}
+
+
+.navigation-rail { border-radius: 0; }
+.foster-slogan { display: block !important; }

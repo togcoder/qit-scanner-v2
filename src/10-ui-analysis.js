@@ -26,14 +26,14 @@ function renderAnalysisDashboard() {
 
     subnav.innerHTML = `
         <div class="analysis-subnav-bar">
-            <button class="analysis-subnav-btn ${currentAnalysisWorkspace === 'pareto' ? 'active' : ''}" onclick="switchAnalysisWorkspace('pareto')">
-                <span>📊</span> ${_t('1. TỔNG QUAN & PARETO')}
+            <button class="analysis-subnav-btn ${currentAnalysisWorkspace === 'pareto' ? 'active' : ''}" data-qit-click="a91">
+                <span></span> ${_t('1. TỔNG QUAN & PARETO')}
             </button>
-            <button class="analysis-subnav-btn ${currentAnalysisWorkspace === 'matrix' ? 'active' : ''}" onclick="switchAnalysisWorkspace('matrix')">
-                <span>🧩</span> ${_t('2. MA TRẬN ĐA LƯỢT')}
+            <button class="analysis-subnav-btn ${currentAnalysisWorkspace === 'matrix' ? 'active' : ''}" data-qit-click="a92">
+                <span></span> ${_t('2. MA TRẬN ĐA LƯỢT')}
             </button>
-            <button class="analysis-subnav-btn ${currentAnalysisWorkspace === 'timeline' ? 'active' : ''}" onclick="switchAnalysisWorkspace('timeline')">
-                <span>🕒</span> ${_t('3. THỜI GIAN & CA KÍP')}
+            <button class="analysis-subnav-btn ${currentAnalysisWorkspace === 'timeline' ? 'active' : ''}" data-qit-click="a93">
+                <span></span> ${_t('3. THỜI GIAN & CA KÍP')}
             </button>
         </div>
     `;
@@ -49,23 +49,23 @@ function renderAnalysisDashboard() {
         subnav.style.display = 'none';
         contentContainer.innerHTML = `
             <div class="card" style="padding:48px 24px; text-align:center; max-width:680px; margin:20px auto;">
-                <div style="font-size:48px; margin-bottom:14px;">📊</div>
+                <div style="font-size:48px; margin-bottom:14px;"></div>
                 <h3 style="font-size:17px; font-weight:900; margin:0 0 8px; color:var(--text-main);">${_t('CHƯA CÓ DỮ LIỆU PHÂN TÍCH CHẤT LƯỢNG')}</h3>
                 <p style="font-size:12.5px; color:var(--text-muted); line-height:1.6; margin:0 auto 24px;">
                     ${_t('Tính năng Phân Tích Chất Lượng (Pareto 80/20, Ma Trận Đa Lượt Đo, Diễn Biến Sản Xuất) cần dữ liệu từ các tệp nhật ký đo Klippel (Summary .txt / .log).')}
                 </p>
                 <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap;">
-                    <button class="btn btn-primary" onclick="loadBuiltInDemoKlippelLogs()" style="padding:10px 22px; font-weight:800; font-size:13.5px; display:inline-flex; align-items:center; gap:8px;">
-                        <span>🧪</span> <span>${_t('Nạp Bộ Dữ Liệu Mẫu Klippel (3 Trạm · 3 Ca)')}</span>
+                    <button class="btn btn-primary" data-qit-click="a9" style="padding:10px 22px; font-weight:800; font-size:13.5px; display:inline-flex; align-items:center; gap:8px;">
+                        <span></span> <span>${_t('Nạp Bộ Dữ Liệu Mẫu Klippel (3 Trạm · 3 Ca)')}</span>
                     </button>
-                    <button class="btn btn-outline" onclick="startFastDirectoryScan()" style="padding:10px 20px; font-weight:700; font-size:13.5px; display:inline-flex; align-items:center; gap:8px;">
-                        <span>📁</span> <span>${_t('Quét Thư Mục Summary')}</span>
+                    <button class="btn btn-outline" data-qit-click="a94" style="padding:10px 20px; font-weight:700; font-size:13.5px; display:inline-flex; align-items:center; gap:8px;">
+                        <span></span> <span>${_t('Quét Thư Mục Summary')}</span>
                     </button>
-                    <button class="btn btn-outline" onclick="document.getElementById('file-input').click()" style="padding:10px 20px; font-size:13.5px; display:inline-flex; align-items:center; gap:8px;">
-                        <span>📄</span> <span>${_t('Chọn Tệp Riêng Lẻ')}</span>
+                    <button class="btn btn-outline" data-qit-click="a20" style="padding:10px 20px; font-size:13.5px; display:inline-flex; align-items:center; gap:8px;">
+                        <span></span> <span>${_t('Chọn Tệp Riêng Lẻ')}</span>
                     </button>
-                    <button class="btn btn-secondary" onclick="switchTab('audit')" style="padding:10px 20px; font-size:13.5px; display:inline-flex; align-items:center; gap:8px;">
-                        <span>🎯</span> <span>${_t('Sang Kiểm Tra Danh Sách (Không cần log)')}</span>
+                    <button class="btn btn-secondary" data-qit-click="a1" style="padding:10px 20px; font-size:13.5px; display:inline-flex; align-items:center; gap:8px;">
+                        <span></span> <span>${_t('Sang Kiểm Tra Danh Sách (Không cần log)')}</span>
                     </button>
                 </div>
             </div>
@@ -95,12 +95,12 @@ function renderWorkspace1_Pareto(container) {
             <div class="card" style="padding:16px 18px; margin-bottom:16px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
                     <div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--text-muted);">
-                        🔥 ${_t('TOP 5 NGUYÊN NHÂN LỖI LỚN NHẤT (PARETO SUMMARY)')}
+                         ${_t('TOP 5 NGUYÊN NHÂN LỖI LỚN NHẤT (PARETO SUMMARY)')}
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <button class="btn btn-sm btn-outline-danger" onclick="copyAllDefectSNs()">📋 ${_t('Copy Tất Cả Mã Lỗi')}</button>
-                        <button class="btn btn-sm btn-outline" onclick="exportKPIStandaloneHTML()">📤 ${_t('Xuất Báo Cáo HTML')}</button>
-                        <button class="btn btn-sm btn-secondary" onclick="exportParetoExcel()">📥 ${_t('Xuất Excel Pareto')}</button>
+                        <button class="btn btn-sm btn-outline-danger" data-qit-click="a70"> ${_t('Copy Tất Cả Mã Lỗi')}</button>
+                        <button class="btn btn-sm btn-outline" data-qit-click="a95"> ${_t('Xuất Báo Cáo HTML')}</button>
+                        <button class="btn btn-sm btn-secondary" data-qit-click="a96"> ${_t('Xuất Excel Pareto')}</button>
                     </div>
                 </div>
                 <div class="pareto-bars-stack">
@@ -108,7 +108,7 @@ function renderWorkspace1_Pareto(container) {
         topDefects.forEach((item, idx) => {
             const color = colors[idx % colors.length];
             topBarsHtml += `
-                <div class="pareto-bar-row" onclick="openDrilldownModal('${escapeHtml(item.rawName)}')" title="${_t('Xem danh sách PCS dính lỗi:')} ${escapeHtml(item.mappedName)}">
+                <div class="pareto-bar-row" data-qit-click="a97" data-qit-arg-0="${escapeHtml(item.rawName)}" title="${_t('Xem danh sách PCS dính lỗi:')} ${escapeHtml(item.mappedName)}">
                     <span class="pareto-bar-label" style="color:${color};">#${idx + 1} ${escapeHtml(item.mappedName)}</span>
                     <div class="pareto-bar-track">
                         <div class="pareto-bar-fill" style="width:${Math.min(item.pctOfDefects, 100)}%; background:${color};"></div>
@@ -122,7 +122,7 @@ function renderWorkspace1_Pareto(container) {
 
     container.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:16px;">
-            ${analysisData.noTimestamp ? `<div class="card" style="background:rgba(245,158,11,0.15); border-color:rgba(245,158,11,0.4); color:#fbbf24; padding:10px 14px; font-size:12.5px; font-weight:700;">⚠️ ${_t('Tệp không có cột thời gian — FPY và Biểu đồ theo giờ không khả dụng')}</div>` : ''}
+            ${analysisData.noTimestamp ? `<div class="card" style="background:rgba(245,158,11,0.15); border-color:rgba(245,158,11,0.4); color:#fbbf24; padding:10px 14px; font-size:12.5px; font-weight:700;"> ${_t('Tệp không có cột thời gian — FPY và Biểu đồ theo giờ không khả dụng')}</div>` : ''}
 
             <!-- 6 Thẻ KPI Vàng -->
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
@@ -146,8 +146,8 @@ function renderWorkspace1_Pareto(container) {
                     <div class="kpi-val" style="color:#f59e0b;">${analysisData.noTimestamp ? '—' : analysisData.retestCount.toLocaleString()}</div>
                     <div style="font-size:10px; color:var(--text-muted);">${_t('Sản phẩm đo > 1 lần')}</div>
                 </div>
-                <div class="kpi-card" style="cursor:pointer;" onclick="openDrilldownModal('ALL_FAIL')" title="${_t('Nhấp để xem toàn bộ danh sách PCS lỗi')}">
-                    <div class="kpi-label">${_t('SẢN PHẨM LỖI (NG) 🔍')}</div>
+                <div class="kpi-card" style="cursor:pointer;" data-qit-click="a98" title="${_t('Nhấp để xem toàn bộ danh sách PCS lỗi')}">
+                    <div class="kpi-label">${_t('SẢN PHẨM LỖI (NG) ')}</div>
                     <div class="kpi-val" style="color:#ef4444;">${analysisData.failCount.toLocaleString()}</div>
                     <div style="font-size:10px; color:var(--text-muted);">${_t('Click xem danh sách')}</div>
                 </div>
@@ -166,21 +166,21 @@ function renderWorkspace1_Pareto(container) {
                 <div class="card" style="padding:18px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
                         <h4 style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin:0;">
-                            ${_t('📈 BIỂU ĐỒ PARETO LỖI 80/20 · DUAL AXIS')}
+                            ${_t(' BIỂU ĐỒ PARETO LỖI 80/20 · DUAL AXIS')}
                         </h4>
                         <div style="display:flex; gap:12px; font-size:10px; color:var(--text-sub); font-family:var(--font-mono);">
                             <span>${_t('■ SỐ LỖI')}</span><span style="color:var(--accent-ink);">${_t('— % LUỸ KẾ')}</span><span style="color:#ef4444;">-- 80%</span>
                         </div>
                     </div>
                     <div style="position:relative; height:300px; width:100%;">
-                        <canvas id="pareto-chart-canvas"></canvas>
+                        <div id="pareto-chart-canvas" class="qit-chart"></div>
                     </div>
                 </div>
 
                 <div class="card" style="padding:18px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                         <h4 style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin:0;">
-                            ${_t('📋 BẢNG LỖI · DRILLDOWN CHI TIẾT')}
+                            ${_t(' BẢNG LỖI · DRILLDOWN CHI TIẾT')}
                         </h4>
                         <span style="font-size:11px; color:var(--text-muted);">${_t('{0} danh mục', analysisData.errorPareto.length)}</span>
                     </div>
@@ -215,9 +215,9 @@ function renderFlagZoneChips() {
     flagZones.forEach((fz, idx) => {
         html += `
             <div style="background:rgba(0,98,172,0.1); border:1px solid rgba(0,98,172,0.32); border-radius:8px; padding:6px 12px; font-size:12px; display:flex; align-items:center; gap:8px;">
-                <span style="font-family:var(--font-mono); font-weight:700; color:var(--accent-blue);">⏰ ${escapeHtml(fz.time)}</span>
+                <span style="font-family:var(--font-mono); font-weight:700; color:var(--accent-blue);"> ${escapeHtml(fz.time)}</span>
                 <span style="font-weight:600; color:var(--text-main);">${escapeHtml(fz.label)}</span>
-                <button onclick="removeFlagZone(${idx})" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:13px;" title="${_t('Xóa mốc')}">✕</button>
+                <button data-qit-click="a99" data-qit-arg-0="${idx}" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:13px;" title="${_t('Xóa mốc')}">✕</button>
             </div>
         `;
     });
@@ -226,7 +226,7 @@ function renderFlagZoneChips() {
 
 function promptAddNewFlagZone() {
     openAppDialog({
-        title: _t('🚩 Ghi Nhận Cột Mốc Sự Kiện Kỹ Thuật'),
+        title: _t(' Ghi Nhận Cột Mốc Sự Kiện Kỹ Thuật'),
         message: _t('Nhập nội dung can thiệp kỹ thuật trong ca sản xuất (VD: Đổi lô cuộn dây, Thay Jig gá, Hiệu chuẩn Mic đo):'),
         showInput: true,
         inputPlaceholder: _t('VD: Thay Jig trạm SAS208-01 / Đổi lô màng loa...'),
@@ -314,16 +314,16 @@ function renderWorkspace2_Matrix(container) {
                     } else if (result.pass) {
                         const countTag = result.count > 1 ? `<span style="font-size:10px; opacity:0.8;"> (${result.count}x)</span>` : '';
                         matrixTableHtml += `
-                            <td style="text-align:center; cursor:pointer;" onclick="openMatrixDetailModal('${escapeHtml(row.sn)}', '${escapeHtml(r.id)}')" title="${_t('Nhấp xem chi tiết')} (${result.count} ${_t('lần đo trong lượt này')}) | ${_t('Giờ')}: ${result.timestamp}">
-                                <span class="badge-pill badge-pass">PASS${countTag} 🔍</span>
+                            <td style="text-align:center; cursor:pointer;" data-qit-click="a100" data-qit-arg-0="${escapeHtml(row.sn)}" data-qit-arg-1="${escapeHtml(r.id)}" title="${_t('Nhấp xem chi tiết')} (${result.count} ${_t('lần đo trong lượt này')}) | ${_t('Giờ')}: ${result.timestamp}">
+                                <span class="badge-pill badge-pass">PASS${countTag} </span>
                             </td>
                         `;
                     } else {
                         const errName = result.errors.length > 0 ? result.errors.join(', ') : 'FAIL';
                         const countTag = result.count > 1 ? `<span style="font-size:10px; opacity:0.8;"> (${result.count}x)</span>` : '';
                         matrixTableHtml += `
-                            <td style="text-align:center; cursor:pointer;" onclick="openMatrixDetailModal('${escapeHtml(row.sn)}', '${escapeHtml(r.id)}')" title="${_t('Nhấp xem chi tiết')} (${result.count} ${_t('lần đo trong lượt này')}) | ${_t('Lỗi')}: ${escapeHtml(errName)}">
-                                <span class="badge-pill badge-fail" style="max-width:140px; overflow:hidden; text-overflow:ellipsis; display:inline-block; vertical-align:middle;">❌ ${escapeHtml(errName)}${countTag} 🔍</span>
+                            <td style="text-align:center; cursor:pointer;" data-qit-click="a100" data-qit-arg-0="${escapeHtml(row.sn)}" data-qit-arg-1="${escapeHtml(r.id)}" title="${_t('Nhấp xem chi tiết')} (${result.count} ${_t('lần đo trong lượt này')}) | ${_t('Lỗi')}: ${escapeHtml(errName)}">
+                                <span class="badge-pill badge-fail" style="max-width:140px; overflow:hidden; text-overflow:ellipsis; display:inline-block; vertical-align:middle;"> ${escapeHtml(errName)}${countTag} </span>
                             </td>
                         `;
                     }
@@ -345,26 +345,26 @@ function renderWorkspace2_Matrix(container) {
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
                     <div>
                         <h3 style="font-size:15px; font-weight:900; margin:0; display:flex; align-items:center; gap:8px;">
-                            <span>🧩</span> ${_t('MA TRẬN ĐA LƯỢT ĐO & BIẾN ĐỔI CHẤT LƯỢNG (MULTI-RUN MATRIX)')}
+                            <span></span> ${_t('MA TRẬN ĐA LƯỢT ĐO & BIẾN ĐỔI CHẤT LƯỢNG (MULTI-RUN MATRIX)')}
                         </h3>
                         <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
                             ${_t('Theo dõi sự thay đổi phán định của từng PCS qua các trạm/lượt đo. Click vào ô bất kỳ để xem chi tiết riêng lượt đó.')}
                         </div>
                     </div>
                     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                        <select class="settings-select" style="font-weight:700; font-size:12px;" onchange="onMatrixEvalModeChange(this.value)" title="${_t('Chọn quy tắc lấy kết quả phán định')}">
-                            <option value="LAST" ${matrixEvalMode === 'LAST' ? 'selected' : ''}>${_t('🏁 Lấy KQ Lần Cuối (Final)')}</option>
-                            <option value="FIRST" ${matrixEvalMode === 'FIRST' ? 'selected' : ''}>${_t('⚡ Lấy KQ Lần Đầu (FPY)')}</option>
+                        <select class="settings-select" style="font-weight:700; font-size:12px;" data-qit-change="a101" title="${_t('Chọn quy tắc lấy kết quả phán định')}">
+                            <option value="LAST" ${matrixEvalMode === 'LAST' ? 'selected' : ''}>${_t(' Lấy KQ Lần Cuối (Final)')}</option>
+                            <option value="FIRST" ${matrixEvalMode === 'FIRST' ? 'selected' : ''}>${_t(' Lấy KQ Lần Đầu (FPY)')}</option>
                         </select>
-                        <select class="settings-select" style="font-weight:700; font-size:12px;" onchange="onMatrixFilterChange(this.value)">
+                        <select class="settings-select" style="font-weight:700; font-size:12px;" data-qit-change="a102">
                             <option value="ALL" ${matrixFilterStatus === 'ALL' ? 'selected' : ''}>${_t('Tất cả trạng thái')}</option>
                             <option value="FAIL" ${matrixFilterStatus === 'FAIL' ? 'selected' : ''}>${_t('Chỉ PCS dính lỗi (FAIL)')}</option>
-                            <option value="CHANGED" ${matrixFilterStatus === 'CHANGED' ? 'selected' : ''}>${_t('PCS bị đổi kết quả (PASS ↔ FAIL)')}</option>
+                            <option value="CHANGED" ${matrixFilterStatus === 'CHANGED' ? 'selected' : ''}>${_t('PCS bị đổi kết quả (PASS  FAIL)')}</option>
                             <option value="RETEST" ${matrixFilterStatus === 'RETEST' ? 'selected' : ''}>${_t('PCS đo lại nhiều lần (Retest)')}</option>
                         </select>
-                        <input type="text" placeholder="${_t('🔍 Tìm Serial Number...')}" value="${escapeHtml(matrixSearchKeyword)}" class="settings-input" style="width:180px; font-size:12px;" oninput="onMatrixSearchInput(this.value)">
-                        <button class="btn btn-sm btn-outline" onclick="exportMatrixStandaloneHTML()">📤 ${_t('Xuất Ma Trận HTML')}</button>
-                        <button class="btn btn-sm btn-secondary" onclick="exportMatrixExcel()">📥 ${_t('Xuất Excel Ma Trận')}</button>
+                        <input type="text" placeholder="${_t(' Tìm Serial Number...')}" value="${escapeHtml(matrixSearchKeyword)}" class="settings-input" style="width:180px; font-size:12px;" data-qit-input="a103">
+                        <button class="btn btn-sm btn-outline" data-qit-click="a104"> ${_t('Xuất Ma Trận HTML')}</button>
+                        <button class="btn btn-sm btn-secondary" data-qit-click="a105"> ${_t('Xuất Excel Ma Trận')}</button>
                     </div>
                 </div>
 
@@ -400,7 +400,7 @@ function renderWorkspace2_Matrix(container) {
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h3 style="font-size:15px; font-weight:900; margin:0; display:flex; align-items:center; gap:8px;">
-                            <span>🔗</span> ${_t('MA TRẬN TƯƠNG QUAN LỖI CHÉO (DEFECT CO-OCCURRENCE MATRIX)')}
+                            <span></span> ${_t('MA TRẬN TƯƠNG QUAN LỖI CHÉO (DEFECT CO-OCCURRENCE MATRIX)')}
                         </h3>
                         <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
                             ${_t('Phân tích xác suất các lỗi xảy ra đồng thời trên cùng 1 con hàng (Giúp phân biệt nguyên nhân Cơ khí vs Điện tử).')}
@@ -417,7 +417,7 @@ function renderWorkspace2_Matrix(container) {
                     <!-- Danh Sách Top Combo Lỗi -->
                     <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-color); border-radius:10px; padding:14px;">
                         <div style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">
-                            ⚡ ${_t('TOP TỔ HỢP LỖI KÉP PHỔ BIẾN NHẤT')}
+                             ${_t('TOP TỔ HỢP LỖI KÉP PHỔ BIẾN NHẤT')}
                         </div>
                         <div style="display:flex; flex-direction:column; gap:8px;">
                             ${renderTopCombosList()}
@@ -507,7 +507,7 @@ function setProductionTimelineDefectFilter(defectKey) {
 
 function filterTimelineBySpecificError(rawName) {
     setProductionTimelineDefectFilter(rawName);
-    showToast(_t('🔍 Đang lọc diễn biến theo lỗi: {0}', getMappedName(rawName)), 'info');
+    showToast(_t(' Đang lọc diễn biến theo lỗi: {0}', getMappedName(rawName)), 'info');
 }
 
 function renderWorkspace3_Timeline(container) {
@@ -516,10 +516,10 @@ function renderWorkspace3_Timeline(container) {
     const activeDefectName = isFilteringDefect ? getMappedName(currentProductionDefectFilter) : '';
 
     // Tạo danh sách tùy chọn lỗi từ Pareto
-    let defectOptionsHtml = `<option value="ALL" ${!isFilteringDefect ? 'selected' : ''}>${_t('🔍 Tất Cả Các Lỗi (Tổng Hợp NG Toàn Diện)')}</option>`;
+    let defectOptionsHtml = `<option value="ALL" ${!isFilteringDefect ? 'selected' : ''}>${_t(' Tất Cả Các Lỗi (Tổng Hợp NG Toàn Diện)')}</option>`;
     (analysisData.errorPareto || []).forEach(err => {
         const isSel = currentProductionDefectFilter === err.rawName ? 'selected' : '';
-        defectOptionsHtml += `<option value="${escapeHtml(err.rawName)}" ${isSel}>⚠️ [${err.count} ${_t('Lỗi')}] ${escapeHtml(err.mappedName)} (${escapeHtml(err.rawName)})</option>`;
+        defectOptionsHtml += `<option value="${escapeHtml(err.rawName)}" ${isSel}> [${err.count} ${_t('Lỗi')}] ${escapeHtml(err.mappedName)} (${escapeHtml(err.rawName)})</option>`;
     });
 
     // 8 Mốc Khung Thời Gian
@@ -539,7 +539,7 @@ function renderWorkspace3_Timeline(container) {
         const isActive = (currentProductionInterval || '60_MIN') === it.id;
         intervalButtonsHtml += `
             <button class="btn btn-sm ${isActive ? 'btn-primary' : 'btn-outline'}" 
-                    onclick="setProductionTimelineInterval('${it.id}')"
+                    data-qit-click="a106" data-qit-arg-0="${it.id}"
                     style="font-size:11.5px; padding:4px 10px; font-weight:${isActive ? '800' : '600'};">
                 ${it.label}
             </button>
@@ -553,31 +553,31 @@ function renderWorkspace3_Timeline(container) {
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                     <div>
                         <h3 style="font-size:15px; font-weight:900; margin:0; display:flex; align-items:center; gap:8px;">
-                            <span>🕒</span> ${_t('DIỄN BIẾN CHẤT LƯỢNG SẢN XUẤT THEO KHUNG THỜI GIAN CHUẨN')}
+                            <span></span> ${_t('DIỄN BIẾN CHẤT LƯỢNG SẢN XUẤT THEO KHUNG THỜI GIAN CHUẨN')}
                         </h3>
                         <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
                             ${_t('Phân tích chi tiết năng suất & chất lượng trong từng {0} theo timestamp tệp Klippel.', '<strong>15p, 30p, 45p, 60p, 2h, 5h, 1 ngày</strong>')}
                         </div>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <button class="btn btn-sm btn-secondary" onclick="exportProductionTimelineExcel()">📥 ${_t('Xuất Excel Diễn Biến')}</button>
-                        <button class="btn btn-sm btn-outline" onclick="openShiftSettingsModal()">⚙️ ${_t('Cài Đặt Giờ Ca')}</button>
+                        <button class="btn btn-sm btn-secondary" data-qit-click="a107"> ${_t('Xuất Excel Diễn Biến')}</button>
+                        <button class="btn btn-sm btn-outline" data-qit-click="a108"> ${_t('Cài Đặt Giờ Ca')}</button>
                     </div>
                 </div>
 
                 <!-- Dải nút chọn Khung thời gian & Dropdown lọc lỗi -->
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-color); flex-wrap:wrap; gap:12px;">
                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                        <span style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-right:4px;">⏱️ ${_t('Khung Chia')}:</span>
+                        <span style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-right:4px;"> ${_t('Khung Chia')}:</span>
                         ${intervalButtonsHtml}
                     </div>
 
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <span style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase;">🎯 ${_t('Lọc Lỗi')}:</span>
-                        <select id="timeline-defect-select" class="form-select" onchange="setProductionTimelineDefectFilter(this.value)" style="min-width:280px; font-size:12px; font-weight:700; background:var(--bg-surface); border-color:var(--border-color); color:var(--text-main); padding:5px 10px; border-radius:8px;">
+                        <span style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase;"> ${_t('Lọc Lỗi')}:</span>
+                        <select id="timeline-defect-select" class="form-select" data-qit-change="a109" style="min-width:280px; font-size:12px; font-weight:700; background:var(--bg-surface); border-color:var(--border-color); color:var(--text-main); padding:5px 10px; border-radius:8px;">
                             ${defectOptionsHtml}
                         </select>
-                        ${isFilteringDefect ? `<button class="btn btn-sm btn-outline-danger" onclick="setProductionTimelineDefectFilter('ALL')" style="font-size:11px;">✕ ${_t('Hủy Lọc')}</button>` : ''}
+                        ${isFilteringDefect ? `<button class="btn btn-sm btn-outline-danger" data-qit-click="a110" style="font-size:11px;">✕ ${_t('Hủy Lọc')}</button>` : ''}
                     </div>
                 </div>
             </div>
@@ -613,7 +613,7 @@ function renderWorkspace3_Timeline(container) {
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h4 style="font-size:13.5px; font-weight:900; margin:0; display:flex; align-items:center; gap:8px;">
-                            <span>📊</span> ${_t('BIỂU ĐỒ DIỄN BIẾN')} ${isFilteringDefect ? `${_t('LỖI')}: "${escapeHtml(activeDefectName)}"` : _t('SẢN LƯỢNG & TỶ LỆ ĐẠT')}
+                            <span></span> ${_t('BIỂU ĐỒ DIỄN BIẾN')} ${isFilteringDefect ? `${_t('LỖI')}: "${escapeHtml(activeDefectName)}"` : _t('SẢN LƯỢNG & TỶ LỆ ĐẠT')}
                         </h4>
                         <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
                             ${isFilteringDefect ? _t('Theo dõi số lần xuất hiện và tỷ lệ phát sinh của lỗi {0} qua từng khung thời gian.', `<strong>${escapeHtml(activeDefectName)}</strong>`) : _t('Biểu đồ kết hợp Sản lượng Đạt (PASS), Lỗi (FAIL/NG) và Đường Tỷ lệ Đạt (Yield %) hiển thị lớp trên cùng.')}
@@ -632,7 +632,7 @@ function renderWorkspace3_Timeline(container) {
                     </div>
                 </div>
                 <div style="position:relative; height:320px; width:100%;">
-                    <canvas id="production-chart-canvas"></canvas>
+                    <div id="production-chart-canvas" class="qit-chart"></div>
                 </div>
             </div>
 
@@ -641,7 +641,7 @@ function renderWorkspace3_Timeline(container) {
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h4 style="font-size:13.5px; font-weight:900; margin:0; display:flex; align-items:center; gap:8px;">
-                            <span>📋</span> ${_t('BẢNG CHI TIẾT SẢN XUẤT & BÓC TÁCH LỖI NG CỤ THỂ TỪNG KHUNG GIỜ')}
+                            <span></span> ${_t('BẢNG CHI TIẾT SẢN XUẤT & BÓC TÁCH LỖI NG CỤ THỂ TỪNG KHUNG GIỜ')}
                         </h4>
                         <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
                             ${_t('Hiển thị chi tiết từng lỗi phát sinh (Defect Breakdown Tag Cloud). Nhấp vào bất kỳ mã lỗi nào để lọc biểu đồ hoặc bấm "Xem PCS" để truy vết mã vạch.')}
@@ -656,13 +656,13 @@ function renderWorkspace3_Timeline(container) {
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h4 style="font-size:12.5px; font-weight:800; text-transform:uppercase; color:var(--text-main); margin:0; display:flex; align-items:center; gap:6px;">
-                            <span>🚩</span> ${_t('CỘT MỐC SỰ KIỆN CA SẢN XUẤT (EVENT MILESTONES)')}
+                            <span></span> ${_t('CỘT MỐC SỰ KIỆN CA SẢN XUẤT (EVENT MILESTONES)')}
                         </h4>
                         <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
                             ${_t('Đánh dấu các mốc can thiệp kỹ thuật (Đổi cuộn dây, Thay Jig, Giao ca, Hiệu chuẩn) để đối chiếu trực tiếp với diễn biến lỗi theo thời gian.')}
                         </div>
                     </div>
-                    <button class="btn btn-sm btn-secondary" onclick="promptAddNewFlagZone()">+ ${_t('Thêm Mốc Sự Kiện')}</button>
+                    <button class="btn btn-sm btn-secondary" data-qit-click="a111">+ ${_t('Thêm Mốc Sự Kiện')}</button>
                 </div>
                 <div id="flag-zones-container" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
                     ${renderFlagZoneChips()}
@@ -674,13 +674,13 @@ function renderWorkspace3_Timeline(container) {
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
                     <div>
                         <h3 style="font-size:15px; font-weight:900; margin:0; display:flex; align-items:center; gap:8px;">
-                            <span>⏱️</span> ${_t('HIỆU SUẤT THEO CA SẢN XUẤT')}
+                            <span></span> ${_t('HIỆU SUẤT THEO CA SẢN XUẤT')}
                         </h3>
                         <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
                             ${_t('Thống kê sản lượng, tỷ lệ Đạt (FPY) và Top 3 lỗi trọng điểm của từng ca làm việc.')}
                         </div>
                     </div>
-                    <button class="btn btn-sm btn-outline" onclick="openShiftSettingsModal()">⚙️ ${_t('Cài Đặt Giờ Ca')}</button>
+                    <button class="btn btn-sm btn-outline" data-qit-click="a108"> ${_t('Cài Đặt Giờ Ca')}</button>
                 </div>
                 <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;">
                     ${renderShiftCards()}
@@ -690,13 +690,13 @@ function renderWorkspace3_Timeline(container) {
             <!-- PHẦN 6: SO SÁNH TRẠM & MODEL -->
             <div class="card" style="padding:18px;">
                 <h3 style="font-size:15px; font-weight:900; margin:0 0 14px; display:flex; align-items:center; gap:8px;">
-                    <span>⚖️</span> ${_t('SO SÁNH NĂNG LỰC TRẠM ĐO & MODEL')}
+                    <span></span> ${_t('SO SÁNH NĂNG LỰC TRẠM ĐO & MODEL')}
                 </h3>
                 <div style="display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px;">
                     <!-- Trạm đo -->
                     <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-color); border-radius:10px; padding:14px;">
                         <div style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">
-                            🏭 ${_t('SO SÁNH GIỮA CÁC TRẠM / MÁY ĐO KLIPPEL')}
+                             ${_t('SO SÁNH GIỮA CÁC TRẠM / MÁY ĐO KLIPPEL')}
                         </div>
                         <div class="table-wrapper">
                             ${renderStationBenchmarkTable()}
@@ -706,7 +706,7 @@ function renderWorkspace3_Timeline(container) {
                     <!-- Model -->
                     <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-color); border-radius:10px; padding:14px;">
                         <div style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; margin-bottom:10px;">
-                            📦 ${_t('PHÂN BỔ TỶ LỆ LỖI THEO MODEL SẢN PHẨM')}
+                             ${_t('PHÂN BỔ TỶ LỆ LỖI THEO MODEL SẢN PHẨM')}
                         </div>
                         <div class="table-wrapper">
                             ${renderModelBenchmarkTable()}
@@ -717,7 +717,7 @@ function renderWorkspace3_Timeline(container) {
             <!-- PHẦN 7: BẢN ĐỒ NHIỆT TỶ LỆ ĐẠT THEO 24 KHUNG GIỜ TRONG NGÀY -->
             <div class="card" style="padding:18px;">
                 <h3 style="font-size:15px; font-weight:900; margin:0 0 10px; display:flex; align-items:center; gap:8px;">
-                    <span>🔥</span> ${_t('BẢN ĐỒ NHIỆT HIỆU SUẤT THEO KHUNG GIỜ TRONG NGÀY (24H YIELD HEATMAP)')}
+                    <span></span> ${_t('BẢN ĐỒ NHIỆT HIỆU SUẤT THEO KHUNG GIỜ TRONG NGÀY (24H YIELD HEATMAP)')}
                 </h3>
                 <div id="hourly-yield-container"></div>
             </div>
@@ -734,7 +734,7 @@ function renderWorkspace3_Timeline(container) {
  */
 function renderProductionTimelineChart() {
     const canvas = document.getElementById('production-chart-canvas');
-    if (!canvas || typeof Chart === 'undefined') return;
+    if (!canvas || !QIT.chart) return;
 
     if (productionTimelineChartInstance) {
         productionTimelineChartInstance.destroy();
@@ -848,54 +848,7 @@ function renderProductionTimelineChart() {
         ];
     }
 
-    productionTimelineChartInstance = new Chart(canvas.getContext('2d'), {
-        data: {
-            labels: labels,
-            datasets: datasets
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-                legend: { labels: { color: textCol, font: { weight: 'bold', size: 11 } } },
-                tooltip: {
-                    padding: 12,
-                    cornerRadius: 8,
-                    callbacks: {
-                        afterBody: (tooltipItems) => {
-                            const dataIndex = tooltipItems[0].dataIndex;
-                            const bucket = buckets[dataIndex];
-                            if (!bucket || !bucket.errorBreakdown || bucket.errorBreakdown.length === 0) {
-                                return '\n' + _t('✓ 100% Đạt Chuẩn (Không có lỗi)');
-                            }
-                            let text = '\n' + _t('🔍 Chi tiết lỗi trong khung giờ:');
-                            bucket.errorBreakdown.slice(0, 4).forEach(err => {
-                                text += `\n • ${err.mappedName}: ${err.count} PCS (${err.pctOfTotal.toFixed(1)}%)`;
-                            });
-                            if (bucket.errorBreakdown.length > 4) {
-                                text += '\n • ' + _t('...và {0} lỗi khác', bucket.errorBreakdown.length - 4);
-                            }
-                            return text;
-                        }
-                    }
-                }
-            },
-            scales: {
-                x: { ticks: { color: textCol, font: { size: 11 } }, grid: { color: gridCol }, stacked: true },
-                y: { type: 'linear', position: 'left', stacked: true, ticks: { color: textCol }, grid: { color: gridCol }, title: { display: true, text: _t('Sản Lượng (PCS)'), color: textCol } },
-                y1: { 
-                    type: 'linear', 
-                    position: 'right', 
-                    min: 0, 
-                    max: 100, 
-                    ticks: { color: isFilteringDefect ? '#f59e0b' : '#4089C1', callback: val => `${val}%` }, 
-                    grid: { drawOnChartArea: false }, 
-                    title: { display: true, text: isFilteringDefect ? _t('Tỷ Lệ Lỗi Này (%)') : _t('Tỷ Lệ Đạt (%)'), color: isFilteringDefect ? '#f59e0b' : '#4089C1' } 
-                }
-            }
-        }
-    });
+    productionTimelineChartInstance = QIT.chart.category(canvas, labels, datasets, function (event) { if (buckets[event.dataIndex]) openBucketDrilldown(buckets[event.dataIndex].key); });
 }
 
 /**
@@ -940,7 +893,7 @@ function renderProductionTimelineBreakdownTable() {
                 errorChipsHtml += `
                     <span class="badge-pill badge-fail" 
                           style="background:${chipBg}; border:1px solid ${chipBorder}; font-size:11px; cursor:pointer;"
-                          onclick="filterTimelineBySpecificError('${escapeHtml(err.rawName)}')"
+                          data-qit-click="a112" data-qit-arg-0="${escapeHtml(err.rawName)}"
                           title="${_t('Bấm để lọc biểu đồ theo lỗi này:')} ${escapeHtml(err.mappedName)}">
                         ${escapeHtml(err.mappedName)}: <strong>${err.count}</strong>
                     </span>
@@ -964,8 +917,8 @@ function renderProductionTimelineBreakdownTable() {
                 </td>
                 <td>${errorChipsHtml}</td>
                 <td style="text-align:center;">
-                    <button class="btn btn-sm btn-outline" onclick="openBucketDrilldown('${escapeHtml(b.key)}')" style="font-size:11px; padding:3px 8px;" title="${_t('Xem danh sách mã vạch đo trong khung giờ này')}">
-                        🔍 ${_t('Xem PCS')}
+                    <button class="btn btn-sm btn-outline" data-qit-click="a113" data-qit-arg-0="${escapeHtml(b.key)}" style="font-size:11px; padding:3px 8px;" title="${_t('Xem danh sách mã vạch đo trong khung giờ này')}">
+                         ${_t('Xem PCS')}
                     </button>
                 </td>
             </tr>
@@ -1028,7 +981,7 @@ function openCustomRecordsModal(hourOrFilter, optionalRecords) {
     const thead = modal.querySelector('.modal-body thead');
 
     if (titleEl) {
-        titleEl.innerHTML = `🔍 <strong style="color:var(--accent-cyan);">${escapeHtml(title)}</strong> (${recordsList.length} ${_t('mẫu')})`;
+        titleEl.innerHTML = ` <strong style="color:var(--accent-cyan);">${escapeHtml(title)}</strong> (${recordsList.length} ${_t('mẫu')})`;
     }
     if (thead) {
         thead.innerHTML = `
@@ -1051,7 +1004,7 @@ function openCustomRecordsModal(hourOrFilter, optionalRecords) {
                     <td style="font-family:var(--font-mono); font-weight:700;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                             <span>${escapeHtml(rec.displayID || rec.rawSN)}</span>
-                            <button class="btn btn-sm btn-secondary" onclick="copySingleSN('${escapeHtml(rec.displayID || rec.rawSN)}')">📋</button>
+                            <button class="btn btn-sm btn-secondary" data-qit-click="a114" data-qit-arg-0="${escapeHtml(rec.displayID||rec.rawSN)}"></button>
                         </div>
                     </td>
                     <td style="font-family:var(--font-mono); font-size:12px;">${rec.timestamp ? rec.timestamp.toLocaleString('vi-VN', { hour12: false }) : '—'}</td>
@@ -1075,17 +1028,17 @@ if (typeof window !== 'undefined') {
  */
 async function exportProductionTimelineExcel() {
     if (typeof ExcelJS === 'undefined') {
-        showToast(_t('⚠️ Thư viện ExcelJS chưa tải xong.'), 'warning');
+        showToast(_t(' Thư viện ExcelJS chưa tải xong.'), 'warning');
         return;
     }
 
     const buckets = productionTimelineData.buckets || [];
     if (buckets.length === 0) {
-        showToast(_t('⚠️ Không có dữ liệu diễn biến để xuất.'), 'warning');
+        showToast(_t(' Không có dữ liệu diễn biến để xuất.'), 'warning');
         return;
     }
 
-    showToast(_t('⏳ Đang xuất báo cáo Excel Diễn Biến Sản Xuất...'), 'info');
+    showToast(_t(' Đang xuất báo cáo Excel Diễn Biến Sản Xuất...'), 'info');
 
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'QIT Scanner v2';
@@ -1122,7 +1075,7 @@ async function exportProductionTimelineExcel() {
     a.download = `QIT_Production_Timeline_${currentProductionInterval}_${Date.now()}.xlsx`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast(_t('✅ Đã xuất báo cáo Excel Diễn Biến Sản Xuất thành công!'), 'success');
+    showToast(_t(' Đã xuất báo cáo Excel Diễn Biến Sản Xuất thành công!'), 'success');
 }
 
 function renderShiftCards() {
@@ -1269,7 +1222,7 @@ function renderParetoTableAndChart() {
     }
 
     const canvas = document.getElementById('pareto-chart-canvas');
-    if (!canvas || typeof Chart === 'undefined') return;
+    if (!canvas || !QIT.chart) return;
 
     if (paretoChartInstance) {
         paretoChartInstance.destroy();
@@ -1286,49 +1239,11 @@ function renderParetoTableAndChart() {
     const textCol = isLight ? '#475569' : '#94a3b8';
     const gridCol = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)';
 
-    paretoChartInstance = new Chart(canvas.getContext('2d'), {
-        data: {
-            labels: labels,
-            datasets: [
-                {
-                    label: _t('Số Lượng Lỗi'),
-                    data: counts,
-                    type: 'bar',
-                    order: 2, // CỘT Ở DƯỚI
-                    backgroundColor: 'rgba(239, 68, 68, 0.7)',
-                    borderColor: '#ef4444',
-                    borderWidth: 1,
-                    borderRadius: 4,
-                    yAxisID: 'y'
-                },
-                {
-                    label: _t('% Tích Lũy'),
-                    data: cumPcts,
-                    type: 'line',
-                    order: 1, // ĐƯỜNG Ở TRÊN CÙNG
-                    borderColor: '#4089C1',
-                    backgroundColor: 'rgba(64, 137, 193, 0.2)',
-                    borderWidth: 2.5,
-                    pointBackgroundColor: '#0062AC',
-                    pointRadius: 4,
-                    yAxisID: 'y1'
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-                legend: { labels: { color: textCol, font: { weight: 'bold', size: 11 } } },
-                tooltip: { padding: 10, cornerRadius: 8 }
-            },
-            scales: {
-                x: { ticks: { color: textCol, maxRotation: 45, minRotation: 0, font: { size: 10 } }, grid: { color: gridCol } },
-                y: { type: 'linear', position: 'left', ticks: { color: textCol }, grid: { color: gridCol }, title: { display: true, text: _t('Số Lỗi'), color: textCol } },
-                y1: { type: 'linear', position: 'right', min: 0, max: 100, ticks: { color: '#4089C1', callback: val => `${val}%` }, grid: { drawOnChartArea: false }, title: { display: true, text: _t('% Tích Lũy'), color: '#4089C1' } }
-            }
-        }
+    paretoChartInstance = QIT.chart.category(canvas, labels, [
+        { type: 'bar', label: _t('Số Lượng Lỗi'), data: counts },
+        { type: 'line', label: _t('% Tích Lũy'), data: cumPcts, yAxisID: 'y1' }
+    ], function (event) {
+        if (analysisData.errorPareto[event.dataIndex]) openDrilldownModal(analysisData.errorPareto[event.dataIndex].rawName);
     });
 }
 
@@ -1387,7 +1302,7 @@ function renderHourlyYieldHeatmap() {
         const hStr = `${String(s.hour).padStart(2, '0')}:00`;
 
         html += `
-            <div class="hourly-card" style="background:${bg}; border-color:${border}; cursor:pointer;" onclick="openCustomRecordsModal(${s.hour})" title="${_t('Nhấp để xem danh sách bản ghi khung giờ {0}', hStr)}">
+            <div class="hourly-card" style="background:${bg}; border-color:${border}; cursor:pointer;" data-qit-click="a115" data-qit-arg-0="${s.hour}" title="${_t('Nhấp để xem danh sách bản ghi khung giờ {0}', hStr)}">
                 <div class="hourly-time">${hStr}</div>
                 <div class="hourly-yield" style="color:${textCol};">${yieldRate.toFixed(1)}%</div>
                 <div class="hourly-counts">${s.pass}P / ${s.fail}F (${s.total})</div>
@@ -1435,14 +1350,14 @@ function openMatrixDetailModal(sn, runId, showAllRuns = false) {
             titleEl.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                     <div>
-                        <span style="color:var(--accent-blue);">🔍 ${escapeHtml(runInfo.shortLabel)}</span> 
+                        <span style="color:var(--accent-blue);"> ${escapeHtml(runInfo.shortLabel)}</span> 
                         <span style="font-size:12px; color:var(--text-muted); font-weight:normal;">(${_t('Trạm')}: ${escapeHtml(runInfo.stationName)})</span>
                         <div style="font-size:13px; color:var(--text-main); font-weight:700; margin-top:2px;">
                             PCS: <strong style="font-family:var(--font-mono); color:var(--accent-ink);">${escapeHtml(ev.rawSN || sn)}</strong>
                         </div>
                     </div>
-                    <button class="btn btn-sm btn-secondary" onclick="openMatrixDetailModal('${escapeHtml(sn)}', '${escapeHtml(runId)}', true)" style="font-size:11px;">
-                        📋 ${_t('Xem toàn bộ {0} lần đo của PCS này', ev.records.length)}
+                    <button class="btn btn-sm btn-secondary" data-qit-click="a116" data-qit-arg-0="${escapeHtml(sn)}" data-qit-arg-1="${escapeHtml(runId)}" style="font-size:11px;">
+                         ${_t('Xem toàn bộ {0} lần đo của PCS này', ev.records.length)}
                     </button>
                 </div>
             `;
@@ -1450,12 +1365,12 @@ function openMatrixDetailModal(sn, runId, showAllRuns = false) {
             titleEl.innerHTML = `
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                     <div>
-                        <span style="color:var(--accent-ink);">🔍 ${_t('TOÀN BỘ LỊCH SỬ ĐO ({0} LẦN)', ev.records.length)}</span>
+                        <span style="color:var(--accent-ink);"> ${_t('TOÀN BỘ LỊCH SỬ ĐO ({0} LẦN)', ev.records.length)}</span>
                         <div style="font-size:13px; color:var(--text-main); font-weight:700; margin-top:2px;">
                             PCS: <strong style="font-family:var(--font-mono); color:var(--accent-blue);">${escapeHtml(ev.rawSN || sn)}</strong>
                         </div>
                     </div>
-                    ${runId ? `<button class="btn btn-sm btn-outline" onclick="openMatrixDetailModal('${escapeHtml(sn)}', '${escapeHtml(runId)}', false)" style="font-size:11px;">📌 ${_t('Chỉ xem lượt {0}', escapeHtml(runInfo ? runInfo.shortLabel : ''))}</button>` : ''}
+                    ${runId ? `<button class="btn btn-sm btn-outline" data-qit-click="a117" data-qit-arg-0="${escapeHtml(sn)}" data-qit-arg-1="${escapeHtml(runId)}" style="font-size:11px;"> ${_t('Chỉ xem lượt {0}', escapeHtml(runInfo ? runInfo.shortLabel : ''))}</button>` : ''}
                 </div>
             `;
         }
@@ -1485,7 +1400,7 @@ function openMatrixDetailModal(sn, runId, showAllRuns = false) {
 
                 let detailsHtml = '';
                 if (!pass && errs.length > 0) {
-                    detailsHtml = errs.map(e => `<span class="badge-pill badge-fail" style="margin-right:4px; font-size:11px;">❌ ${escapeHtml(getMappedName(e))}</span>`).join('');
+                    detailsHtml = errs.map(e => `<span class="badge-pill badge-fail" style="margin-right:4px; font-size:11px;"> ${escapeHtml(getMappedName(e))}</span>`).join('');
                 } else if (pass) {
                     detailsHtml = `<span class="badge-pill badge-pass" style="font-size:11px;">${_t('✓ Đạt tất cả tiêu chuẩn kiểm tra')}</span>`;
                 }
@@ -1545,7 +1460,7 @@ function openDrilldownModal(errorName) {
 
     if (titleEl) {
         const mappedTitle = errorName === 'ALL_FAIL' ? _t('TẤT CẢ SẢN PHẨM LỖI (NG)') : getMappedName(errorName);
-        titleEl.innerHTML = `🔍 ${_t('CHI TIẾT PCS BỊ LỖI:')} <strong style="color:#f87171;">${escapeHtml(mappedTitle)}</strong> (${affected.length} ${_t('mẫu')})`;
+        titleEl.innerHTML = ` ${_t('CHI TIẾT PCS BỊ LỖI:')} <strong style="color:#f87171;">${escapeHtml(mappedTitle)}</strong> (${affected.length} ${_t('mẫu')})`;
     }
 
     if (thead) {
@@ -1573,7 +1488,7 @@ function openDrilldownModal(errorName) {
                     <td style="font-family:var(--font-mono); font-weight:700; color:var(--text-main);">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span>${escapeHtml(ev.rawSN || ev.sn)}</span>
-                            <button class="btn btn-sm btn-secondary" onclick="copySingleSN('${escapeHtml(ev.rawSN || ev.sn)}')">📋</button>
+                            <button class="btn btn-sm btn-secondary" data-qit-click="a114" data-qit-arg-0="${escapeHtml(ev.rawSN||ev.sn)}"></button>
                         </div>
                     </td>
                     <td style="font-family:var(--font-mono); font-size:12px;">${rec.timestamp ? rec.timestamp.toLocaleString() : '—'}</td>
@@ -1595,7 +1510,7 @@ function closeDrilldownModal() {
 
 function copySingleSN(sn) {
     if (!sn) return;
-    copyTextSafe(sn, `✅ ${_t('Đã sao chép:')} ${sn}`);
+    copyTextSafe(sn, ` ${_t('Đã sao chép:')} ${sn}`);
 }
 
 function copyAllDefectSNs() {
@@ -1607,11 +1522,11 @@ function copyAllDefectSNs() {
     });
 
     if (failed.length === 0) {
-        showToast('🎉 ' + _t('Không ghi nhận lỗi nào'), 'info');
+        showToast(' ' + _t('Không ghi nhận lỗi nào'), 'info');
         return;
     }
 
-    copyTextSafe(failed.join('\n'), `✅ ${_t('Đã sao chép tất cả')} ${failed.length} ${_t('mã lỗi vào Clipboard!')}`);
+    copyTextSafe(failed.join('\n'), ` ${_t('Đã sao chép tất cả')} ${failed.length} ${_t('mã lỗi vào Clipboard!')}`);
 }
 
 /* ════════════ CÁC BỘ XUẤT BÁO CÁO ĐỘC LẬP TỪNG PHẦN (SPECIALIZED EXPORTS) ════════════ */
@@ -1622,7 +1537,7 @@ function copyAllDefectSNs() {
 function exportMatrixStandaloneHTML() {
     const { runs, rows } = matrixData;
     if (!rows || rows.length === 0) {
-        showToast(_t('⚠️ Không có dữ liệu ma trận để xuất.'), 'warning');
+        showToast(_t(' Không có dữ liệu ma trận để xuất.'), 'warning');
         return;
     }
 
@@ -1767,13 +1682,13 @@ function exportMatrixStandaloneHTML() {
         <circle cx="181" cy="115" r="5" fill="#0b0f19" stroke="#4089C1" stroke-width="3"/>
       </svg>
       <div class="brand-text">
-        <h1>🧩 ${_t('BÁO CÁO MA TRẬN ĐA LƯỢT ĐO & BIẾN ĐỔI CHẤT LƯỢNG')}</h1>
+        <h1> ${_t('BÁO CÁO MA TRẬN ĐA LƯỢT ĐO & BIẾN ĐỔI CHẤT LƯỢNG')}</h1>
         <p>QIT SCANNER V2 · KLIPPEL ACOUSTIC MULTI-RUN QUALITY MATRIX</p>
       </div>
     </div>
     <div class="header-actions">
-      <button class="theme-toggle-btn" id="theme-btn" onclick="toggleReportTheme()" title="${_t('Chuyển đổi giao diện Sáng / Tối')}">
-        <span class="rpt-theme-icon">☀️</span>
+      <button class="theme-toggle-btn" id="theme-btn" data-qit-click="a118" title="${_t('Chuyển đổi giao diện Sáng / Tối')}">
+        <span class="rpt-theme-icon"></span>
       </button>
       <div class="meta">
         <div>${_t('Thời gian xuất')}: <strong>${new Date().toLocaleString()}</strong></div>
@@ -1791,13 +1706,13 @@ function exportMatrixStandaloneHTML() {
   </div>
 
   <div class="controls">
-    <select id="filterSelect" class="filter-select" onchange="applyFilters()">
+    <select id="filterSelect" class="filter-select" data-qit-change="a89">
       <option value="ALL">${_t('Tất cả trạng thái ({0})', totalUnits)}</option>
       <option value="FAIL">${_t('Chỉ PCS dính lỗi ({0})', failUnits)}</option>
       <option value="CHANGED">${_t('PCS đổi kết quả ({0})', changedUnits)}</option>
       <option value="RETEST">${_t('PCS đo lại nhiều lần ({0})', retestUnits)}</option>
     </select>
-    <input type="text" id="searchInput" class="search-input" placeholder="${_t('🔍 Tìm kiếm Serial Number...')}" oninput="applyFilters()">
+    <input type="text" id="searchInput" class="search-input" placeholder="${_t(' Tìm kiếm Serial Number...')}" data-qit-input="a90">
     <span id="matchCount" style="font-size:12px; color:var(--txt-sub); margin-left:auto; font-weight:700;">${_t('Hiển thị')}: <strong style="color:var(--cyan);">${totalUnits}</strong> PCS</span>
   </div>
 
@@ -1810,13 +1725,16 @@ function exportMatrixStandaloneHTML() {
 </div>
 
 <script>
+document.addEventListener('click', function(event) { var el=event.target.closest('[data-qit-click]'); if(el) { if(el.getAttribute('data-qit-click')==='a118') { toggleReportTheme(); } } });
+document.addEventListener('change',function(event) { var el=event.target; if(el.getAttribute('data-qit-change')==='a89') { applyFilters(); } });
+document.addEventListener('input',function(event) { var el=event.target; if(el.getAttribute('data-qit-input')==='a90') { applyFilters(); } });
   const rawData = ${rowsJson};
   const runsData = ${runsJson};
 
   function initReportTheme() {
     const saved = localStorage.getItem('qit_report_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', saved);
-    document.querySelector('.rpt-theme-icon').innerText = saved === 'light' ? '🌙' : '☀️';
+    document.querySelector('.rpt-theme-icon').innerText = saved === 'light' ? '' : '';
   }
 
   function toggleReportTheme() {
@@ -1824,7 +1742,7 @@ function exportMatrixStandaloneHTML() {
     const next = cur === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('qit_report_theme', next);
-    document.querySelector('.rpt-theme-icon').innerText = next === 'light' ? '🌙' : '☀️';
+    document.querySelector('.rpt-theme-icon').innerText = next === 'light' ? '' : '';
   }
 
   function applyFilters() {
@@ -1878,7 +1796,7 @@ function exportMatrixStandaloneHTML() {
 </html>`;
 
     downloadBlobFile(htmlContent, `QIT_MultiRun_Matrix_Report_${toLocalDateStr(new Date())}.html`, 'text/html;charset=utf-8');
-    showToast(_t('✅ Đã xuất Ma Trận HTML độc lập thành công!'), 'success');
+    showToast(_t(' Đã xuất Ma Trận HTML độc lập thành công!'), 'success');
 }
 
 /**
@@ -1887,7 +1805,7 @@ function exportMatrixStandaloneHTML() {
 function exportMatrixExcel() {
     const { runs, rows } = matrixData;
     if (!rows || rows.length === 0) {
-        showToast(_t('⚠️ Không có dữ liệu ma trận để xuất.'), 'warning');
+        showToast(_t(' Không có dữ liệu ma trận để xuất.'), 'warning');
         return;
     }
 
@@ -1910,7 +1828,7 @@ function exportMatrixExcel() {
     });
 
     downloadBlobFile(csv, `QIT_Matrix_Data_${toLocalDateStr(new Date())}.csv`, 'text/csv;charset=utf-8');
-    showToast(_t('✅ Đã xuất dữ liệu Ma Trận Excel (CSV) thành công!'), 'success');
+    showToast(_t(' Đã xuất dữ liệu Ma Trận Excel (CSV) thành công!'), 'success');
 }
 
 /**
@@ -1918,7 +1836,7 @@ function exportMatrixExcel() {
  */
 function exportParetoExcel() {
     if (!analysisData.errorPareto || analysisData.errorPareto.length === 0) {
-        showToast(_t('⚠️ Không có dữ liệu lỗi Pareto để xuất.'), 'warning');
+        showToast(_t(' Không có dữ liệu lỗi Pareto để xuất.'), 'warning');
         return;
     }
 
@@ -1929,7 +1847,7 @@ function exportParetoExcel() {
     });
 
     downloadBlobFile(csv, `QIT_Pareto_80_20_${toLocalDateStr(new Date())}.csv`, 'text/csv;charset=utf-8');
-    showToast(_t('✅ Đã xuất dữ liệu Pareto Excel (CSV) thành công!'), 'success');
+    showToast(_t(' Đã xuất dữ liệu Pareto Excel (CSV) thành công!'), 'success');
 }
 
 /**
@@ -2052,13 +1970,13 @@ function exportKPIStandaloneHTML() {
         <circle cx="181" cy="115" r="5" fill="#0b0f19" stroke="#4089C1" stroke-width="3"/>
       </svg>
       <div class="brand-text">
-        <h1>📊 ${_t('BÁO CÁO TỔNG QUAN CHẤT LƯỢNG & PARETO 80/20')}</h1>
+        <h1> ${_t('BÁO CÁO TỔNG QUAN CHẤT LƯỢNG & PARETO 80/20')}</h1>
         <p>QIT SCANNER V2 · KLIPPEL ACOUSTIC QUALITY AUDIT</p>
       </div>
     </div>
     <div class="header-actions">
-      <button class="theme-toggle-btn" onclick="toggleReportTheme()" title="${_t('Chuyển đổi giao diện Sáng / Tối')}">
-        <span class="rpt-theme-icon">☀️</span>
+      <button class="theme-toggle-btn" data-qit-click="a118" title="${_t('Chuyển đổi giao diện Sáng / Tối')}">
+        <span class="rpt-theme-icon"></span>
       </button>
       <div class="meta">
         <div>${_t('Thời gian xuất')}: <strong>${new Date().toLocaleString()}</strong></div>
@@ -2077,7 +1995,7 @@ function exportKPIStandaloneHTML() {
 
   <div class="card">
     <h3 style="margin-bottom:14px; font-size:14px; font-weight:800; color:var(--cyan); display:flex; align-items:center; gap:8px;">
-      <span>🔥</span> ${_t('BẢNG PHÂN TÍCH LỖI PARETO 80/20')}
+      <span></span> ${_t('BẢNG PHÂN TÍCH LỖI PARETO 80/20')}
     </h3>
     <div style="overflow-x:auto;">
       <table>
@@ -2098,17 +2016,20 @@ function exportKPIStandaloneHTML() {
 </div>
 
 <script>
+document.addEventListener('click', function(event) { var el=event.target.closest('[data-qit-click]'); if(el) { if(el.getAttribute('data-qit-click')==='a118') { toggleReportTheme(); } } });
+document.addEventListener('change',function(event) { var el=event.target; if(el.getAttribute('data-qit-change')==='a89') { applyFilters(); } });
+document.addEventListener('input',function(event) { var el=event.target; if(el.getAttribute('data-qit-input')==='a90') { applyFilters(); } });
   function initReportTheme() {
     const saved = localStorage.getItem('qit_report_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', saved);
-    document.querySelector('.rpt-theme-icon').innerText = saved === 'light' ? '🌙' : '☀️';
+    document.querySelector('.rpt-theme-icon').innerText = saved === 'light' ? '' : '';
   }
   function toggleReportTheme() {
     const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
     const next = cur === 'light' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', next);
     localStorage.setItem('qit_report_theme', next);
-    document.querySelector('.rpt-theme-icon').innerText = next === 'light' ? '🌙' : '☀️';
+    document.querySelector('.rpt-theme-icon').innerText = next === 'light' ? '' : '';
   }
   initReportTheme();
 <\/script>
@@ -2116,5 +2037,5 @@ function exportKPIStandaloneHTML() {
 </html>`;
 
     downloadBlobFile(htmlContent, `QIT_KPI_Pareto_Report_${toLocalDateStr(new Date())}.html`, 'text/html;charset=utf-8');
-    showToast(_t('✅ Đã xuất Báo Cáo KPI HTML độc lập thành công!'), 'success');
+    showToast(_t(' Đã xuất Báo Cáo KPI HTML độc lập thành công!'), 'success');
 }

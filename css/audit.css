@@ -1,0 +1,671 @@
+/* ════════════ TAB 2: MULTI-GROUP AUDIT CONTROL DECK ════════════ */
+.audit-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 12px;
+}
+
+.audit-groups-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 12px;
+}
+
+.audit-group-card {
+    background: var(--bg-surface-elevated);
+    border: 1.5px solid var(--border-color);
+    border-radius: 13px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.audit-group-card:hover {
+    border-color: var(--border-color-hover);
+    transform: translateY(-1px);
+}
+
+.audit-group-card.active-group-card {
+    border-color: var(--foster-blue-75);
+    background: var(--surface);
+    box-shadow: none;
+}
+
+.audit-group-card.done-group-card {
+    border-left: 4px solid var(--status-pass);
+}
+
+.audit-group-card.locked-group-card {
+    border-left: 4px solid var(--status-warn);
+}
+
+.agc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.agc-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.agc-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.agc-pct {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.agc-progress-track {
+    height: 6px;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.15);
+    overflow: hidden;
+}
+
+@keyframes progressShimmerSweep {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.agc-progress-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: var(--surface);
+    background-size: 200% 100%;
+    animation: progressShimmerSweep 3s linear infinite;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.agc-progress-fill.fill-done {
+    background: var(--surface);
+    background-size: 200% 100%;
+    animation: progressShimmerSweep 2.5s linear infinite;
+    box-shadow: none;
+}
+
+.agc-stats-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.agc-actions {
+    display: flex;
+    gap: 5px;
+    padding-top: 7px;
+    border-top: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+
+.agc-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    border-radius: var(--btn-radius-sm);
+    background: var(--ctrl-surface);
+    color: var(--ctrl-text);
+    border: 1px solid var(--ctrl-border);
+    cursor: pointer;
+    transition: var(--btn-transition);
+    user-select: none;
+    box-shadow: none;
+}
+
+.agc-btn:hover:not(:disabled) {
+    color: var(--accent-ink);
+    border-color: var(--foster-blue-75);
+    background: var(--accent-subtle-bg);
+}
+
+.agc-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: none;
+}
+
+.agc-btn-danger {
+    color: var(--danger-text);
+    border-color: rgba(239, 68, 68, 0.35);
+    background: var(--danger-soft);
+}
+
+.agc-btn-danger:hover:not(:disabled) {
+    color: #ffffff;
+    background: var(--danger-bg);
+    border-color: var(--danger-hover);
+}
+
+.audit-io-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+}
+
+/* ════════════ UNIFIED PROGRESSIVE DISCLOSURE ARCHITECTURE (TAB 2) ════════════ */
+
+/* Tầng 1: Glanceable Primary Zone */
+.audit-top-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.audit-input-wrapper {
+    flex: 1 1 320px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.audit-scanner-input-large {
+    width: 100%;
+    height: 52px !important;
+    padding: 0 46px 0 16px !important;
+    font-size: 18px !important;
+    font-family: var(--font-mono) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em;
+    border-radius: var(--radius-md) !important;
+    background: var(--bg-surface-elevated) !important;
+    color: var(--text-main) !important;
+    border: 1.5px solid var(--border-color) !important;
+    transition: all 0.2s ease;
+}
+
+.audit-scanner-input-large:focus {
+    border-color: var(--foster-blue) !important;
+    box-shadow: none;
+}
+
+/* Floating Camera Dock (Part 4) */
+.camera-dock {
+    background: #090e1a;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 4px;
+    transition: all 0.25s ease;
+    box-shadow: none;
+}
+
+.camera-dock.hidden {
+    display: none !important;
+}
+
+.camera-dock-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: rgba(17, 24, 39, 0.95);
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.camera-dock-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.camera-dock-viewport {
+    position: relative;
+    height: 240px;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.camera-dock-viewport video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.camera-viewfinder {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.viewfinder-box {
+    position: relative;
+    width: 180px;
+    height: 180px;
+    border: 1.5px dashed var(--foster-blue-50);
+    border-radius: 12px;
+    box-shadow: none;
+    transition: border-color 0.2s ease;
+}
+
+.camera-flash-success .viewfinder-box {
+    border-color: #34d399 !important;
+    box-shadow: none;
+}
+
+.vf-corner {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-color: var(--accent-cyan);
+    border-style: solid;
+}
+.vf-tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
+.vf-tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-top-right-radius: 6px; }
+.vf-bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-bottom-left-radius: 6px; }
+.vf-br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-bottom-right-radius: 6px; }
+
+.vf-laser-line {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    height: 2px;
+    background: var(--surface);
+    box-shadow: none;
+    animation: vfLaserScan 2s ease-in-out infinite alternate;
+}
+
+@keyframes vfLaserScan {
+    0% { top: 8%; opacity: 0.3; }
+    50% { opacity: 1; }
+    100% { top: 92%; opacity: 0.3; }
+}
+
+.viewfinder-hint {
+    margin-top: 10px;
+    font-size: 11px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.65);
+    padding: 3px 10px;
+    border-radius: 12px;
+    letter-spacing: 0.03em;
+}
+
+/* Smart Group Routing Hero Banner */
+.audit-hero-banner {
+    min-height: 130px;
+    border-radius: var(--radius-lg);
+    padding: 18px 24px;
+    display: grid;
+    grid-template-columns: 1.3fr 1.5fr 1.2fr;
+    gap: 18px;
+    align-items: center;
+    transition: all 0.2s ease;
+    box-shadow: none;
+    position: relative;
+    overflow: hidden;
+}
+
+@media (max-width: 960px) {
+    .audit-hero-banner {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 16px;
+    }
+}
+
+.hero-banner-idle {
+    background: #131c31;
+    border: 2px dashed #334155;
+    color: #94a3b8;
+}
+
+.hero-banner-pass {
+    background: #0d2821;
+    border: 2px solid #34d399;
+    color: #ecfdf5;
+    box-shadow: none;
+}
+
+.hero-banner-warn {
+    background: #2e210b;
+    border: 2px solid #fbbf24;
+    color: #fffbeb;
+    box-shadow: none;
+}
+
+.hero-banner-fail {
+    background: #31151b;
+    border: 2px solid #f87171;
+    color: #fef2f2;
+    box-shadow: none;
+}
+
+.hero-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+}
+
+.hero-col-left {
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    padding-right: 14px;
+}
+@media (max-width: 960px) {
+    .hero-col-left { border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 12px; }
+}
+
+.hero-col-center {
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    padding-right: 14px;
+}
+@media (max-width: 960px) {
+    .hero-col-center { border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 12px; }
+}
+
+.hero-label-top {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    opacity: 0.7;
+}
+
+.hero-group-title {
+    font-size: clamp(24px, 2.8vw, 36px);
+    font-weight: 800;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hero-status-pill {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hero-serial-display {
+    font-family: var(--font-mono);
+    font-size: clamp(17px, 1.8vw, 23px);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hero-seq-display {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.85;
+}
+
+.hero-qc-display {
+    margin-top: 4px;
+}
+
+.hero-counts-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.hcd-lbl {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.hcd-val-scanned {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 800;
+    margin-left: 4px;
+}
+
+.hcd-val-missing {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 800;
+    margin-left: 4px;
+}
+
+.hero-progress-track {
+    height: 16px;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+}
+
+.hero-progress-bar {
+    height: 100%;
+    border-radius: 8px;
+    background: var(--surface);
+    background-size: 200% 100%;
+    animation: progressShimmerSweep 3.2s linear infinite;
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: none;
+}
+
+/* Horizontal Multi-Group Strip (Tầng 2) */
+.audit-groups-horizontal-strip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+}
+
+.audit-group-strip-card {
+    flex: 0 0 220px;
+    background: var(--bg-surface-elevated);
+    border: 1.5px solid var(--border-color);
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+}
+
+.audit-group-strip-card:hover {
+    border-color: var(--border-color-hover);
+    transform: translateY(-1px);
+}
+
+.audit-group-strip-card.active-group-card {
+    border-color: var(--foster-blue-75);
+    background: var(--accent-subtle-bg);
+    box-shadow: none;
+}
+
+.audit-group-strip-card.locked-group-card {
+    border-left: 4px solid #fbbf24;
+}
+
+.audit-group-strip-card.done-group-card {
+    border-left: 4px solid #34d399;
+}
+
+.agsc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.agsc-title {
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 140px;
+}
+
+.agsc-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.agsc-popover-menu {
+    position: absolute;
+    right: 8px;
+    top: 36px;
+    z-index: 50;
+    background: #111827;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 4px;
+    box-shadow: none;
+    min-width: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.agsc-popover-item {
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: left;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.agsc-popover-item:hover {
+    background: var(--surface3);
+    color: var(--accent-ink);
+}
+
+.agsc-popover-item.danger-item:hover {
+    color: #f87171;
+}
+
+.agsc-progress-track {
+    height: 6px;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.15);
+    overflow: hidden;
+}
+
+.agsc-progress-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: var(--surface);
+    transition: width 0.3s ease;
+}
+
+.agsc-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--text-muted);
+}
+
+/* Progressive Detail Table (Tầng 2) */
+.audit-adaptive-table th,
+.audit-adaptive-table td {
+    font-size: 13px;
+    padding: 10px 12px;
+}
+
+.audit-table-row {
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.audit-table-row:hover {
+    background: rgba(148, 163, 184, 0.08);
+}
+
+.audit-row-accordion {
+    background: #090e1a !important;
+}
+
+.audit-accordion-content {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-left: 3px solid var(--accent-cyan);
+}
+
+/* Collapsible Engineering Drawer (Tầng 3) */
+.audit-eng-drawer {
+    overflow: hidden;
+    transition: max-height 0.3s ease, opacity 0.25s ease;
+    max-height: 1200px;
+    opacity: 1;
+}
+
+.audit-eng-drawer.collapsed {
+    max-height: 0 !important;
+    opacity: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none;
+}
+
+.eng-drawer-card {
+    padding: 16px 20px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+}
+
+.eng-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.eng-drawer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 900px) {
+    .eng-drawer-grid {
+        grid-template-columns: 1fr;
+    }
+}
+

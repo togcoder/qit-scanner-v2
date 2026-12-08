@@ -7,20 +7,20 @@ function renderParametricDashboard() {
         if (area) {
             area.innerHTML = `
                 <div class="card" style="padding:48px 24px; text-align:center; max-width:720px; margin:20px auto;">
-                    <div style="font-size:48px; margin-bottom:14px;">📈</div>
+                    <div style="font-size:48px; margin-bottom:14px;"></div>
                     <h3 style="font-size:17px; font-weight:900; margin:0 0 8px; color:var(--text-main);">${_t('CHƯA CÓ DỮ LIỆU THÔNG SỐ ĐO VẬT LÝ & CPK')}</h3>
                     <p style="font-size:12.5px; color:var(--text-muted); line-height:1.6; margin:0 auto 24px;">
                         ${_t('Tính năng Phân Tích Thông Số & Cpk khai thác các giá trị đo vật lý liên tục ($R_e, f_s, Q_{ts}$, SPL, THD...) từ tệp nhật ký Klippel để tính toán độ lệch chuẩn Gauss, $C_p, C_{pk}, P_{pk}$ và phát hiện sản phẩm cận biên LSL/USL.')}
                     </p>
                     <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-                        <button class="btn btn-primary" onclick="loadBuiltInDemoKlippelLogs()" style="padding:10px 22px; font-weight:800; font-size:13px;">
-                            ${_t('🧪 Nạp Bộ Dữ Liệu Mẫu Klippel (3 Trạm · Cpk 6-Sigma)')}
+                        <button class="btn btn-primary" data-qit-click="a9" style="padding:10px 22px; font-weight:800; font-size:13px;">
+                            ${_t(' Nạp Bộ Dữ Liệu Mẫu Klippel (3 Trạm · Cpk 6-Sigma)')}
                         </button>
-                        <button class="btn btn-outline" onclick="startFastDirectoryScan()" style="padding:10px 20px; font-size:13px;">
-                            ${_t('📁 Quét Thư Mục Summary')}
+                        <button class="btn btn-outline" data-qit-click="a94" style="padding:10px 20px; font-size:13px;">
+                            ${_t(' Quét Thư Mục Summary')}
                         </button>
-                        <button class="btn btn-secondary" onclick="document.getElementById('file-input').click()" style="padding:10px 20px; font-size:13px;">
-                            ${_t('📄 Chọn Tệp Log (.log, .txt, .csv)')}
+                        <button class="btn btn-secondary" data-qit-click="a20" style="padding:10px 20px; font-size:13px;">
+                            ${_t(' Chọn Tệp Log (.log, .txt, .csv)')}
                         </button>
                     </div>
                 </div>
@@ -92,13 +92,13 @@ function renderAllMetricsSummaryMatrix() {
         let cpkCol = 'var(--text-muted)';
         if (item.cpk !== null) {
             if (item.cpk >= CFG.CPK_EXCELLENT) {
-                badge = `<span class="badge-pill badge-pass">🌟 6-Sigma (&ge;${CFG.CPK_EXCELLENT})</span>`;
+                badge = `<span class="badge-pill badge-pass"> 6-Sigma (&ge;${CFG.CPK_EXCELLENT})</span>`;
                 cpkCol = '#10b981';
             } else if (item.cpk >= CFG.CPK_CAPABLE) {
                 badge = `<span class="badge-pill" style="background:var(--accent-subtle-bg); color:var(--accent-ink); border:1px solid var(--accent-subtle-border);">${_t('✓ Đạt')} (&ge;${CFG.CPK_CAPABLE})</span>`;
                 cpkCol = 'var(--accent-ink)';
             } else if (item.cpk >= CFG.CPK_MARGINAL) {
-                badge = `<span class="badge-pill badge-warn">${_t('⚠️ Cận biên')}</span>`;
+                badge = `<span class="badge-pill badge-warn">${_t(' Cận biên')}</span>`;
                 cpkCol = '#f59e0b';
             } else {
                 badge = `<span class="badge-pill badge-fail">${_t('✕ Kém (<1.00)')}</span>`;
@@ -108,9 +108,9 @@ function renderAllMetricsSummaryMatrix() {
         const nfLen = item.nearFailList ? item.nearFailList.length : 0;
 
         rowsHtml += `
-            <tr style="cursor:pointer; ${isSelected ? 'background:rgba(0,242,254,0.10); border-left:3px solid var(--accent-cyan);' : ''}" onclick="onParametricMetricChange('${escapeHtml(key)}')" title="" data-i18n-title="Nhấp để xem biểu đồ phân phối Gauss & danh sách cận biên của thông số này">
+            <tr style="cursor:pointer; ${isSelected ? 'background:rgba(0,242,254,0.10); border-left:3px solid var(--accent-cyan);' : ''}" data-qit-click="a119" data-qit-arg-0="${escapeHtml(key)}" title="" data-i18n-title="Nhấp để xem biểu đồ phân phối Gauss & danh sách cận biên của thông số này">
                 <td style="font-weight:800; color:${isSelected ? 'var(--accent-cyan)' : 'var(--text-main)'};">
-                    ${isSelected ? '▶ ' : ''}${escapeHtml(item.name)}
+                    ${isSelected ? ' ' : ''}${escapeHtml(item.name)}
                     ${item.condition ? `<span style="font-size:10.5px; color:var(--text-muted); font-family:var(--font-mono);"> (${escapeHtml(item.condition)})</span>` : ''}
                 </td>
                 <td style="text-align:center; font-family:var(--font-mono); color:var(--accent-blue); font-weight:700;">${escapeHtml(item.unit || '—')}</td>
@@ -133,7 +133,7 @@ function renderAllMetricsSummaryMatrix() {
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
                 <div>
                     <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--accent-cyan); letter-spacing:0.06em;">
-                        ${_t('📋 BẢNG TỔNG HỢP NĂNG LỰC QUY TRÌNH TOÀN BỘ THÔNG SỐ (ALL-PARAMETER SPC MATRIX)')}
+                        ${_t(' BẢNG TỔNG HỢP NĂNG LỰC QUY TRÌNH TOÀN BỘ THÔNG SỐ (ALL-PARAMETER SPC MATRIX)')}
                     </div>
                     <div style="font-size:11px; color:var(--text-muted);">${_t('Nhấp vào bất kỳ dòng thông số nào dưới đây để chuyển biểu đồ Histogram Gauss và danh sách Cận biên')}</div>
                 </div>
@@ -174,7 +174,7 @@ function renderSelectedMetricCpk() {
     if (!currentSelectedMetric || !parametricAnalysisMap.has(currentSelectedMetric)) {
         container.innerHTML = `
             <div style="text-align:center; padding:40px; color:var(--text-muted);">
-                <div style="font-size:36px; margin-bottom:12px;">📊</div>
+                <div style="font-size:36px; margin-bottom:12px;"></div>
                 <div>${_t('Chưa có dữ liệu thông số đo liên tục để phân tích Cpk.')}</div>
             </div>
         `;
@@ -187,13 +187,13 @@ function renderSelectedMetricCpk() {
     let ratingColor = '#94a3b8';
     if (m.cpk !== null) {
         if (m.cpk >= CFG.CPK_EXCELLENT) {
-            ratingBadge = _t('🌟 XUẤT SẮC (6-SIGMA CLASS)');
+            ratingBadge = _t(' XUẤT SẮC (6-SIGMA CLASS)');
             ratingColor = '#10b981';
         } else if (m.cpk >= CFG.CPK_CAPABLE) {
             ratingBadge = _t('✓ ĐẠT NĂNG LỰC (CAPABLE)');
             ratingColor = 'var(--accent-ink)';
         } else if (m.cpk >= CFG.CPK_MARGINAL) {
-            ratingBadge = _t('⚠️ CẬN BIÊN (MARGINAL)');
+            ratingBadge = _t(' CẬN BIÊN (MARGINAL)');
             ratingColor = '#f59e0b';
         } else {
             ratingBadge = _t('✕ KHÔNG ĐẠT (INCAPABLE)');
@@ -213,15 +213,15 @@ function renderSelectedMetricCpk() {
         <!-- THANH CHỌN NGUỒN DỮ LIỆU TÍNH TOÁN CPK THEO CHUẨN SPC -->
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding:10px 14px; background:var(--bg-surface-elevated); border:1px solid var(--border-color); border-radius:10px; flex-wrap:wrap; gap:10px;">
             <div style="display:flex; align-items:center; gap:8px; font-size:12px; flex-wrap:wrap;">
-                <span style="font-weight:800; color:var(--accent-blue);">${_t('🎯 NGUỒN DỮ LIỆU TÍNH CPK:')}</span>
+                <span style="font-weight:800; color:var(--accent-blue);">${_t(' NGUỒN DỮ LIỆU TÍNH CPK:')}</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button class="btn btn-sm ${curFilter === 'PASS_ONLY' ? 'btn-primary' : 'btn-outline'}" onclick="setParametricFilterMode('PASS_ONLY')" title="${_t('Loại bỏ các mẫu rơi rớt / hở mạch ngoại lai để tính đúng độ biến thiên tự nhiên của máy')}">
+                    <button class="btn btn-sm ${curFilter === 'PASS_ONLY' ? 'btn-primary' : 'btn-outline'}" data-qit-click="a120" title="${_t('Loại bỏ các mẫu rơi rớt / hở mạch ngoại lai để tính đúng độ biến thiên tự nhiên của máy')}">
                         ${_t('✓ Chỉ SP ĐẠT (Chuẩn SPC)')}
                     </button>
-                    <button class="btn btn-sm ${curFilter === 'ALL' ? 'btn-primary' : 'btn-outline'}" onclick="setParametricFilterMode('ALL')" title="${_t('Tính trên 100% sản phẩm gồm cả hàng hỏng')}">
+                    <button class="btn btn-sm ${curFilter === 'ALL' ? 'btn-primary' : 'btn-outline'}" data-qit-click="a121" title="${_t('Tính trên 100% sản phẩm gồm cả hàng hỏng')}">
                         ${_t('Toàn Bộ Sản Phẩm')}
                     </button>
-                    <button class="btn btn-sm ${curFilter === 'TRIMMED_3SIGMA' ? 'btn-primary' : 'btn-outline'}" onclick="setParametricFilterMode('TRIMMED_3SIGMA')" title="${_t('Tự động loại bỏ giá trị dị biệt vượt ngoài 3-Sigma')}">
+                    <button class="btn btn-sm ${curFilter === 'TRIMMED_3SIGMA' ? 'btn-primary' : 'btn-outline'}" data-qit-click="a122" title="${_t('Tự động loại bỏ giá trị dị biệt vượt ngoài 3-Sigma')}">
                         ${_t('Lọc Dị Biệt 3-Sigma')}
                     </button>
                 </div>
@@ -262,7 +262,7 @@ function renderSelectedMetricCpk() {
         <div class="card" style="margin-top:16px; padding:18px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
                 <div style="font-weight:800; font-size:13.5px; text-transform:uppercase; letter-spacing:0.5px;">
-                    ${_t('📈 BIỂU ĐỒ PHÂN PHỐI HISTOGRAM & ĐƯỜNG CONG GAUSS —')} <span style="color:var(--accent-cyan);">${escapeHtml(m.name)} ${m.condition ? '(' + escapeHtml(m.condition) + ')' : ''}</span>
+                    ${_t(' BIỂU ĐỒ PHÂN PHỐI HISTOGRAM & ĐƯỜNG CONG GAUSS —')} <span style="color:var(--accent-cyan);">${escapeHtml(m.name)} ${m.condition ? '(' + escapeHtml(m.condition) + ')' : ''}</span>
                 </div>
                 <div style="display:flex; gap:14px; font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">
                     <span style="color:var(--accent-ink);">${_t('■ Tần suất mẫu (n={0})', m.count)}</span>
@@ -272,7 +272,7 @@ function renderSelectedMetricCpk() {
                 </div>
             </div>
             <div style="position:relative; height:320px; width:100%;">
-                <canvas id="histogram-chart-canvas"></canvas>
+                <div id="histogram-chart-canvas" class="qit-chart"></div>
             </div>
         </div>
 
@@ -281,14 +281,14 @@ function renderSelectedMetricCpk() {
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
                 <div>
                     <div style="font-weight:800; font-size:13.5px; text-transform:uppercase; color:#f59e0b;">
-                        ${_t('⚠️ DANH SÁCH SẢN PHẨM CẬN BIÊN DUNG SAI (NEAR-FAIL: {0} SP)', m.nearFailList.length)}
+                        ${_t(' DANH SÁCH SẢN PHẨM CẬN BIÊN DUNG SAI (NEAR-FAIL: {0} SP)', m.nearFailList.length)}
                     </div>
                     <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
                         ${_t('Các mẫu PASS nhưng giá trị đo nằm sát mép giới hạn LSL/USL trong biên độ cảnh báo sớm {0}%', CFG.NEAR_FAIL_MARGIN_PCT)}
                     </div>
                 </div>
                 ${m.nearFailList && m.nearFailList.length > 0 ? `
-                    <button class="btn btn-sm btn-outline" onclick="copyNearFailSerials()">${_t('📋 Copy {0} Mã Cận Biên', m.nearFailList.length)}</button>
+                    <button class="btn btn-sm btn-outline" data-qit-click="a123">${_t(' Copy {0} Mã Cận Biên', m.nearFailList.length)}</button>
                 ` : ''}
             </div>
 
@@ -323,7 +323,7 @@ function copyNearFailSerials() {
     const m = parametricAnalysisMap.get(currentSelectedMetric);
     if (!m.nearFailList || m.nearFailList.length === 0) return;
     const sns = m.nearFailList.map(it => it.displayID || it.serialNo);
-    copyTextSafe(sns.join('\n'), _t('📋 Đã sao chép {0} mã cận biên của thông số {1}!', sns.length, m.name));
+    copyTextSafe(sns.join('\n'), _t(' Đã sao chép {0} mã cận biên của thông số {1}!', sns.length, m.name));
 }
 
 function renderNearFailTableRows(m) {
@@ -357,7 +357,7 @@ function renderNearFailTableRows(m) {
                 <td><span style="color:var(--accent-blue); font-weight:700;">${escapeHtml(station)}</span></td>
                 <td style="font-size:11.5px; color:var(--text-muted); font-family:var(--font-mono);">${ts ? ts.toLocaleString('vi-VN', { hour12: false }) : '—'}</td>
                 <td style="text-align:center;">
-                    ${recId ? `<button class="btn btn-sm btn-outline" style="padding:2px 8px; font-size:10.5px;" onclick="inspectRecordInModal('${escapeHtml(recId)}')">🔍 Xem</button>` : '—'}
+                    ${recId ? `<button class="btn btn-sm btn-outline" style="padding:2px 8px; font-size:10.5px;" data-qit-click="a75" data-qit-arg-0="${escapeHtml(recId)}"> Xem</button>` : '—'}
                 </td>
             </tr>
         `;
@@ -366,120 +366,28 @@ function renderNearFailTableRows(m) {
 }
 
 function renderHistogramChart(m) {
-    const canvas = document.getElementById('histogram-chart-canvas');
-    if (!canvas || typeof Chart === 'undefined' || !m.histogram) return;
-
-    if (histogramChartInstance) {
-        histogramChartInstance.destroy();
-        histogramChartInstance = null;
+    var element = document.getElementById('histogram-chart-canvas');
+    if (histogramChartInstance) { histogramChartInstance.destroy(); histogramChartInstance = null; }
+    if (!element || !QIT.chart || !m.histogram) return;
+    var hist = m.histogram, t = QIT.chart.tokens();
+    var marks = [];
+    function mark(value, label, color, type) {
+        if (value !== null && isFinite(value)) marks.push({ name: label, xAxis: value,
+            lineStyle: { color: color, type: type, width: 2 }, label: { formatter: label, color: color } });
     }
-
-    const hist = m.histogram;
-    const ctx = canvas.getContext('2d');
-
-    const gaussPoints = hist.bins.map(b => {
-        if (m.stdDev <= 0) return 0;
-        const pdf = normalPdf(b.mid, m.mean, m.stdDev);
-        return pdf * m.count * hist.binWidth;
-    });
-
-    const isLight = document.body.classList.contains('light-theme');
-    const textCol = isLight ? '#475569' : '#94a3b8';
-    const gridCol = isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.06)';
-
-    // Plugin vẽ trực tiếp vạch giới hạn LSL, USL và Mean (μ) lên đồ thị Histogram
-    const spcLimitLinesPlugin = {
-        id: 'spcLimitLines',
-        afterDraw(chart) {
-            const { ctx, chartArea: { top, bottom, left, right }, scales: { x } } = chart;
-            if (!x || hist.plotMin === undefined || hist.plotMax === undefined) return;
-            const span = hist.plotMax - hist.plotMin;
-            if (span <= 0) return;
-
-            function drawVerticalLine(val, color, label, dashed = true) {
-                if (val === null || val === undefined || isNaN(val)) return;
-                const ratio = (val - hist.plotMin) / span;
-                if (ratio < 0 || ratio > 1) return;
-                const xPos = left + ratio * (right - left);
-
-                ctx.save();
-                ctx.beginPath();
-                if (dashed) ctx.setLineDash([5, 4]);
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = color;
-                ctx.moveTo(xPos, top);
-                ctx.lineTo(xPos, bottom);
-                ctx.stroke();
-
-                ctx.fillStyle = color;
-                ctx.font = 'bold 10px monospace';
-                const textWidth = ctx.measureText(label).width;
-                const labelX = Math.min(right - textWidth - 4, Math.max(left + 4, xPos - textWidth / 2));
-                ctx.fillRect(labelX - 3, top + 4, textWidth + 6, 15);
-                ctx.fillStyle = '#090d16';
-                ctx.fillText(label, labelX, top + 15);
-                ctx.restore();
-            }
-
-            drawVerticalLine(m.lsl, '#ef4444', `LSL ${m.lsl}`, true);
-            drawVerticalLine(m.usl, '#ef4444', `USL ${m.usl}`, true);
-            drawVerticalLine(m.mean, '#10b981', `μ ${m.mean.toFixed(2)}`, false);
-        }
-    };
-
-    histogramChartInstance = new Chart(ctx, {
-        plugins: [spcLimitLinesPlugin],
-        data: {
-            labels: hist.labels,
-            datasets: [
-                {
-                    type: 'bar',
-                    order: 2,
-                    label: _t('Tần suất mẫu thực tế'),
-                    data: hist.counts,
-                    backgroundColor: 'rgba(64, 137, 193, 0.45)',
-                    borderColor: '#4089C1',
-                    borderWidth: 1,
-                    borderRadius: 4
-                },
-                {
-                    type: 'line',
-                    order: 1,
-                    label: _t('Đường phân phối Gauss lý thuyết'),
-                    data: gaussPoints,
-                    borderColor: '#f59e0b',
-                    backgroundColor: 'transparent',
-                    borderWidth: 2.5,
-                    pointRadius: 2,
-                    tension: 0.4
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: {
-                mode: 'index',
-                intersect: false
-            },
-            scales: {
-                x: {
-                    title: { display: true, text: `${_t('Giá trị đo')} [${m.unit || 'unitless'}]`, color: textCol },
-                    grid: { color: gridCol },
-                    ticks: { color: textCol }
-                },
-                y: {
-                    title: { display: true, text: _t('Số lượng mẫu'), color: textCol },
-                    grid: { color: gridCol },
-                    ticks: { color: textCol, precision: 0 }
-                }
-            },
-            plugins: {
-                legend: {
-                    labels: { color: textCol, font: { size: 11, weight: 'bold' } }
-                }
-            }
-        }
+    mark(m.lsl, 'LSL '+m.lsl, t.fail, 'dashed');
+    mark(m.usl, 'USL '+m.usl, t.fail, 'dashed');
+    mark(m.mean, 'Mean', t.mean, 'solid');
+    mark(m.mean-3*m.stdDev, '-3?', t.ink, 'dotted');
+    mark(m.mean+3*m.stdDev, '+3?', t.ink, 'dotted');
+    histogramChartInstance = QIT.chart.create(element, {
+        xAxis: { type:'value', min:hist.plotMin, max:hist.plotMax, name:m.unit || '', axisLabel:{color:t.ink} },
+        yAxis: { type:'value', axisLabel:{color:t.ink}, splitLine:{lineStyle:{color:t.line}} },
+        series: [{ type:'bar', name:_t('T?n su?t m?u th?c t?'), barWidth:'75%', itemStyle:{color:t.accent},
+            data:hist.bins.map(function(b,i){return [b.mid,hist.counts[i]];}),
+            markLine:{symbol:'none',data:marks} },
+        { type:'line', name:_t('???ng ph?n ph?i Gauss l? thuy?t'), smooth:true, symbol:'none', lineStyle:{color:t.palette[1],width:2},
+            data:hist.bins.map(function(b){return [b.mid,m.stdDev>0 ? normalPdf(b.mid,m.mean,m.stdDev)*m.count*hist.binWidth : 0];}) }]
     });
 }
 
@@ -488,7 +396,7 @@ function renderHistogramChart(m) {
  */
 function exportCpkExcel() {
     if (parametricAnalysisMap.size === 0) {
-        showToast(_t('⚠️ Không có thông số đo liên tục để xuất Cpk.'), 'warning');
+        showToast(_t(' Không có thông số đo liên tục để xuất Cpk.'), 'warning');
         return;
     }
 
@@ -507,7 +415,7 @@ function exportCpkExcel() {
     });
 
     downloadBlobFile(csv, `QIT_Cpk_Statistical_Report_${toLocalDateStr(new Date())}.csv`, 'text/csv;charset=utf-8');
-    showToast(_t('✅ Đã xuất dữ liệu Cpk Excel (CSV) thành công!'), 'success');
+    showToast(_t(' Đã xuất dữ liệu Cpk Excel (CSV) thành công!'), 'success');
 }
 
 /**
@@ -515,7 +423,7 @@ function exportCpkExcel() {
  */
 function exportCpkHTML() {
     if (parametricAnalysisMap.size === 0) {
-        showToast(_t('⚠️ Không có thông số đo liên tục để xuất Cpk.'), 'warning');
+        showToast(_t(' Không có thông số đo liên tục để xuất Cpk.'), 'warning');
         return;
     }
 
@@ -527,13 +435,13 @@ function exportCpkHTML() {
         let ratingBadge = '<span class="badge" style="background:rgba(148,163,184,0.15); color:var(--txt-sub);">N/A</span>';
         if (m.cpk !== null) {
             if (m.cpk >= CFG.CPK_EXCELLENT) {
-                ratingBadge = '<span class="badge badge-pass">' + _t('🌟 Xuất Sắc (&ge;1.67)') + '</span>';
+                ratingBadge = '<span class="badge badge-pass">' + _t(' Xuất Sắc (&ge;1.67)') + '</span>';
                 excellentCount++;
             } else if (m.cpk >= CFG.CPK_CAPABLE) {
                 ratingBadge = '<span class="badge badge-capable">' + _t('✓ Đạt Năng Lực (&ge;1.33)') + '</span>';
                 capableCount++;
             } else if (m.cpk >= CFG.CPK_MARGINAL) {
-                ratingBadge = '<span class="badge badge-warn">' + _t('⚠️ Cận Biên (1.00 - 1.33)') + '</span>';
+                ratingBadge = '<span class="badge badge-warn">' + _t(' Cận Biên (1.00 - 1.33)') + '</span>';
                 marginalCount++;
             } else {
                 ratingBadge = '<span class="badge badge-fail">' + _t('✕ Không Đạt (&lt;1.00)') + '</span>';
@@ -599,7 +507,7 @@ function exportCpkHTML() {
 <div class="container">
   <div class="header">
     <div>
-      <h1 style="font-size:19px; font-weight:900; color:var(--cyan);">📈 ${_t('BÁO CÁO NĂNG LỰC QUY TRÌNH & DUNG SAI 6-SIGMA (Cpk)')}</h1>
+      <h1 style="font-size:19px; font-weight:900; color:var(--cyan);"> ${_t('BÁO CÁO NĂNG LỰC QUY TRÌNH & DUNG SAI 6-SIGMA (Cpk)')}</h1>
       <p style="font-size:11px; color:var(--txt-sub); font-family:monospace; margin-top:3px;">QIT SCANNER V2 PRO · PARAMETRIC STATISTICAL PROCESS CONTROL (SPC)</p>
     </div>
     <div style="font-size:11.5px; color:var(--txt-sub); font-family:monospace;">${_t('Xuất lúc')}: <strong>${new Date().toLocaleString()}</strong></div>
@@ -638,5 +546,5 @@ function exportCpkHTML() {
 </html>`;
 
     downloadBlobFile(htmlContent, `QIT_Cpk_Statistical_Report_${toLocalDateStr(new Date())}.html`, 'text/html;charset=utf-8');
-    showToast(_t('✅ Đã xuất Báo Cáo Cpk HTML độc lập thành công!'), 'success');
+    showToast(_t(' Đã xuất Báo Cáo Cpk HTML độc lập thành công!'), 'success');
 }

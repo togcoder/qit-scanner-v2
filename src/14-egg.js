@@ -22,13 +22,4 @@ function closeRobotLifetimeModal() {
     if (modal) modal.classList.add('hidden');
 }
 
-function triggerConfetti() {
-    if (!CFG.ENABLE_EASTER_EGGS || typeof confetti === 'undefined') return;
-    try {
-        confetti({
-            particleCount: 80,
-            spread: 70,
-            origin: { y: 0.6 }
-        });
-    } catch(e) {}
-}
+function triggerConfetti() { if (CFG.ENABLE_EASTER_EGGS && window.QIT && QIT.bus) QIT.bus.emit('audit:complete'); }

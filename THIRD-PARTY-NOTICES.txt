@@ -1,0 +1,34 @@
+QIT Scanner includes the following local third-party components. No runtime CDN is used.
+
+Apache ECharts (Apache Software Foundation), Apache License 2.0.
+https://echarts.apache.org/  https://www.apache.org/licenses/LICENSE-2.0
+Distribution: lib/echarts.min.js; copied read-only from Fakt's offline vendor tree.
+The upstream license header is retained in the distribution.
+
+Lucide v1.21.0, Lucide contributors, ISC License.
+https://lucide.dev/license  Distribution: lib/lucide.min.js.
+The upstream license header is retained. Feather-derived icons retain their MIT attribution.
+
+localForage v1.10.0, Mozilla and contributors, Apache License 2.0.
+https://github.com/localForage/localForage/blob/master/LICENSE
+Distribution: lib/localforage.min.js. Upstream license header retained.
+
+JSZip v3.10.1, Copyright 2009-2016 Stuart Knightley.
+Used under the MIT License; includes pako (MIT).
+https://github.com/Stuk/jszip/blob/main/LICENSE.markdown
+Distribution: lib/jszip.min.js. Upstream license and embedded dependency headers retained.
+
+ExcelJS, Copyright 2014-2023 Guyon Roche and contributors, MIT License.
+https://github.com/exceljs/exceljs/blob/master/LICENSE
+Distribution: lib/exceljs.min.js; existing Scanner offline distribution.
+
+Outfit font, Copyright 2021 The Outfit Project Authors, SIL Open Font License 1.1.
+https://github.com/Outfitio/Outfit-Fonts/blob/main/OFL.txt
+Distribution: lib/fonts/Outfit-*.woff2; existing Scanner offline fonts.
+
+Build/test dependencies (not loaded by the product): Babel (MIT), acorn (MIT),
+playwright-core (Apache-2.0); exact versions and dependency notices in package-lock.json
+and the installed packages' LICENSE files.
+
+Foster Electric logo and Sound to Life wordmark are the property of Foster Electric.
+The existing supplied vector artwork is preserved for the internal product header.

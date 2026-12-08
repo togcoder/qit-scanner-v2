@@ -19,5 +19,11 @@
     "audio"
   ],
   "author": "togcoder",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
+    "acorn": "^8.19.0",
+    "playwright-core": "^1.65.2"
+  }
 }

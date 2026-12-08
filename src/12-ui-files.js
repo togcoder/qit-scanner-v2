@@ -7,20 +7,20 @@ function renderFilesManager() {
     if (loadedFilesMap.size === 0) {
         container.innerHTML = `
             <div class="card" style="padding:48px 24px; text-align:center; max-width:720px; margin:20px auto;">
-                <div style="font-size:48px; margin-bottom:14px;">📁</div>
+                <div style="font-size:48px; margin-bottom:14px;"></div>
                 <h3 style="font-size:17px; font-weight:900; margin:0 0 8px; color:var(--text-main);">${_t('CHƯA CÓ TỆP NHẬT KÝ KLIPPEL NÀO ĐƯỢC NẠP')}</h3>
                 <p style="font-size:12.5px; color:var(--text-muted); line-height:1.6; margin:0 auto 24px;">
                     ${_t('Bạn có thể nạp ngay Bộ dữ liệu mẫu đa trạm của Klippel để trải nghiệm hệ thống, hoặc chọn thư mục / tệp nhật ký (.log, .txt, .csv) từ máy tính.')}
                 </p>
                 <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
-                    <button class="btn btn-primary" onclick="loadBuiltInDemoKlippelLogs()" style="padding:10px 22px; font-weight:800; font-size:13px;">
-                        ${_t('🧪 Nạp Bộ Dữ Liệu Mẫu (3 Trạm · 3 Ca)')}
+                    <button class="btn btn-primary" data-qit-click="a9" style="padding:10px 22px; font-weight:800; font-size:13px;">
+                        ${_t(' Nạp Bộ Dữ Liệu Mẫu (3 Trạm · 3 Ca)')}
                     </button>
-                    <button class="btn btn-outline" onclick="startFastDirectoryScan()" style="padding:10px 20px; font-size:13px;">
-                        ${_t('📁 Quét Thư Mục Summary')}
+                    <button class="btn btn-outline" data-qit-click="a94" style="padding:10px 20px; font-size:13px;">
+                        ${_t(' Quét Thư Mục Summary')}
                     </button>
-                    <button class="btn btn-secondary" onclick="document.getElementById('file-input').click()" style="padding:10px 20px; font-size:13px;">
-                        ${_t('📄 Chọn Tệp Riêng Lẻ')}
+                    <button class="btn btn-secondary" data-qit-click="a20" style="padding:10px 20px; font-size:13px;">
+                        ${_t(' Chọn Tệp Riêng Lẻ')}
                     </button>
                 </div>
             </div>
@@ -34,16 +34,16 @@ function renderFilesManager() {
         <div class="card" style="padding:16px 20px; margin-bottom:16px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                 <div>
-                    <h3 style="font-size:16px; font-weight:900; margin:0;">${_t('📁 QUẢN LÝ ĐA TỆP LOG & TRẠM ĐO KLIPPEL ({0}/{1} TỆP ĐANG BẬT)', activeCount, loadedFilesMap.size)}</h3>
+                    <h3 style="font-size:16px; font-weight:900; margin:0;">${_t(' QUẢN LÝ ĐA TỆP LOG & TRẠM ĐO KLIPPEL ({0}/{1} TỆP ĐANG BẬT)', activeCount, loadedFilesMap.size)}</h3>
                     <div style="font-size:11.5px; color:var(--text-muted); margin-top:3px;">
                         ${_t('Tổng số bản ghi đang kích hoạt: {0} mẫu · Bật/tắt checkbox từng trạm để lọc báo cáo toàn cục', `<strong style="color:var(--accent-cyan); font-family:var(--font-mono);">${filteredTimelineData.length.toLocaleString()}</strong>`)}
                     </div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button class="btn btn-primary btn-sm" onclick="document.getElementById('file-input').click()">${_t('+ Nạp Thêm Tệp Log')}</button>
-                    <button class="btn btn-outline btn-sm" onclick="startFastDirectoryScan()">${_t('📁 Quét Thư Mục')}</button>
-                    <button class="btn btn-secondary btn-sm" onclick="setAllFilesActive(true)">${_t('✓ Bật Tất Cả')}</button>
-                    <button class="btn btn-secondary btn-sm" onclick="setAllFilesActive(false)">${_t('✕ Tắt Tất Cả')}</button>
+                    <button class="btn btn-primary btn-sm" data-qit-click="a20">${_t('+ Nạp Thêm Tệp Log')}</button>
+                    <button class="btn btn-outline btn-sm" data-qit-click="a94">${_t(' Quét Thư Mục')}</button>
+                    <button class="btn btn-secondary btn-sm" data-qit-click="a124">${_t('✓ Bật Tất Cả')}</button>
+                    <button class="btn btn-secondary btn-sm" data-qit-click="a125">${_t('✕ Tắt Tất Cả')}</button>
                 </div>
             </div>
         </div>
@@ -62,7 +62,7 @@ function renderFilesManager() {
             <div class="file-card ${fileInfo.active ? 'active-file' : 'inactive-file'}">
                 <div class="file-card-header">
                     <div style="display:flex; align-items:flex-start; gap:10px; min-width:0; flex:1;">
-                        <input type="checkbox" ${fileInfo.active ? 'checked' : ''} onchange="toggleFileActive('${escapeHtml(fileInfo.fileId)}')" style="width:18px; height:18px; margin-top:2px; accent-color:var(--accent-cyan); cursor:pointer;">
+                        <input type="checkbox" ${fileInfo.active ? 'checked' : ''} data-qit-change="a126" data-qit-arg-0="${escapeHtml(fileInfo.fileId)}" style="width:18px; height:18px; margin-top:2px; accent-color:var(--accent-cyan); cursor:pointer;">
                         <div style="min-width:0; flex:1;">
                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                                 <span style="font-size:14px; font-weight:800; color:var(--accent-blue);">${escapeHtml(fileInfo.stationName)}</span>
@@ -103,11 +103,11 @@ function renderFilesManager() {
                 </div>
 
                 <div class="file-card-footer">
-                    <button class="btn btn-sm ${isSolo ? 'btn-primary' : 'btn-outline'}" style="flex:1;" onclick="filterSoloFile('${escapeHtml(fileInfo.fileId)}')">
-                        ${isSolo ? _t('🔍 Đang Lọc Riêng Trạm Này') : _t('🔍 Chỉ Xem Trạm Này')}
+                    <button class="btn btn-sm ${isSolo ? 'btn-primary' : 'btn-outline'}" style="flex:1;" data-qit-click="a127" data-qit-arg-0="${escapeHtml(fileInfo.fileId)}">
+                        ${isSolo ? _t(' Đang Lọc Riêng Trạm Này') : _t(' Chỉ Xem Trạm Này')}
                     </button>
-                    ${isSolo ? `<button class="btn btn-sm btn-secondary" onclick="filterSoloFile('ALL')">${_t('Bỏ Lọc')}</button>` : ''}
-                    <button class="btn btn-sm btn-outline-danger" onclick="removeLoadedFile('${escapeHtml(fileInfo.fileId)}')" title="${_t('Gỡ tệp này khỏi phiên làm việc')}">${_t('🗑️ Gỡ')}</button>
+                    ${isSolo ? `<button class="btn btn-sm btn-secondary" data-qit-click="a128">${_t('Bỏ Lọc')}</button>` : ''}
+                    <button class="btn btn-sm btn-outline-danger" data-qit-click="a129" data-qit-arg-0="${escapeHtml(fileInfo.fileId)}" title="${_t('Gỡ tệp này khỏi phiên làm việc')}">${_t(' Gỡ')}</button>
                 </div>
             </div>
         `;
@@ -157,5 +157,5 @@ function removeLoadedFile(fileId) {
     });
 
     applyFileFiltersAndRecalculate();
-    showToast(_t('🗑️ Đã gỡ tệp [{0}]', f.fileName), 'info');
+    showToast(_t(' Đã gỡ tệp [{0}]', f.fileName), 'info');
 }

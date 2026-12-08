@@ -95,12 +95,12 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             dropZone.classList.remove('drop-zone-active');
             
-            showToast(_t('🔄 Đang kiểm tra và trích xuất tệp...'), 'info');
+            showToast(_t(' Đang kiểm tra và trích xuất tệp...'), 'info');
             const extractedFiles = await extractFilesFromDataTransfer(e.dataTransfer);
             if (extractedFiles.length > 0) {
                 handleSelectedFiles(extractedFiles, true);
             } else {
-                showToast(_t('⚠️ Không tìm thấy tệp nhật ký hợp lệ (.log, .txt, .csv)'), 'warning');
+                showToast(_t(' Không tìm thấy tệp nhật ký hợp lệ (.log, .txt, .csv)'), 'warning');
             }
         });
 
@@ -184,7 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (typeof loadAuditStateFromStorage === 'function') loadAuditStateFromStorage();
     if (typeof updateStatusBar === 'function') updateStatusBar();
-    console.log('🚀 QIT Scanner v2 Pro System initialized successfully!');
+    console.log(' QIT Scanner v2 Pro System initialized successfully!');
 });
 
 /**
@@ -292,7 +292,7 @@ async function extractFilesFromDataTransfer(dataTransfer) {
 }
 
 /**
- * ⚡ BỘ TÌM KIẾM NHANH FILE SUMMARY DÙNG FILE SYSTEM ACCESS API (CHROME / EDGE)
+ *  BỘ TÌM KIẾM NHANH FILE SUMMARY DÙNG FILE SYSTEM ACCESS API (CHROME / EDGE)
  * Quét luồng trực tiếp (Streaming Traversal), loại bỏ file .kdbx ngay lập tức.
  */
 async function startFastDirectoryScan() {
@@ -328,12 +328,12 @@ async function startFastDirectoryScan() {
             currentFastScanFoundFiles = [];
             handleSelectedFiles(files, true, true);
         } else {
-            showToast(_t('ℹ️ Đã quét xong nhưng không tìm thấy tệp chứa chữ "Summary".'), 'info');
+            showToast(_t(' Đã quét xong nhưng không tìm thấy tệp chứa chữ "Summary".'), 'info');
         }
     } catch (err) {
         if (err.name !== 'AbortError') {
             console.error('Fast directory scan error:', err);
-            showToast(_t('⚠️ Không thể truy cập thư mục: {0}', err.message), 'warning');
+            showToast(_t(' Không thể truy cập thư mục: {0}', err.message), 'warning');
         }
         closeFastScanModal();
     }
@@ -440,7 +440,7 @@ function openFastScanModal(folderName) {
                         </div>
                     </div>
                 </div>
-                <button class="btn-icon" onclick="abortFastScan(true)" title="${_t('Đóng')}">✕</button>
+                <button class="btn-icon" data-qit-click="a175" title="${_t('Đóng')}">✕</button>
             </div>
 
             <div class="modal-body" style="padding:16px; display:flex; flex-direction:column; gap:14px;">
@@ -463,7 +463,7 @@ function openFastScanModal(folderName) {
                 <!-- Danh sách file tìm thấy trực tiếp -->
                 <div>
                     <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between;">
-                        <span>${_t('📋 TỆP SUMMARY TÌM THẤY TRỰC TIẾP:')}</span>
+                        <span>${_t(' TỆP SUMMARY TÌM THẤY TRỰC TIẾP:')}</span>
                         <span id="fs-status-text" style="color:var(--accent-blue); font-weight:700;">${_t('Đang duyệt luồng...')}</span>
                     </div>
                     <div id="fs-found-list" style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:8px; max-height:160px; overflow-y:auto; padding:6px 10px; font-family:var(--font-mono); font-size:11.5px; display:flex; flex-direction:column; gap:4px;">
@@ -473,9 +473,9 @@ function openFastScanModal(folderName) {
             </div>
 
             <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-top:1px solid var(--border-color);">
-                <button class="btn btn-secondary btn-sm" onclick="abortFastScan(true)">${_t('✕ Hủy Bỏ')}</button>
-                <button id="fs-btn-done" class="btn btn-primary btn-sm" onclick="finishFastScanImmediately()">
-                    ⏹ ${_t('Dừng & Nạp Ngay')} (<span id="fs-done-count">0</span> ${_t('Tệp')})
+                <button class="btn btn-secondary btn-sm" data-qit-click="a175">${_t('✕ Hủy Bỏ')}</button>
+                <button id="fs-btn-done" class="btn btn-primary btn-sm" data-qit-click="a176">
+                     ${_t('Dừng & Nạp Ngay')} (<span id="fs-done-count">0</span> ${_t('Tệp')})
                 </button>
             </div>
         </div>
@@ -512,7 +512,7 @@ function addFastScanFoundItem(fileObj) {
     const item = document.createElement('div');
     item.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.04);';
     item.innerHTML = `
-        <span style="color:var(--accent-blue); font-weight:700;">📄 ${escapeHtml(fileObj.name)}</span>
+        <span style="color:var(--accent-blue); font-weight:700;"> ${escapeHtml(fileObj.name)}</span>
         <span style="color:var(--text-muted); font-size:10.5px;">${formatBytes(fileObj.size)}</span>
     `;
     list.appendChild(item);
@@ -538,7 +538,7 @@ function finishFastScanImmediately() {
         currentFastScanFoundFiles = [];
         handleSelectedFiles(files, true, true);
     } else {
-        showToast(_t('⚠️ Chưa tìm thấy tệp Summary nào để nạp.'), 'warning');
+        showToast(_t(' Chưa tìm thấy tệp Summary nào để nạp.'), 'warning');
     }
 }
 
@@ -561,18 +561,18 @@ function openNetworkShareGuideModal() {
         <div class="modal-card" style="max-width:680px;">
             <div class="modal-header">
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <div style="width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--foster-blue-75),var(--foster-blue)); display:grid; place-items:center; font-size:16px;">🌐</div>
+                    <div style="width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--foster-blue-75),var(--foster-blue)); display:grid; place-items:center; font-size:16px;"></div>
                     <div>
                         <h3 style="font-size:16px; font-weight:800; margin:0;">${_t('MẸO TÌM FILE SUMMARY SIÊU TỐC TRÊN Ổ MẠNG (MILLION FILES)')}</h3>
                         <div style="font-size:10.5px; color:var(--text-muted); font-family:var(--font-mono);">HIGH-SCALE NETWORK SHARED DRIVE SCANNING</div>
                     </div>
                 </div>
-                <button class="btn-icon" onclick="closeNetworkShareGuideModal()" title="${_t('Đóng')}">✕</button>
+                <button class="btn-icon" data-qit-click="a177" title="${_t('Đóng')}">✕</button>
             </div>
 
             <div class="modal-body" style="padding:18px; display:flex; flex-direction:column; gap:16px; font-size:13px; line-height:1.6;">
                 <div style="background:rgba(0,98,172,0.1); border:1px solid rgba(0,98,172,0.28); border-radius:10px; padding:12px 14px;">
-                    <strong style="color:var(--accent-blue);">💡 ${_t('Tại sao quét ổ mạng qua trình duyệt có thể chậm?')}</strong>
+                    <strong style="color:var(--accent-blue);"> ${_t('Tại sao quét ổ mạng qua trình duyệt có thể chậm?')}</strong>
                     <div style="color:var(--text-sub); font-size:12px; margin-top:4px;">
                         ${_t('Khi thư mục mạng chứa hàng trăm ngàn đến hàng triệu file con (đặc biệt là file sóng .wav, file dữ liệu thô), giao thức SMB qua mạng LAN tạo độ trễ kết nối cho từng file. Dưới đây là 3 cách tối ưu nhất:')}
                     </div>
@@ -581,17 +581,17 @@ function openNetworkShareGuideModal() {
                 <!-- Cách 1: Nút Quét Nhanh Trực Tiếp -->
                 <div>
                     <h4 style="font-size:13px; font-weight:800; color:var(--text-main); margin-bottom:4px;">
-                        🚀 ${_t('Cách 1: Sử dụng nút "⚡ Quét Nhanh File System" trực tiếp trên Web')}
+                         ${_t('Cách 1: Sử dụng nút " Quét Nhanh File System" trực tiếp trên Web')}
                     </h4>
                     <p style="color:var(--text-sub); font-size:12px; margin:0;">
-                        ${_t('Bấm nút "⚡ Quét Nhanh Thư Mục / Ổ Mạng" tại màn hình nạp tệp. Trình duyệt sẽ dùng API Streaming bỏ qua 100% file không phải Summary, không tốn RAM và cho phép bấm [⏹ Dừng & Nạp Ngay] bất kỳ lúc nào.')}
+                        ${_t('Bấm nút " Quét Nhanh Thư Mục / Ổ Mạng" tại màn hình nạp tệp. Trình duyệt sẽ dùng API Streaming bỏ qua 100% file không phải Summary, không tốn RAM và cho phép bấm [ Dừng & Nạp Ngay] bất kỳ lúc nào.')}
                     </p>
                 </div>
 
                 <!-- Cách 2: Tìm bằng Windows Explorer -->
                 <div>
                     <h4 style="font-size:13px; font-weight:800; color:#34d399; margin-bottom:4px;">
-                        📂 ${_t('Cách 2: Tìm bằng Windows Explorer rồi kéo thả (Khuyên Dùng - 3 giây)')}
+                         ${_t('Cách 2: Tìm bằng Windows Explorer rồi kéo thả (Khuyên Dùng - 3 giây)')}
                     </h4>
                     <ol style="color:var(--text-sub); font-size:12px; padding-left:20px; margin:4px 0 0 0;">
                         <li>${_t('Mở thư mục ổ mạng trên máy tính (ví dụ: ổ Z:\\Klippel_Logs).')}</li>
@@ -603,17 +603,17 @@ function openNetworkShareGuideModal() {
                 <!-- Cách 3: Lệnh PowerShell 1 Dòng -->
                 <div>
                     <h4 style="font-size:13px; font-weight:800; color:#a855f7; margin-bottom:6px;">
-                        ⚡ ${_t('Cách 3: Lệnh PowerShell tự động lọc gom file ra thư mục riêng')}
+                         ${_t('Cách 3: Lệnh PowerShell tự động lọc gom file ra thư mục riêng')}
                     </h4>
                     <div style="position:relative; background:#0b0f19; border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px 12px; font-family:var(--font-mono); font-size:11.5px; color:var(--accent-ink);">
                         <code>Get-ChildItem -Path "Z:\\Log" -Filter "*summary*.log" -Recurse | Copy-Item -Destination "C:\\QIT_Logs\\"</code>
-                        <button class="btn btn-sm btn-secondary" onclick="copyPowerShellCommand()" style="position:absolute; right:8px; top:8px; font-size:11px;">📋 Copy</button>
+                        <button class="btn btn-sm btn-secondary" data-qit-click="a178" style="position:absolute; right:8px; top:8px; font-size:11px;"> Copy</button>
                     </div>
                 </div>
             </div>
 
             <div class="modal-footer" style="display:flex; justify-content:flex-end; padding:12px 16px; border-top:1px solid var(--border-color);">
-                <button class="btn btn-primary btn-sm" onclick="closeNetworkShareGuideModal()">${_t('Đã Hiểu')}</button>
+                <button class="btn btn-primary btn-sm" data-qit-click="a177">${_t('Đã Hiểu')}</button>
             </div>
         </div>
     `;
@@ -628,7 +628,7 @@ function closeNetworkShareGuideModal() {
 
 function copyPowerShellCommand() {
     const cmd = 'Get-ChildItem -Path "Z:\\Log" -Filter "*summary*.log" -Recurse | Copy-Item -Destination "C:\\QIT_Logs\\"';
-    copyTextSafe(cmd, _t('✅ Đã sao chép lệnh PowerShell vào Clipboard!'));
+    copyTextSafe(cmd, _t(' Đã sao chép lệnh PowerShell vào Clipboard!'));
 }
 
 /**
@@ -642,7 +642,7 @@ function handleSelectedFiles(files, isFromFolder = false, autoProcess = false) {
     });
 
     if (validFiles.length === 0) {
-        showToast(_t('⚠️ Vui lòng chọn tệp có định dạng .log, .txt hoặc .csv'), 'warning');
+        showToast(_t(' Vui lòng chọn tệp có định dạng .log, .txt hoặc .csv'), 'warning');
         return;
     }
 
@@ -651,10 +651,10 @@ function handleSelectedFiles(files, isFromFolder = false, autoProcess = false) {
     if (shouldFilterSummary && isFromFolder) {
         const summaryFiles = validFiles.filter(f => /summary/i.test(f.name));
         if (summaryFiles.length > 0) {
-            showToast(_t('🔍 Đã tự động lọc {0} tệp Summary!', summaryFiles.length), 'success');
+            showToast(_t(' Đã tự động lọc {0} tệp Summary!', summaryFiles.length), 'success');
             validFiles = summaryFiles;
         } else {
-            showToast(_t('ℹ️ Không tìm thấy chữ "Summary" trong tên. Đã nạp {0} tệp nhật ký.', validFiles.length), 'info');
+            showToast(_t(' Không tìm thấy chữ "Summary" trong tên. Đã nạp {0} tệp nhật ký.', validFiles.length), 'info');
         }
     }
 
@@ -692,7 +692,7 @@ function renderFilePreviewList() {
         html += `
             <div class="preview-item" style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-bottom:1px solid rgba(255,255,255,0.05); font-size:12px;">
                 <div style="display:flex; align-items:center; gap:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                    <span class="preview-icon">${isSum ? '📋' : '📄'}</span>
+                    <span class="preview-icon">${isSum ? '' : ''}</span>
                     <span class="preview-name" style="font-weight:${isSum ? '700' : '500'}; color:${isSum ? 'var(--accent-blue)' : 'var(--text-main)'};" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</span>
                 </div>
                 <span class="preview-size" style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-left:12px;">${formatBytes(f.size)}</span>

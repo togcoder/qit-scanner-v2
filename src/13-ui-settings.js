@@ -36,7 +36,7 @@ function renderSettingsModalContent() {
     if (currentSettingsSubTab === 'display') {
         html = `
             <div class="settings-pane-content">
-                <h4 class="settings-sec-title">${_t('🎨 TÙY CHỈNH GIAO DIỆN & THU PHÓNG (ZOOM)')}</h4>
+                <h4 class="settings-sec-title">${_t(' TÙY CHỈNH GIAO DIỆN & THU PHÓNG (ZOOM)')}</h4>
 
                 <div class="setting-row">
                     <div class="setting-info">
@@ -44,11 +44,11 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Chuyển đổi giữa chế độ Tối (Dark Lab) và chế độ Sáng (Light Office).')}</div>
                     </div>
                     <div class="setting-ctrl" style="display:flex; gap:8px;">
-                        <button class="btn btn-sm ${!document.body.classList.contains('light-theme') ? 'btn-primary' : 'btn-secondary'}" onclick="setTheme('dark'); renderSettingsModalContent();">
-                            🌙 Dark Lab
+                        <button class="btn btn-sm ${!document.body.classList.contains('light-theme') ? 'btn-primary' : 'btn-secondary'}" data-qit-click="a130">
+                             Dark Lab
                         </button>
-                        <button class="btn btn-sm ${document.body.classList.contains('light-theme') ? 'btn-primary' : 'btn-secondary'}" onclick="setTheme('light'); renderSettingsModalContent();">
-                            ☀️ Light Office
+                        <button class="btn btn-sm ${document.body.classList.contains('light-theme') ? 'btn-primary' : 'btn-secondary'}" data-qit-click="a131">
+                             Light Office
                         </button>
                     </div>
                 </div>
@@ -63,7 +63,7 @@ function renderSettingsModalContent() {
                             <span>${_t('Thu Phóng:')}</span>
                             <span id="zoom-val-label" style="color:var(--accent-blue);">${CFG.UI_ZOOM || 100}%</span>
                         </div>
-                        <input type="range" min="80" max="150" step="5" value="${CFG.UI_ZOOM || 100}" style="width:100%; cursor:pointer;" oninput="onZoomSliderChange(this.value)">
+                        <input type="range" min="80" max="150" step="5" value="${CFG.UI_ZOOM || 100}" style="width:100%; cursor:pointer;" data-qit-input="a132">
                     </div>
                 </div>
 
@@ -73,7 +73,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Khoảng cách giữa các dòng trong bảng số liệu đo, Đối soát và Pareto.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <select class="settings-select" onchange="applyTableDensity(this.value)">
+                        <select class="settings-select" data-qit-change="a133">
                             <option value="compact" ${CFG.TABLE_DENSITY === 'compact' ? 'selected' : ''}>${_t('Thu gọn (Compact)')}</option>
                             <option value="comfortable" ${CFG.TABLE_DENSITY === 'comfortable' ? 'selected' : ''}>${_t('Vừa phải (Comfortable)')}</option>
                             <option value="spacious" ${CFG.TABLE_DENSITY === 'spacious' ? 'selected' : ''}>${_t('Rộng rãi (Spacious)')}</option>
@@ -85,7 +85,7 @@ function renderSettingsModalContent() {
     } else if (currentSettingsSubTab === 'shifts') {
         html = `
             <div class="settings-pane-content">
-                <h4 class="settings-sec-title">${_t('⏱️ CẤU HÌNH CA SẢN XUẤT (PRODUCTION SHIFTS)')}</h4>
+                <h4 class="settings-sec-title">${_t(' CẤU HÌNH CA SẢN XUẤT (PRODUCTION SHIFTS)')}</h4>
 
                 <div class="setting-row">
                     <div class="setting-info">
@@ -93,7 +93,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Chọn chế độ 3 ca (8 tiếng/ca), 2 ca (12 tiếng/ca) hoặc tùy chỉnh khung giờ.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <select class="settings-select" onchange="onShiftModeChange(this.value)">
+                        <select class="settings-select" data-qit-change="a134">
                             <option value="3_SHIFTS" ${CFG.SHIFT_MODE === '3_SHIFTS' ? 'selected' : ''}>${_t('3 Ca Sản Xuất (8h/ca)')}</option>
                             <option value="2_SHIFTS" ${CFG.SHIFT_MODE === '2_SHIFTS' ? 'selected' : ''}>${_t('2 Ca Ngày / Đêm (12h/ca)')}</option>
                             <option value="CUSTOM" ${CFG.SHIFT_MODE === 'CUSTOM' ? 'selected' : ''}>${_t('Tùy Chỉnh Giờ Từng Ca')}</option>
@@ -107,10 +107,10 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Giờ bắt đầu và kết thúc của ca 1.')}</div>
                     </div>
                     <div class="setting-ctrl" style="display:flex; gap:8px; align-items:center;">
-                        <input type="text" class="settings-input" style="width:140px;" value="${escapeHtml(CFG.SHIFT_1_NAME || 'Ca 1 (06:00 - 14:00)')}" onchange="updateCfgStr('SHIFT_1_NAME', this.value)">
-                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_1_START ?? 6}" onchange="updateShiftHours('SHIFT_1_START', this.value)">h
+                        <input type="text" class="settings-input" style="width:140px;" value="${escapeHtml(CFG.SHIFT_1_NAME || 'Ca 1 (06:00 - 14:00)')}" data-qit-change="a135">
+                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_1_START ?? 6}" data-qit-change="a136">h
                         <span>-</span>
-                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_1_END ?? 14}" onchange="updateShiftHours('SHIFT_1_END', this.value)">h
+                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_1_END ?? 14}" data-qit-change="a137">h
                     </div>
                 </div>
 
@@ -120,10 +120,10 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Giờ bắt đầu và kết thúc của ca 2.')}</div>
                     </div>
                     <div class="setting-ctrl" style="display:flex; gap:8px; align-items:center;">
-                        <input type="text" class="settings-input" style="width:140px;" value="${escapeHtml(CFG.SHIFT_2_NAME || 'Ca 2 (14:00 - 22:00)')}" onchange="updateCfgStr('SHIFT_2_NAME', this.value)">
-                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_2_START ?? 14}" onchange="updateShiftHours('SHIFT_2_START', this.value)">h
+                        <input type="text" class="settings-input" style="width:140px;" value="${escapeHtml(CFG.SHIFT_2_NAME || 'Ca 2 (14:00 - 22:00)')}" data-qit-change="a138">
+                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_2_START ?? 14}" data-qit-change="a139">h
                         <span>-</span>
-                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_2_END ?? 22}" onchange="updateShiftHours('SHIFT_2_END', this.value)">h
+                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_2_END ?? 22}" data-qit-change="a140">h
                     </div>
                 </div>
 
@@ -134,10 +134,10 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Giờ bắt đầu và kết thúc của ca 3 (vắt qua nửa đêm).')}</div>
                     </div>
                     <div class="setting-ctrl" style="display:flex; gap:8px; align-items:center;">
-                        <input type="text" class="settings-input" style="width:140px;" value="${escapeHtml(CFG.SHIFT_3_NAME || 'Ca 3 (22:00 - 06:00)')}" onchange="updateCfgStr('SHIFT_3_NAME', this.value)">
-                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_3_START ?? 22}" onchange="updateShiftHours('SHIFT_3_START', this.value)">h
+                        <input type="text" class="settings-input" style="width:140px;" value="${escapeHtml(CFG.SHIFT_3_NAME || 'Ca 3 (22:00 - 06:00)')}" data-qit-change="a141">
+                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_3_START ?? 22}" data-qit-change="a142">h
                         <span>-</span>
-                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_3_END ?? 6}" onchange="updateShiftHours('SHIFT_3_END', this.value)">h
+                        <input type="number" min="0" max="23" class="settings-input" style="width:55px;" value="${CFG.SHIFT_3_END ?? 6}" data-qit-change="a143">h
                     </div>
                 </div>
                 ` : ''}
@@ -146,7 +146,7 @@ function renderSettingsModalContent() {
     } else if (currentSettingsSubTab === 'matcher') {
         html = `
             <div class="settings-pane-content">
-                <h4 class="settings-sec-title">${_t('🔍 CẤU HÌNH QUÉT MÃ VẠCH & KIỂM SOÁT GROUP (MATCHER & AUDIT)')}</h4>
+                <h4 class="settings-sec-title">${_t(' CẤU HÌNH QUÉT MÃ VẠCH & KIỂM SOÁT GROUP (MATCHER & AUDIT)')}</h4>
 
                 <div class="setting-row">
                     <div class="setting-info">
@@ -154,7 +154,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Từ chối các chuỗi quét ngẫu nhiên ngắn hơn ngưỡng này để tránh lỗi quét nhầm.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <input type="number" min="1" max="20" value="${CFG.MIN_SCAN_LEN}" class="settings-input" style="width:80px;" onchange="updateCfgNum('MIN_SCAN_LEN', this.value)">
+                        <input type="number" min="1" max="20" value="${CFG.MIN_SCAN_LEN}" class="settings-input" style="width:80px;" data-qit-change="a144">
                     </div>
                 </div>
 
@@ -164,9 +164,9 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Chọn Khóa Theo Group khi đóng từng kiện để hệ thống cảnh báo nếu công nhân quét nhầm hàng của kiện khác.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <select class="settings-select" onchange="setAuditScanScope(this.value)">
-                            <option value="GLOBAL" ${auditState.scanScope === 'GLOBAL' ? 'selected' : ''}>${_t('🌐 Tự động định tuyến mọi Group')}</option>
-                            <option value="ACTIVE" ${auditState.scanScope === 'ACTIVE' ? 'selected' : ''}>${_t('🎯 Khóa riêng trong Group đang chọn')}</option>
+                        <select class="settings-select" data-qit-change="a145">
+                            <option value="GLOBAL" ${auditState.scanScope === 'GLOBAL' ? 'selected' : ''}>${_t(' Tự động định tuyến mọi Group')}</option>
+                            <option value="ACTIVE" ${auditState.scanScope === 'ACTIVE' ? 'selected' : ''}>${_t(' Khóa riêng trong Group đang chọn')}</option>
                         </select>
                     </div>
                 </div>
@@ -177,7 +177,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Cảnh báo còi đỏ nếu mã quét có trong danh sách xuất kho nhưng bị FAIL trong tệp Klippel QC Log.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <input type="checkbox" ${auditState.warnOnKlippelFail ? 'checked' : ''} onchange="auditState.warnOnKlippelFail = this.checked; updateCfgBool('AUDIT_WARN_KLIPPEL_FAIL', this.checked)" class="settings-checkbox">
+                        <input type="checkbox" ${auditState.warnOnKlippelFail ? 'checked' : ''} data-qit-change="a146" class="settings-checkbox">
                     </div>
                 </div>
 
@@ -187,7 +187,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Loại bỏ khoảng trắng thừa đầu/cuối chuỗi do máy quét mã vạch gửi kèm.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <input type="checkbox" ${CFG.TRIM_SCAN_WHITESPACE ? 'checked' : ''} onchange="updateCfgBool('TRIM_SCAN_WHITESPACE', this.checked)" class="settings-checkbox">
+                        <input type="checkbox" ${CFG.TRIM_SCAN_WHITESPACE ? 'checked' : ''} data-qit-change="a147" class="settings-checkbox">
                     </div>
                 </div>
 
@@ -197,7 +197,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Cho phép mã quét ngắn hơn ID trong danh sách đối soát (chỉ dùng khi mã quét là tiền tố rút gọn).')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <input type="checkbox" ${CFG.ALLOW_REVERSE_MATCH ? 'checked' : ''} onchange="updateCfgBool('ALLOW_REVERSE_MATCH', this.checked)" class="settings-checkbox">
+                        <input type="checkbox" ${CFG.ALLOW_REVERSE_MATCH ? 'checked' : ''} data-qit-change="a148" class="settings-checkbox">
                     </div>
                 </div>
 
@@ -207,8 +207,8 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t("Ví dụ bỏ tiền tố 'DUT_' hoặc hậu tố '.kdbx' nếu mã quét có kèm ký tự thừa.")}</div>
                     </div>
                     <div class="setting-ctrl" style="display:flex; gap:8px;">
-                        <input type="text" placeholder="${_t('Tiền tố...')}" value="${escapeHtml(CFG.AUTO_TRIM_PREFIX || '')}" class="settings-input" style="width:90px;" onchange="updateCfgStr('AUTO_TRIM_PREFIX', this.value)">
-                        <input type="text" placeholder="${_t('Hậu tố...')}" value="${escapeHtml(CFG.AUTO_TRIM_SUFFIX || '')}" class="settings-input" style="width:90px;" onchange="updateCfgStr('AUTO_TRIM_SUFFIX', this.value)">
+                        <input type="text" placeholder="${_t('Tiền tố...')}" value="${escapeHtml(CFG.AUTO_TRIM_PREFIX || '')}" class="settings-input" style="width:90px;" data-qit-change="a149">
+                        <input type="text" placeholder="${_t('Hậu tố...')}" value="${escapeHtml(CFG.AUTO_TRIM_SUFFIX || '')}" class="settings-input" style="width:90px;" data-qit-change="a150">
                     </div>
                 </div>
             </div>
@@ -216,7 +216,7 @@ function renderSettingsModalContent() {
     } else if (currentSettingsSubTab === 'audio') {
         html = `
             <div class="settings-pane-content">
-                <h4 class="settings-sec-title">${_t('🔊 ÂM THANH CẢNH BÁO & GIỌNG NÓI (AUDIO & SPEECH TTS)')}</h4>
+                <h4 class="settings-sec-title">${_t(' ÂM THANH CẢNH BÁO & GIỌNG NÓI (AUDIO & SPEECH TTS)')}</h4>
 
                 <div class="setting-row">
                     <div class="setting-info">
@@ -224,7 +224,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Điều chỉnh âm lượng còi báo hiệu khi quét mã trong xưởng ồn.')}</div>
                     </div>
                     <div class="setting-ctrl" style="min-width:200px;">
-                        <input type="range" min="0" max="200" value="${Math.round(audioVolume * 100)}" style="width:100%; cursor:pointer;" oninput="onVolumeSliderInput(this.value)">
+                        <input type="range" min="0" max="200" value="${Math.round(audioVolume * 100)}" style="width:100%; cursor:pointer;" data-qit-input="a151">
                     </div>
                 </div>
 
@@ -234,7 +234,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Tự động phát âm thanh giọng nói: Đạt, Lỗi, Không tìm thấy khi quét xong.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <input type="checkbox" ${CFG.VOICE_ALERTS_ENABLED ? 'checked' : ''} onchange="updateCfgBool('VOICE_ALERTS_ENABLED', this.checked)" class="settings-checkbox">
+                        <input type="checkbox" ${CFG.VOICE_ALERTS_ENABLED ? 'checked' : ''} data-qit-change="a152" class="settings-checkbox">
                     </div>
                 </div>
 
@@ -244,10 +244,10 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Kiểm tra bộ tổng hợp âm thanh Web Audio API.')}</div>
                     </div>
                     <div class="setting-ctrl" style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button class="btn btn-sm btn-success" onclick="playScanSound('PASS')">✓ PASS</button>
-                        <button class="btn btn-sm btn-danger" onclick="playScanSound('FAIL')">✕ FAIL</button>
-                        <button class="btn btn-sm btn-secondary" onclick="playScanSound('NOT_FOUND')">? NOT FOUND</button>
-                        <button class="btn btn-sm btn-secondary" onclick="playScanSound('DUPLICATE')">ℹ️ DUPLICATE</button>
+                        <button class="btn btn-sm btn-success" data-qit-click="a153">✓ PASS</button>
+                        <button class="btn btn-sm btn-danger" data-qit-click="a154">✕ FAIL</button>
+                        <button class="btn btn-sm btn-secondary" data-qit-click="a155">? NOT FOUND</button>
+                        <button class="btn btn-sm btn-secondary" data-qit-click="a156"> DUPLICATE</button>
                     </div>
                 </div>
             </div>
@@ -255,7 +255,7 @@ function renderSettingsModalContent() {
     } else if (currentSettingsSubTab === 'cpk') {
         html = `
             <div class="settings-pane-content">
-                <h4 class="settings-sec-title">${_t('📈 NĂNG LỰC QUY TRÌNH (CPK) & CHUẨN SPC')}</h4>
+                <h4 class="settings-sec-title">${_t(' NĂNG LỰC QUY TRÌNH (CPK) & CHUẨN SPC')}</h4>
 
                 <div class="setting-row">
                     <div class="setting-info">
@@ -263,7 +263,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Khuyến nghị chọn Chỉ SP Đạt để loại bỏ các lỗi ngoại lai (hở mạch, rời loa) làm sai lệch độ biến thiên chuẩn tự nhiên của quy trình.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <select class="settings-select" onchange="setParametricFilterMode(this.value)">
+                        <select class="settings-select" data-qit-change="a157">
                             <option value="PASS_ONLY" ${CFG.CPK_DATA_FILTER === 'PASS_ONLY' ? 'selected' : ''}>${_t('Chỉ SP ĐẠT (Chuẩn SPC Klippel)')}</option>
                             <option value="ALL" ${CFG.CPK_DATA_FILTER === 'ALL' ? 'selected' : ''}>${_t('Toàn Bộ Sản Phẩm (Tất cả)')}</option>
                             <option value="TRIMMED_3SIGMA" ${CFG.CPK_DATA_FILTER === 'TRIMMED_3SIGMA' ? 'selected' : ''}>${_t('Lọc Dị Biệt 3-Sigma Trimming')}</option>
@@ -277,7 +277,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Khoảng cách thời gian giữa 2 lần đo của cùng 1 serial để phân tách thành sự kiện mới (phút).')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <input type="number" min="0" value="${currentGapThreshold}" class="settings-input" style="width:110px;" onchange="updateGapThreshold(this.value)">
+                        <input type="number" min="0" value="${currentGapThreshold}" class="settings-input" style="width:110px;" data-qit-change="a158">
                     </div>
                 </div>
 
@@ -288,9 +288,9 @@ function renderSettingsModalContent() {
                     </div>
                     <div class="setting-ctrl" style="display:flex; gap:8px; align-items:center;">
                         <span style="font-size:11px; color:var(--text-muted);">${_t('Đạt:')}</span>
-                        <input type="number" step="0.01" value="${CFG.CPK_CAPABLE}" class="settings-input" style="width:70px;" onchange="updateCfgNum('CPK_CAPABLE', this.value)">
+                        <input type="number" step="0.01" value="${CFG.CPK_CAPABLE}" class="settings-input" style="width:70px;" data-qit-change="a159">
                         <span style="font-size:11px; color:var(--text-muted);">${_t('Xuất sắc:')}</span>
-                        <input type="number" step="0.01" value="${CFG.CPK_EXCELLENT}" class="settings-input" style="width:70px;" onchange="updateCfgNum('CPK_EXCELLENT', this.value)">
+                        <input type="number" step="0.01" value="${CFG.CPK_EXCELLENT}" class="settings-input" style="width:70px;" data-qit-change="a160">
                     </div>
                 </div>
 
@@ -300,7 +300,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('% khoảng dung sai tính từ mép LSL/USL để đưa ra cảnh báo sớm cho kỹ sư.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <input type="number" min="1" max="30" value="${CFG.NEAR_FAIL_MARGIN_PCT}" class="settings-input" style="width:80px;" onchange="updateCfgNum('NEAR_FAIL_MARGIN_PCT', this.value)">
+                        <input type="number" min="1" max="30" value="${CFG.NEAR_FAIL_MARGIN_PCT}" class="settings-input" style="width:80px;" data-qit-change="a161">
                     </div>
                 </div>
 
@@ -310,7 +310,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Gộp các sản phẩm dính đồng thời nhiều lỗi thành một danh mục lỗi tổng hợp riêng biệt.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <input type="checkbox" ${comboErrorMode ? 'checked' : ''} onchange="toggleComboMode(this.checked)" class="settings-checkbox">
+                        <input type="checkbox" ${comboErrorMode ? 'checked' : ''} data-qit-change="a162" class="settings-checkbox">
                     </div>
                 </div>
 
@@ -320,7 +320,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Tự động quét các thư mục con và chỉ nạp các file nhật ký chứa chữ Summary.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <input type="checkbox" ${CFG.AUTO_FILTER_SUMMARY_ONLY !== false ? 'checked' : ''} onchange="updateCfgBool('AUTO_FILTER_SUMMARY_ONLY', this.checked)" class="settings-checkbox">
+                        <input type="checkbox" ${CFG.AUTO_FILTER_SUMMARY_ONLY !== false ? 'checked' : ''} data-qit-change="a163" class="settings-checkbox">
                     </div>
                 </div>
             </div>
@@ -330,19 +330,19 @@ function renderSettingsModalContent() {
             <div class="settings-pane-content">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
                     <div>
-                        <h4 class="settings-sec-title" style="margin:0;">${_t('🏷️ QUẢN LÝ TÊN GỌI LỖI (ERROR ALIASES & HIDING)')}</h4>
+                        <h4 class="settings-sec-title" style="margin:0;">${_t(' QUẢN LÝ TÊN GỌI LỖI (ERROR ALIASES & HIDING)')}</h4>
                         <div style="font-size:11px; color:var(--text-muted);">${_t('Đổi mã kỹ thuật của máy thành tên tiếng Việt dễ hiểu. Hỗ trợ ký tự đặc biệt (/ & () Ω °C).')}</div>
                     </div>
                     <div style="display:flex; gap:6px;">
-                        <button class="btn btn-sm btn-outline" onclick="exportAliasesJSON()">${_t('📥 Xuất Alias JSON')}</button>
-                        <button class="btn btn-sm btn-secondary" onclick="document.getElementById('import-alias-file').click()">${_t('📤 Nạp Alias JSON')}</button>
-                        <input type="file" id="import-alias-file" accept=".json" style="display:none;" onchange="importAliasesJSON(event)">
-                        <button class="btn btn-sm btn-outline-danger" onclick="resetAllAliases()">${_t('🔄 Mặc Định')}</button>
+                        <button class="btn btn-sm btn-outline" data-qit-click="a164">${_t(' Xuất Alias JSON')}</button>
+                        <button class="btn btn-sm btn-secondary" data-qit-click="a165">${_t(' Nạp Alias JSON')}</button>
+                        <input type="file" id="import-alias-file" accept=".json" style="display:none;" data-qit-change="a166">
+                        <button class="btn btn-sm btn-outline-danger" data-qit-click="a167">${_t(' Mặc Định')}</button>
                     </div>
                 </div>
 
                 <div style="margin-bottom:10px;">
-                    <input type="text" placeholder="${_t('🔍 Tìm kiếm thông số lỗi...')}" value="${escapeHtml(aliasFilterKeyword)}" class="settings-input" style="width:100%;" oninput="onAliasSearchInput(this.value)">
+                    <input type="text" placeholder="${_t(' Tìm kiếm thông số lỗi...')}" value="${escapeHtml(aliasFilterKeyword)}" class="settings-input" style="width:100%;" data-qit-input="a168">
                 </div>
 
                 <div class="table-wrapper" style="max-height:300px; overflow-y:auto;">
@@ -364,7 +364,7 @@ function renderSettingsModalContent() {
     } else if (currentSettingsSubTab === 'backup') {
         html = `
             <div class="settings-pane-content">
-                <h4 class="settings-sec-title">${_t('💾 SAO LƯU, KHÔI PHỤC & QUẢN TRỊ DỮ LIỆU')}</h4>
+                <h4 class="settings-sec-title">${_t(' SAO LƯU, KHÔI PHỤC & QUẢN TRỊ DỮ LIỆU')}</h4>
 
                 <div class="setting-row">
                     <div class="setting-info">
@@ -372,7 +372,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Lưu toàn bộ tên Alias lỗi, ngưỡng Cpk, âm thanh và cài đặt ra tệp .json để mang sang máy tính khác.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <button class="btn btn-sm btn-primary" onclick="exportFullConfigJSON()">${_t('📥 Tải Tệp Cấu Hình .JSON')}</button>
+                        <button class="btn btn-sm btn-primary" data-qit-click="a169">${_t(' Tải Tệp Cấu Hình .JSON')}</button>
                     </div>
                 </div>
 
@@ -382,8 +382,8 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Nạp lại tệp cấu hình .json đã sao lưu trước đó.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <button class="btn btn-sm btn-secondary" onclick="document.getElementById('import-config-file').click()">${_t('📤 Chọn Tệp .JSON')}</button>
-                        <input type="file" id="import-config-file" accept=".json" style="display:none;" onchange="importFullConfigJSON(event)">
+                        <button class="btn btn-sm btn-secondary" data-qit-click="a170">${_t(' Chọn Tệp .JSON')}</button>
+                        <input type="file" id="import-config-file" accept=".json" style="display:none;" data-qit-change="a171">
                     </div>
                 </div>
 
@@ -393,7 +393,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Làm trống danh sách các lần quét gần nhất ở màn hình chính.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <button class="btn btn-sm btn-outline-danger" onclick="clearScanHistoryData()">${_t('🗑️ Xóa Lịch Sử Quét')}</button>
+                        <button class="btn btn-sm btn-outline-danger" data-qit-click="a32">${_t(' Xóa Lịch Sử Quét')}</button>
                     </div>
                 </div>
 
@@ -403,7 +403,7 @@ function renderSettingsModalContent() {
                         <div class="setting-desc">${_t('Xóa toàn bộ cấu hình đã tùy chỉnh và đưa hệ thống về trạng thái ban đầu của nhà sản xuất.')}</div>
                     </div>
                     <div class="setting-ctrl">
-                        <button class="btn btn-sm btn-danger" onclick="factoryResetApp()">${_t('⚠️ Khôi Phục Gốc')}</button>
+                        <button class="btn btn-sm btn-danger" data-qit-click="a172">${_t(' Khôi Phục Gốc')}</button>
                     </div>
                 </div>
             </div>
@@ -467,10 +467,10 @@ function renderFilteredAliasRows() {
             <tr>
                 <td style="font-weight:700; font-family:var(--font-mono); font-size:12px;">${escapeHtml(errName)}</td>
                 <td>
-                    <input type="text" value="${escapeHtml(alias)}" placeholder="${escapeHtml(errName)}" onchange="saveErrorAlias('${escapeHtml(errName)}', this.value)" class="settings-input" style="width:100%;">
+                    <input type="text" value="${escapeHtml(alias)}" placeholder="${escapeHtml(errName)}" data-qit-change="a173" data-qit-arg-0="${escapeHtml(errName)}" class="settings-input" style="width:100%;">
                 </td>
                 <td style="text-align:center;">
-                    <input type="checkbox" ${isHidden ? 'checked' : ''} onchange="toggleHideError('${escapeHtml(errName)}', this.checked)" class="settings-checkbox" title="${_t('Ẩn lỗi này khỏi đánh giá FPY')}">
+                    <input type="checkbox" ${isHidden ? 'checked' : ''} data-qit-change="a174" data-qit-arg-0="${escapeHtml(errName)}" class="settings-checkbox" title="${_t('Ẩn lỗi này khỏi đánh giá FPY')}">
                 </td>
             </tr>
         `;
@@ -510,7 +510,7 @@ function toggleHideError(rawErr, isHidden) {
 
 function resetAllAliases() {
     openAppDialog({
-        title: _t('🔄 Khôi Phục Alias Mặc Định'),
+        title: _t(' Khôi Phục Alias Mặc Định'),
         message: _t('Bạn có chắc muốn xóa toàn bộ tên gọi tùy chỉnh (Aliases) và danh sách ẩn lỗi về mặc định?'),
         confirmText: _t('Khôi Phục Mặc Định'),
         danger: true,
@@ -569,10 +569,10 @@ function importAliasesJSON(e) {
                 localStorage.setItem(LS.ALIASES, JSON.stringify(errorAliases));
                 applyFileFiltersAndRecalculate();
                 renderSettingsModalContent();
-                showToast(_t('✅ Đã nạp danh sách Alias thành công!'), 'success');
+                showToast(_t(' Đã nạp danh sách Alias thành công!'), 'success');
             }
         } catch(err) {
-            showToast(_t('❌ Tệp JSON không hợp lệ'), 'error');
+            showToast(_t(' Tệp JSON không hợp lệ'), 'error');
         }
     };
     reader.readAsText(file);
@@ -616,9 +616,9 @@ function importFullConfigJSON(e) {
             applyTableDensity(CFG.TABLE_DENSITY);
             applyFileFiltersAndRecalculate();
             renderSettingsModalContent();
-            showToast(_t('✅ Đã khôi phục toàn bộ cấu hình thành công!'), 'success');
+            showToast(_t(' Đã khôi phục toàn bộ cấu hình thành công!'), 'success');
         } catch(err) {
-            showToast(_t('❌ Tệp sao lưu không hợp lệ'), 'error');
+            showToast(_t(' Tệp sao lưu không hợp lệ'), 'error');
         }
     };
     reader.readAsText(file);
@@ -626,7 +626,7 @@ function importFullConfigJSON(e) {
 
 function clearScanHistoryData() {
     openAppDialog({
-        title: _t('🗑️ Xóa Lịch Sử Quét Phiên'),
+        title: _t(' Xóa Lịch Sử Quét Phiên'),
         message: _t('Bạn có chắc muốn làm trống danh sách lịch sử các lượt quét trực tiếp trong phiên hiện tại?'),
         confirmText: _t('Xóa Lịch Sử'),
         danger: true,
@@ -642,7 +642,7 @@ function clearScanHistoryData() {
 
 function factoryResetApp() {
     openAppDialog({
-        title: _t('⚠️ Khôi Phục Cài Đặt Gốc (Factory Reset)'),
+        title: _t(' Khôi Phục Cài Đặt Gốc (Factory Reset)'),
         message: _t('Tất cả cấu hình tùy chỉnh, tên gọi lỗi (Aliases) và lịch sử lưu trữ sẽ được đưa về mặc định ban đầu. Tiếp tục?'),
         confirmText: _t('Khôi Phục Gốc'),
         danger: true,

@@ -233,7 +233,7 @@ function loadAuditTargetList(appendAsNewGroup = false) {
 
     const rawText = textarea.value.trim();
     if (!rawText) {
-        showToast(_t('⚠️ Vui lòng dán danh sách mã cần kiểm tra vào ô nhập liệu.'), 'warning');
+        showToast(_t(' Vui lòng dán danh sách mã cần kiểm tra vào ô nhập liệu.'), 'warning');
         return;
     }
 
@@ -274,7 +274,7 @@ function loadAuditTargetList(appendAsNewGroup = false) {
 
     syncAuditFlatState();
     renderAuditDashboard();
-    showToast(_t('✅ Đã nạp {0} mã mục tiêu vào {1} Group kiểm soát!', addedItemsCount, specs.length), 'success');
+    showToast(_t(' Đã nạp {0} mã mục tiêu vào {1} Group kiểm soát!', addedItemsCount, specs.length), 'success');
 }
 
 /**
@@ -288,12 +288,12 @@ async function handleAuditFileUpload(fileInput) {
     const ext = fileName.slice(fileName.lastIndexOf('.')).toLowerCase();
 
     try {
-        showToast(_t('⏳ Đang nạp tệp danh sách: {0}...', fileName), 'info');
+        showToast(_t(' Đang nạp tệp danh sách: {0}...', fileName), 'info');
         let structuredLines = [];
 
         if (ext === '.xlsx' || ext === '.xls') {
             if (typeof ExcelJS === 'undefined') {
-                showToast(_t('⚠️ Thư viện ExcelJS chưa tải xong. Vui lòng thử lại sau giây lát.'), 'warning');
+                showToast(_t(' Thư viện ExcelJS chưa tải xong. Vui lòng thử lại sau giây lát.'), 'warning');
                 return;
             }
             const arrayBuffer = await file.arrayBuffer();
@@ -334,7 +334,7 @@ async function handleAuditFileUpload(fileInput) {
         }
 
         if (structuredLines.length === 0) {
-            showToast(_t('⚠️ Không tìm thấy mã hợp lệ trong tệp đã chọn.'), 'warning');
+            showToast(_t(' Không tìm thấy mã hợp lệ trong tệp đã chọn.'), 'warning');
             return;
         }
 
@@ -350,21 +350,21 @@ async function handleAuditFileUpload(fileInput) {
         loadAuditTargetList(auditState.groups.length > 0);
     } catch (err) {
         console.error('Lỗi khi nạp tệp danh sách:', err);
-        showToast(_t('❌ Lỗi khi đọc tệp: {0}', err.message), 'error');
+        showToast(_t(' Lỗi khi đọc tệp: {0}', err.message), 'error');
     } finally {
         fileInput.value = '';
     }
 }
 
 /**
- * ⚡ CÔNG CỤ TÁCH GROUP TỰ ĐỘNG (AUTO-SPLIT GROUPS)
+ *  CÔNG CỤ TÁCH GROUP TỰ ĐỘNG (AUTO-SPLIT GROUPS)
  * 1) 'BATCH_SIZE': Chia danh sách hiện tại thành các Thùng/Kiện theo số lượng định mức (VD: 10, 20, 50 PCS/thùng)
  * 2) 'MODEL_PREFIX': Tự động gom nhóm theo Tiền tố Model hoặc Model/Trạm trong Klippel Log
  * 3) 'KLIPPEL_STATUS': Tách riêng Group Đạt (PASS), Group Lỗi (FAIL/NG) và Group Chưa Đo
  */
 function splitAuditIntoGroups(mode) {
     if (!auditState.targetList || auditState.targetList.length === 0) {
-        showToast(_t('⚠️ Chưa có danh sách mục tiêu để tách Group. Hãy nạp danh sách hoặc bấm [Nạp Mẫu 4 Group].'), 'warning');
+        showToast(_t(' Chưa có danh sách mục tiêu để tách Group. Hãy nạp danh sách hoặc bấm [Nạp Mẫu 4 Group].'), 'warning');
         return;
     }
 
@@ -390,7 +390,7 @@ function splitAuditIntoGroups(mode) {
         auditState.activeGroupId = 'ALL';
         syncAuditFlatState();
         renderAuditDashboard();
-        showToast(_t('📦 Đã chia tách {0} mã thành {1} Thùng/Group ({2} PCS/Group)!', allItems.length, newGroups.length, batchSize), 'success');
+        showToast(_t(' Đã chia tách {0} mã thành {1} Thùng/Group ({2} PCS/Group)!', allItems.length, newGroups.length, batchSize), 'success');
     } else if (mode === 'MODEL_PREFIX') {
         const map = new Map();
         allItems.forEach(item => {
@@ -419,7 +419,7 @@ function splitAuditIntoGroups(mode) {
         auditState.activeGroupId = 'ALL';
         syncAuditFlatState();
         renderAuditDashboard();
-        showToast(_t('🏷️ Đã tự động phân loại thành {0} Group theo Model / Tiền tố!', newGroups.length), 'success');
+        showToast(_t(' Đã tự động phân loại thành {0} Group theo Model / Tiền tố!', newGroups.length), 'success');
     } else if (mode === 'KLIPPEL_STATUS') {
         const passList = [];
         const failList = [];
@@ -439,13 +439,13 @@ function splitAuditIntoGroups(mode) {
         const newGroups = [];
         if (passList.length > 0) newGroups.push(createAuditGroupObject(_t('✓ Group Đạt Chuẩn Klippel (PASS)'), null, _t('Đủ điều kiện đóng gói xuất kho'), passList));
         if (failList.length > 0) newGroups.push(createAuditGroupObject(_t('✕ Group Hàng Lỗi Klippel (FAIL/NG)'), null, _t('Cần cách ly / Không được xuất kho'), failList));
-        if (noLogList.length > 0) newGroups.push(createAuditGroupObject(_t('❓ Group Chưa Có Log Đo'), null, _t('Cần kiểm tra lại trên trạm Klippel'), noLogList));
+        if (noLogList.length > 0) newGroups.push(createAuditGroupObject(_t(' Group Chưa Có Log Đo'), null, _t('Cần kiểm tra lại trên trạm Klippel'), noLogList));
 
         auditState.groups = newGroups;
         auditState.activeGroupId = 'ALL';
         syncAuditFlatState();
         renderAuditDashboard();
-        showToast(_t('🔬 Đã tách thành {0} Group theo phán định chất lượng Klippel QC!', newGroups.length), 'success');
+        showToast(_t(' Đã tách thành {0} Group theo phán định chất lượng Klippel QC!', newGroups.length), 'success');
     }
 }
 
@@ -499,7 +499,7 @@ function loadDemoMultiGroupAudit(silent = false) {
     syncAuditFlatState();
     renderAuditDashboard();
     if (!silent) {
-        showToast(_t('🎯 Đã khởi tạo 3 Group Kiểm Soát Kiện Hàng Mẫu!'), 'success');
+        showToast(_t(' Đã khởi tạo 3 Group Kiểm Soát Kiện Hàng Mẫu!'), 'success');
     }
 }
 
@@ -524,8 +524,8 @@ function setAuditScanScope(scope) {
     renderAuditDashboard();
     showToast(
         auditState.scanScope === 'ACTIVE'
-            ? _t('🎯 Đã bật [Khóa Phạm Vi Group]: Chỉ cho phép quét mã thuộc Group đang chọn (Chống đóng nhầm thùng)!')
-            : _t('🌐 Đã bật [Quét Tự Động Toàn Cục]: Tự động nhận diện và phân bổ mã quét vào đúng Group!'),
+            ? _t(' Đã bật [Khóa Phạm Vi Group]: Chỉ cho phép quét mã thuộc Group đang chọn (Chống đóng nhầm thùng)!')
+            : _t(' Đã bật [Quét Tự Động Toàn Cục]: Tự động nhận diện và phân bổ mã quét vào đúng Group!'),
         'info'
     );
     focusActiveScanInput();
@@ -542,10 +542,10 @@ function updateAuditScopeButtonUI() {
     const textEl = document.getElementById('audit-scope-btn-text');
     if (!iconEl || !textEl) return;
     if (auditState.scanScope === 'ACTIVE') {
-        iconEl.textContent = '🎯';
+        iconEl.textContent = '';
         textEl.textContent = _t('Khóa Riêng Group Này');
     } else {
-        iconEl.textContent = '🌐';
+        iconEl.textContent = '';
         textEl.textContent = _t('Tự Động Định Tuyến Mọi Group');
     }
 }
@@ -587,7 +587,7 @@ function toggleLockAuditGroup(groupId, evt) {
     grp.locked = !grp.locked;
     saveAuditStateToStorage();
     renderAuditDashboard();
-    showToast(grp.locked ? _t('🔒 Đã khóa bảo vệ [{0}]', grp.name) : _t('🔓 Đã mở khóa [{0}]', grp.name), 'info');
+    showToast(grp.locked ? _t(' Đã khóa bảo vệ [{0}]', grp.name) : _t(' Đã mở khóa [{0}]', grp.name), 'info');
 }
 
 /**
@@ -599,7 +599,7 @@ function renameAuditGroup(groupId, evt) {
     if (!grp) return;
 
     openAppDialog({
-        title: _t('✏️ Đổi Tên Group Kiểm Soát'),
+        title: _t(' Đổi Tên Group Kiểm Soát'),
         message: _t('Nhập tên mới cho Group <strong>{0}</strong> ({1} mã):', escapeHtml(grp.name), grp.targetList.length),
         showInput: true,
         inputPlaceholder: _t('VD: Thùng #01 - Pallet A'),
@@ -625,7 +625,7 @@ function resetSingleAuditGroup(groupId, evt) {
     if (!grp) return;
 
     openAppDialog({
-        title: _t('🔄 Đặt Lại Tiến Độ Riêng Group Này'),
+        title: _t(' Đặt Lại Tiến Độ Riêng Group Này'),
         message: _t('Bạn có chắc muốn đặt lại số lần quét của riêng <strong>{0}</strong> về 0? Các Group khác vẫn giữ nguyên 100% dữ liệu.', escapeHtml(grp.name)),
         confirmText: _t('Đặt Lại Group Này'),
         danger: true,
@@ -653,7 +653,7 @@ function deleteSingleAuditGroup(groupId, evt) {
     const grp = auditState.groups[idx];
 
     openAppDialog({
-        title: _t('🗑️ Xóa Group Kiểm Soát'),
+        title: _t(' Xóa Group Kiểm Soát'),
         message: _t('Xóa <strong>{0}</strong> ({1} mã) khỏi danh sách đối soát?', escapeHtml(grp.name), grp.targetList.length),
         confirmText: _t('Xóa Group'),
         danger: true,
@@ -664,7 +664,7 @@ function deleteSingleAuditGroup(groupId, evt) {
             }
             syncAuditFlatState();
             renderAuditDashboard();
-            showToast(_t('🗑️ Đã xóa [{0}]', grp.name), 'info');
+            showToast(_t(' Đã xóa [{0}]', grp.name), 'info');
         }
     });
 }
@@ -702,7 +702,7 @@ function onAuditManualSubmit() {
  */
 function handleAuditScan(rawBarcode) {
     if (!auditState.targetList || auditState.targetList.length === 0) {
-        showToast(_t('⚠️ Chưa có danh sách mục tiêu. Vui lòng nạp danh sách trước.'), 'warning');
+        showToast(_t(' Chưa có danh sách mục tiêu. Vui lòng nạp danh sách trước.'), 'warning');
         return;
     }
 
@@ -746,7 +746,7 @@ function handleAuditScan(rawBarcode) {
             updateAuditHeroBanner(logEntry);
             saveAuditStateToStorage();
             renderAuditDashboard();
-            showToast(_t('🔒 TỪ CHỐI: [{0}] đã khóa hoàn tất, không nhận thêm mã quét!', owningGroup.name), 'error');
+            showToast(_t(' TỪ CHỐI: [{0}] đã khóa hoàn tất, không nhận thêm mã quét!', owningGroup.name), 'error');
             return;
         }
 
@@ -779,24 +779,24 @@ function handleAuditScan(rawBarcode) {
 
         if (isKlippelFail && auditState.warnOnKlippelFail) {
             playScanSound('FAIL');
-            showToast(_t('🚨 CẢNH BÁO NG: Mã [{0}] khớp tại [{1}] nhưng bị LỖI (FAIL) trong Klippel QC!', item.rawId, logEntry.groupName), 'error');
+            showToast(_t(' CẢNH BÁO NG: Mã [{0}] khớp tại [{1}] nhưng bị LỖI (FAIL) trong Klippel QC!', item.rawId, logEntry.groupName), 'error');
         } else if (isFirstScan) {
             playScanSound('PASS');
             // Kiểm tra nếu Group vừa hoàn thành 100%
             if (owningGroup && owningGroup.scannedCount === owningGroup.targetList.length) {
                 if (typeof triggerConfetti === 'function') triggerConfetti();
-                showToast(_t('🎉 HOÀN TẤT 100% [{0}] ({1}/{2} mã)!', owningGroup.name, owningGroup.scannedCount, owningGroup.targetList.length), 'success');
+                showToast(_t(' HOÀN TẤT 100% [{0}] ({1}/{2} mã)!', owningGroup.name, owningGroup.scannedCount, owningGroup.targetList.length), 'success');
             } else {
                 showToast(_t('✓ Khớp [{0}]: {1} (#{2})', logEntry.groupName, item.rawId, item.index), 'success');
             }
         } else {
             playScanSound('DUPLICATE');
             logEntry.result = 'DUPLICATE';
-            showToast(_t('⚠️ Quét lặp lần {0} tại [{1}]: {2}', item.scanCount, logEntry.groupName, item.rawId), 'warning');
+            showToast(_t(' Quét lặp lần {0} tại [{1}]: {2}', item.scanCount, logEntry.groupName, item.rawId), 'warning');
         }
     } else if (matchRes.result === 'AMBIGUOUS') {
         playScanSound('NOT_FOUND');
-        showToast(_t('⚠️ Nhập nhằng ({0} mã trùng độ khớp)', matchRes.candidates.length), 'warning');
+        showToast(_t(' Nhập nhằng ({0} mã trùng độ khớp)', matchRes.candidates.length), 'warning');
     } else {
         // Nếu đang khóa trong Group hiện tại (ACTIVE), kiểm tra xem mã này có nằm ở Group KHÁC không!
         if (isStrictActiveScope) {
@@ -812,7 +812,7 @@ function handleAuditScan(rawBarcode) {
                 updateAuditHeroBanner(logEntry);
                 saveAuditStateToStorage();
                 renderAuditDashboard();
-                showToast(_t('🚨 NHẦM KIỆN HÀNG: Mã [{0}] thuộc [{1}], KHÔNG thuộc [{2}]!', otherItem.rawId, logEntry.groupName, activeGrp.name), 'error');
+                showToast(_t(' NHẦM KIỆN HÀNG: Mã [{0}] thuộc [{1}], KHÔNG thuộc [{2}]!', otherItem.rawId, logEntry.groupName, activeGrp.name), 'error');
                 return;
             }
         }
@@ -918,36 +918,36 @@ function updateAuditHeroBanner(logEntry = null) {
         case 'MATCH':
             if (logEntry.klippelVerdict === 'FAIL') {
                 banner.classList.add('hero-banner-fail');
-                pillHtml = `<span class="hero-status-text" style="color:#f87171;">🚨 ${_t('NG KLIPPEL: MÃ KHỚP NHƯNG LỖI THÔNG SỐ QC')}</span>`;
-                qcHtml = `<span class="badge-pill badge-fail" style="font-weight:800; cursor:pointer;" onclick="inspectRecordInModal('${escapeHtml(logEntry.targetItem.rawId)}')">✕ KLIPPEL FAIL 🔍</span>`;
+                pillHtml = `<span class="hero-status-text" style="color:#f87171;"> ${_t('NG KLIPPEL: MÃ KHỚP NHƯNG LỖI THÔNG SỐ QC')}</span>`;
+                qcHtml = `<span class="badge-pill badge-fail" style="font-weight:800; cursor:pointer;" data-qit-click="a75" data-qit-arg-0="${escapeHtml(logEntry.targetItem.rawId)}">✕ KLIPPEL FAIL </span>`;
             } else {
                 banner.classList.add('hero-banner-pass');
                 pillHtml = `<span class="hero-status-text" style="color:#34d399;">✓ ${_t('ĐỐI SOÁT HỢP LỆ — ĐÚNG KIỆN HÀNG')}</span>`;
                 qcHtml = logEntry.klippelVerdict === 'PASS'
-                    ? `<span class="badge-pill badge-pass" style="font-weight:800; cursor:pointer;" onclick="inspectRecordInModal('${escapeHtml(logEntry.targetItem.rawId)}')">✓ KLIPPEL PASS 🔍</span>`
+                    ? `<span class="badge-pill badge-pass" style="font-weight:800; cursor:pointer;" data-qit-click="a75" data-qit-arg-0="${escapeHtml(logEntry.targetItem.rawId)}">✓ KLIPPEL PASS </span>`
                     : `<span class="badge-pill badge-pass">${_t('✓ ĐÃ QUÉT')}</span>`;
             }
             break;
         case 'DUPLICATE':
             banner.classList.add('hero-banner-warn');
             const dupTimes = logEntry.targetItem ? logEntry.targetItem.scanCount : 2;
-            pillHtml = `<span class="hero-status-text" style="color:#fbbf24;">⚠️ ${_t('QUÉT LẶP LẦN {0} TRONG KIỆN', dupTimes)}</span>`;
-            qcHtml = `<span class="badge-pill badge-warn">${_t('⚠️ LẶP ×{0}', dupTimes)}</span>`;
+            pillHtml = `<span class="hero-status-text" style="color:#fbbf24;"> ${_t('QUÉT LẶP LẦN {0} TRONG KIỆN', dupTimes)}</span>`;
+            qcHtml = `<span class="badge-pill badge-warn">${_t(' LẶP ×{0}', dupTimes)}</span>`;
             break;
         case 'WRONG_GROUP':
             banner.classList.add('hero-banner-fail');
-            pillHtml = `<span class="hero-status-text" style="color:#f87171;">🚨 ${_t('NHẦM KIỆN: THUỘC [{0}]', escapeHtml(logEntry.groupName))}</span>`;
-            qcHtml = `<span class="badge-pill badge-fail">${_t('🚨 SAI GROUP')}</span>`;
+            pillHtml = `<span class="hero-status-text" style="color:#f87171;"> ${_t('NHẦM KIỆN: THUỘC [{0}]', escapeHtml(logEntry.groupName))}</span>`;
+            qcHtml = `<span class="badge-pill badge-fail">${_t(' SAI GROUP')}</span>`;
             break;
         case 'GROUP_LOCKED':
             banner.classList.add('hero-banner-warn');
-            pillHtml = `<span class="hero-status-text" style="color:#fbbf24;">🔒 ${_t('TỪ CHỐI: KIỆN [{0}] ĐÃ KHÓA NIÊM PHONG', escapeHtml(logEntry.groupName))}</span>`;
-            qcHtml = `<span class="badge-pill badge-warn">${_t('🔒 ĐÃ KHÓA')}</span>`;
+            pillHtml = `<span class="hero-status-text" style="color:#fbbf24;"> ${_t('TỪ CHỐI: KIỆN [{0}] ĐÃ KHÓA NIÊM PHONG', escapeHtml(logEntry.groupName))}</span>`;
+            qcHtml = `<span class="badge-pill badge-warn">${_t(' ĐÃ KHÓA')}</span>`;
             break;
         case 'AMBIGUOUS':
             banner.classList.add('hero-banner-warn');
-            pillHtml = `<span class="hero-status-text" style="color:#fbbf24;">⚠️ ${_t('NHẬP NHẰNG NHIỀU MÃ TRÙNG KHỚP')}</span>`;
-            qcHtml = `<span class="badge-pill badge-warn">${_t('⚠️ NHẬP NHẰNG')}</span>`;
+            pillHtml = `<span class="hero-status-text" style="color:#fbbf24;"> ${_t('NHẬP NHẰNG NHIỀU MÃ TRÙNG KHỚP')}</span>`;
+            qcHtml = `<span class="badge-pill badge-warn">${_t(' NHẬP NHẰNG')}</span>`;
             break;
         default: // NOT_FOUND / STRANGER
             banner.classList.add('hero-banner-fail');
@@ -967,7 +967,7 @@ function toggleManualAuditItemScan(groupId, itemIndex) {
     const grp = auditState.groups.find(g => g.id === groupId);
     if (!grp) return;
     if (grp.locked) {
-        showToast(_t('🔒 [{0}] đang khóa. Hãy mở khóa trước khi chỉnh sửa.', grp.name), 'warning');
+        showToast(_t(' [{0}] đang khóa. Hãy mở khóa trước khi chỉnh sửa.', grp.name), 'warning');
         return;
     }
     const item = grp.targetList.find(it => it.index === itemIndex);
@@ -994,10 +994,10 @@ function copyMissingAuditTargets() {
     const pool = getActiveAuditViewItems();
     const missing = pool.filter(it => (it.scanCount || 0) === 0).map(it => it.rawId);
     if (missing.length === 0) {
-        showToast(_t('🎉 Đã quét đủ 100%, không còn mã nào bị thiếu!'), 'success');
+        showToast(_t(' Đã quét đủ 100%, không còn mã nào bị thiếu!'), 'success');
         return;
     }
-    copyTextSafe(missing.join('\n'), _t('📋 Đã sao chép {0} mã còn thiếu vào Clipboard!', missing.length));
+    copyTextSafe(missing.join('\n'), _t(' Đã sao chép {0} mã còn thiếu vào Clipboard!', missing.length));
 }
 
 function getActiveAuditViewItems() {
@@ -1061,9 +1061,9 @@ function renderAuditDashboard() {
 
     if (scopeLabelEl) {
         if (activeGrp) {
-            scopeLabelEl.innerHTML = _t('📦 ĐANG KIỂM SOÁT GROUP: {0} ({1}/{2} mã · {3})', `<strong style="color:var(--accent-cyan);">${escapeHtml(activeGrp.name)}</strong>`, scanned, total, activeGrp.locked ? _t('🔒 Đã Khóa') : _t('🔓 Đang Mở'));
+            scopeLabelEl.innerHTML = _t(' ĐANG KIỂM SOÁT GROUP: {0} ({1}/{2} mã · {3})', `<strong style="color:var(--accent-cyan);">${escapeHtml(activeGrp.name)}</strong>`, scanned, total, activeGrp.locked ? _t(' Đã Khóa') : _t(' Đang Mở'));
         } else {
-            scopeLabelEl.innerHTML = _t('🌐 TỔNG HỢP TOÀN BỘ <strong>{0} GROUP</strong> ({1}/{2} mã đã đối soát)', auditState.groups.length, auditState.scannedCount, auditState.targetList.length);
+            scopeLabelEl.innerHTML = _t(' TỔNG HỢP TOÀN BỘ <strong>{0} GROUP</strong> ({1}/{2} mã đã đối soát)', auditState.groups.length, auditState.scannedCount, auditState.targetList.length);
         }
     }
 
@@ -1104,21 +1104,21 @@ function renderAuditDashboard() {
                 if (log.result === 'MATCH' || log.result === 'DUPLICATE') {
                     if (log.klippelVerdict === 'FAIL') {
                         badgeStyle = 'background:rgba(239,68,68,0.22); border:1px solid rgba(239,68,68,0.6); color:#fca5a5;';
-                        icon = '🚨 QC FAIL:';
+                        icon = ' QC FAIL:';
                     } else if (log.result === 'DUPLICATE' || (log.targetItem && log.targetItem.scanCount > 1)) {
                         badgeStyle = 'background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.42); color:#fbbf24;';
-                        icon = _t('⚠️ Lặp ×{0}:', log.targetItem ? log.targetItem.scanCount : 2);
+                        icon = _t(' Lặp ×{0}:', log.targetItem ? log.targetItem.scanCount : 2);
                     }
                 } else if (log.result === 'WRONG_GROUP') {
                     badgeStyle = 'background:rgba(239,68,68,0.22); border:1px solid rgba(239,68,68,0.6); color:#fca5a5;';
-                    icon = _t('🚨 Sai Group (Thuộc {0}):', log.groupName);
+                    icon = _t(' Sai Group (Thuộc {0}):', log.groupName);
                     subTag = '';
                 } else if (log.result === 'GROUP_LOCKED') {
                     badgeStyle = 'background:rgba(245,158,11,0.2); border:1px solid rgba(245,158,11,0.5); color:#fbbf24;';
-                    icon = _t('🔒 Đã khóa:');
+                    icon = _t(' Đã khóa:');
                 } else if (log.result === 'AMBIGUOUS') {
                     badgeStyle = 'background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.4); color:#fbbf24;';
-                    icon = _t('⚠️ Nhập nhằng:');
+                    icon = _t(' Nhập nhằng:');
                 } else {
                     badgeStyle = 'background:rgba(239,68,68,0.16); border:1px solid rgba(239,68,68,0.4); color:#f87171;';
                     icon = _t('✕ Mã lạ:');
@@ -1135,9 +1135,9 @@ function renderAuditDashboard() {
     const badgeEl = document.getElementById('audit-log-reference-badge');
     if (badgeEl) {
         if (loadedFilesMap.size > 0) {
-            badgeEl.innerHTML = `<span class="badge-pill badge-pass" style="font-size:11px;">🔗 ${_t('Đang liên kết Chốt Chặn Chất Lượng với {0} tệp Klippel Log ({1} DUT)', loadedFilesMap.size, dictLookupClean.size.toLocaleString())}</span>`;
+            badgeEl.innerHTML = `<span class="badge-pill badge-pass" style="font-size:11px;"> ${_t('Đang liên kết Chốt Chặn Chất Lượng với {0} tệp Klippel Log ({1} DUT)', loadedFilesMap.size, dictLookupClean.size.toLocaleString())}</span>`;
         } else {
-            badgeEl.innerHTML = `<span class="meta-chip">${_t('ℹ️ Chế độ Kiểm Tra Danh Sách Độc Lập (Zero-Log Mode)')}</span>`;
+            badgeEl.innerHTML = `<span class="meta-chip">${_t(' Chế độ Kiểm Tra Danh Sách Độc Lập (Zero-Log Mode)')}</span>`;
         }
     }
 
@@ -1160,7 +1160,7 @@ function renderAuditGroupsPanel() {
     if (groups.length === 0) {
         container.innerHTML = `
             <div style="text-align:center; padding:18px; color:var(--text-muted); border:1px dashed var(--border-color); border-radius:12px; width:100%;">
-                ${_t('Chưa có Group kiểm soát nào. Hãy dán danh sách mã trong Ngăn Kỹ Sư hoặc bấm [🧪 Nạp Mẫu 3 Group].')}
+                ${_t('Chưa có Group kiểm soát nào. Hãy dán danh sách mã trong Ngăn Kỹ Sư hoặc bấm [ Nạp Mẫu 3 Group].')}
             </div>
         `;
         return;
@@ -1173,10 +1173,10 @@ function renderAuditGroupsPanel() {
 
     let html = `
         <!-- Thẻ Tổng Hợp Tất Cả Các Group -->
-        <div class="audit-group-card ${isAllActive ? 'active-group-card' : ''}" onclick="selectAuditGroup('ALL')" style="min-width:240px; flex:0 0 auto;">
+        <div class="audit-group-card ${isAllActive ? 'active-group-card' : ''}" data-qit-click="a77" style="min-width:240px; flex:0 0 auto;">
             <div class="agc-header">
                 <div>
-                    <div class="agc-title">${_t('🌐 TẤT CẢ CÁC GROUP ({0})', groups.length)}</div>
+                    <div class="agc-title">${_t(' TẤT CẢ CÁC GROUP ({0})', groups.length)}</div>
                     <div class="agc-sub">${_t('Tổng hợp toàn bộ lô đối soát')}</div>
                 </div>
                 <span class="agc-pct" style="color:var(--accent-cyan); font-weight:800;">${pctAll}%</span>
@@ -1209,11 +1209,11 @@ function renderAuditGroupsPanel() {
         }
 
         html += `
-            <div class="audit-group-card ${isSelected ? 'active-group-card' : ''} ${isDone ? 'done-group-card' : ''} ${g.locked ? 'locked-group-card' : ''}" onclick="selectAuditGroup('${escapeHtml(g.id)}')" style="min-width:240px; flex:0 0 auto;">
+            <div class="audit-group-card ${isSelected ? 'active-group-card' : ''} ${isDone ? 'done-group-card' : ''} ${g.locked ? 'locked-group-card' : ''}" data-qit-click="a78" data-qit-arg-0="${escapeHtml(g.id)}" style="min-width:240px; flex:0 0 auto;">
                 <div class="agc-header">
                     <div style="min-width:0; flex:1;">
                         <div class="agc-title" title="${escapeHtml(g.name)}">
-                            ${g.locked ? '🔒' : (isDone ? '✅' : '📦')} ${escapeHtml(g.name)}
+                            ${g.locked ? '' : (isDone ? '' : '')} ${escapeHtml(g.name)}
                         </div>
                         <div class="agc-sub">${escapeHtml(g.note || _t('Group #{0} · Tạo lúc {1}', idx + 1, g.createdAt))}</div>
                     </div>
@@ -1226,16 +1226,16 @@ function renderAuditGroupsPanel() {
                     <span>${_t('Mục tiêu:')} <strong>${gTotal}</strong></span>
                     <span style="color:#10b981;">${_t('Đạt:')} <strong>${gScanned}</strong></span>
                     <span style="color:${gRem > 0 ? '#f87171' : 'var(--text-muted)'};">${_t('Thiếu:')} <strong>${gRem}</strong></span>
-                    ${qcNgCount > 0 ? `<span style="color:#ef4444; font-weight:800;" title="${_t('Có {0} sản phẩm trong Group này bị FAIL trong Klippel Log', qcNgCount)}">🚨 ${qcNgCount} NG</span>` : ''}
+                    ${qcNgCount > 0 ? `<span style="color:#ef4444; font-weight:800;" title="${_t('Có {0} sản phẩm trong Group này bị FAIL trong Klippel Log', qcNgCount)}"> ${qcNgCount} NG</span>` : ''}
                 </div>
-                <div class="agc-actions" onclick="event.stopPropagation();">
-                    <button class="agc-btn" onclick="toggleLockAuditGroup('${escapeHtml(g.id)}', event)" title="${g.locked ? _t('Mở khóa Group này') : _t('Khóa bảo vệ Group này')}">
-                        ${g.locked ? _t('🔓 Mở') : _t('🔒 Khóa')}
+                <div class="agc-actions" data-qit-click="a79">
+                    <button class="agc-btn" data-qit-click="a80" data-qit-arg-0="${escapeHtml(g.id)}" title="${g.locked ? _t('Mở khóa Group này') : _t('Khóa bảo vệ Group này')}">
+                        ${g.locked ? _t(' Mở') : _t(' Khóa')}
                     </button>
-                    <button class="agc-btn" onclick="renameAuditGroup('${escapeHtml(g.id)}', event)" title="${_t('Đổi tên Group')}">✏️</button>
-                    <button class="agc-btn" onclick="exportAuditReport('${escapeHtml(g.id)}')" title="${_t('Xuất Excel riêng Group này')}">📥</button>
-                    <button class="agc-btn" onclick="resetSingleAuditGroup('${escapeHtml(g.id)}', event)" title="${_t('Đặt lại riêng tiến độ')}">🔄</button>
-                    <button class="agc-btn agc-btn-danger" onclick="deleteSingleAuditGroup('${escapeHtml(g.id)}', event)" title="${_t('Xóa Group này')}">✕</button>
+                    <button class="agc-btn" data-qit-click="a81" data-qit-arg-0="${escapeHtml(g.id)}" title="${_t('Đổi tên Group')}"></button>
+                    <button class="agc-btn" data-qit-click="a82" data-qit-arg-0="${escapeHtml(g.id)}" title="${_t('Xuất Excel riêng Group này')}"></button>
+                    <button class="agc-btn" data-qit-click="a83" data-qit-arg-0="${escapeHtml(g.id)}" title="${_t('Đặt lại riêng tiến độ')}"></button>
+                    <button class="agc-btn agc-btn-danger" data-qit-click="a84" data-qit-arg-0="${escapeHtml(g.id)}" title="${_t('Xóa Group này')}">✕</button>
                 </div>
             </div>
         `;
@@ -1268,7 +1268,7 @@ function renderAuditTable() {
 
     const viewItems = getActiveAuditViewItems();
     if (viewItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:28px;">${_t('Chưa nạp danh sách mục tiêu. Hãy dán danh sách mã vạch, nạp tệp Excel/CSV hoặc bấm [🧪 Nạp Mẫu 3 Group Kiện Hàng].')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:28px;">${_t('Chưa nạp danh sách mục tiêu. Hãy dán danh sách mã vạch, nạp tệp Excel/CSV hoặc bấm [ Nạp Mẫu 3 Group Kiện Hàng].')}</td></tr>`;
         if (countBadge) countBadge.textContent = _t('0 mã');
         return;
     }
@@ -1314,10 +1314,10 @@ function renderAuditTable() {
         let statusBadge = '';
         if (isDone) {
             statusBadge = isDup
-                ? `<span class="badge-pill badge-warn">${_t('⚠️ LẶP (×{0})', item.scanCount)}</span>`
+                ? `<span class="badge-pill badge-warn">${_t(' LẶP (×{0})', item.scanCount)}</span>`
                 : `<span class="badge-pill badge-pass">${_t('✓ ĐÃ QUÉT')}</span>`;
         } else {
-            statusBadge = `<span class="badge-pill badge-notfound">${_t('⏳ CHƯA QUÉT')}</span>`;
+            statusBadge = `<span class="badge-pill badge-notfound">${_t(' CHƯA QUÉT')}</span>`;
         }
 
         let timeStr = '';
@@ -1351,25 +1351,25 @@ function renderAuditTable() {
 
                 klippelCol = `
                     <div style="display:flex; align-items:center; gap:6px;">
-                        <span class="badge-pill ${isPass ? 'badge-pass' : 'badge-fail'}" style="font-size:10.5px; font-weight:800; cursor:pointer;" onclick="event.stopPropagation(); inspectRecordInModal('${escapeHtml(rec.id)}')">
-                            ${isPass ? '✓ PASS' : '✕ FAIL'} 🔍
+                        <span class="badge-pill ${isPass ? 'badge-pass' : 'badge-fail'}" style="font-size:10.5px; font-weight:800; cursor:pointer;" data-qit-click="a85" data-qit-arg-0="${escapeHtml(rec.id)}">
+                            ${isPass ? '✓ PASS' : '✕ FAIL'} 
                         </span>
                         <span style="font-family:var(--font-mono); font-size:11px; color:var(--accent-blue); font-weight:700;">${escapeHtml(rec.stationName)}</span>
                     </div>
                 `;
             } else {
-                klippelCol = `<span class="badge-pill badge-warn" style="font-size:10px;">${_t('❓ Chưa có log')}</span>`;
+                klippelCol = `<span class="badge-pill badge-warn" style="font-size:10px;">${_t(' Chưa có log')}</span>`;
             }
         }
 
         html += `
-            <tr class="${isDone ? 'row-scanned' : ''} audit-main-row" onclick="toggleAuditRowAccordion(${item.index})" style="cursor:pointer;">
+            <tr class="${isDone ? 'row-scanned' : ''} audit-main-row" data-qit-click="a86" data-qit-arg-0="${item.index}" style="cursor:pointer;">
                 <td style="text-align:center; font-family:var(--font-mono); font-weight:700;">
                     <span id="audit-acc-icon-${item.index}" style="font-size:10.5px; color:var(--text-muted); margin-right:4px;">▸</span>#${item.index}
                 </td>
                 <td>
-                    <span class="meta-chip meta-chip-cyan" onclick="event.stopPropagation(); selectAuditGroup('${escapeHtml(item.groupId)}')">
-                        📦 ${escapeHtml(item.groupName || 'Group #1')}
+                    <span class="meta-chip meta-chip-cyan" data-qit-click="a87" data-qit-arg-0="${escapeHtml(item.groupId)}">
+                         ${escapeHtml(item.groupName || 'Group #1')}
                     </span>
                 </td>
                 <td style="font-weight:700; font-family:var(--font-mono); color:var(--text-main);">
@@ -1403,13 +1403,13 @@ function renderAuditTable() {
                                     ${fsVal ? `· <span>fs: <strong>${fsVal}</strong></span>` : ''}
                                     ${splVal ? `· <span>SPL: <strong>${splVal}</strong></span>` : ''}
                                 </div>
-                                ${errs ? `<div style="color:#f87171; font-weight:700; font-size:11px;">⚠️ ${_t('Lỗi Klippel:')} ${escapeHtml(errs)}</div>` : ''}
+                                ${errs ? `<div style="color:#f87171; font-weight:700; font-size:11px;"> ${_t('Lỗi Klippel:')} ${escapeHtml(errs)}</div>` : ''}
                             ` : ''}
                         </div>
                         <div style="display:flex; gap:6px;">
-                            ${rec ? `<button class="btn btn-sm btn-outline" style="padding:4px 10px; font-size:11px;" onclick="event.stopPropagation(); inspectRecordInModal('${escapeHtml(rec.id)}')">🔍 ${_t('Xem Chi Tiết Klippel')}</button>` : ''}
-                            <button class="btn btn-sm ${isDone ? 'btn-secondary' : 'btn-primary'}" style="padding:4px 10px; font-size:11px;" onclick="event.stopPropagation(); toggleManualAuditItemScan('${escapeHtml(item.groupId)}', ${item.index})">
-                                ${isDone ? _t('↩ Hoàn tác quét') : _t('✓ Đánh dấu đã quét')}
+                            ${rec ? `<button class="btn btn-sm btn-outline" style="padding:4px 10px; font-size:11px;" data-qit-click="a85" data-qit-arg-0="${escapeHtml(rec.id)}"> ${_t('Xem Chi Tiết Klippel')}</button>` : ''}
+                            <button class="btn btn-sm ${isDone ? 'btn-secondary' : 'btn-primary'}" style="padding:4px 10px; font-size:11px;" data-qit-click="a88" data-qit-arg-0="${escapeHtml(item.groupId)}" data-qit-arg-1="${item.index}">
+                                ${isDone ? _t(' Hoàn tác quét') : _t('✓ Đánh dấu đã quét')}
                             </button>
                         </div>
                     </div>
@@ -1422,8 +1422,8 @@ function renderAuditTable() {
 
 function resetAuditList() {
     openAppDialog({
-        title: _t('🗑️ Xóa Toàn Bộ Các Group Đối Soát'),
-        message: _t('Bạn có chắc muốn xóa toàn bộ các Group và danh sách đối soát hiện tại? (Nếu chỉ muốn đặt lại 1 Group, hãy bấm nút [🔄 Reset] trên thẻ Group đó).'),
+        title: _t(' Xóa Toàn Bộ Các Group Đối Soát'),
+        message: _t('Bạn có chắc muốn xóa toàn bộ các Group và danh sách đối soát hiện tại? (Nếu chỉ muốn đặt lại 1 Group, hãy bấm nút [ Reset] trên thẻ Group đó).'),
         confirmText: _t('Xóa Tất Cả Group'),
         danger: true,
         onConfirm: () => {
@@ -1448,11 +1448,11 @@ function resetAuditList() {
  */
 async function exportAuditReport(targetGroupId = null) {
     if (typeof ExcelJS === 'undefined') {
-        showToast(_t('⚠️ Thư viện ExcelJS chưa sẵn sàng'), 'warning');
+        showToast(_t(' Thư viện ExcelJS chưa sẵn sàng'), 'warning');
         return;
     }
     if (!auditState.targetList || auditState.targetList.length === 0) {
-        showToast(_t('⚠️ Không có dữ liệu đối soát để xuất'), 'warning');
+        showToast(_t(' Không có dữ liệu đối soát để xuất'), 'warning');
         return;
     }
 
@@ -1522,7 +1522,7 @@ async function exportAuditReport(targetGroupId = null) {
     a.download = `QIT_MultiGroup_Audit_Report_${toLocalDateStr(new Date())}.xlsx`;
     a.click();
     window.URL.revokeObjectURL(url);
-    showToast(_t('✅ Đã xuất báo cáo Excel Đối Soát Đa Group thành công!'), 'success');
+    showToast(_t(' Đã xuất báo cáo Excel Đối Soát Đa Group thành công!'), 'success');
 }
 
 /**
@@ -1530,7 +1530,7 @@ async function exportAuditReport(targetGroupId = null) {
  */
 function exportAuditHTML() {
     if (!auditState.targetList || auditState.targetList.length === 0) {
-        showToast(_t('⚠️ Không có dữ liệu đối soát để xuất.'), 'warning');
+        showToast(_t(' Không có dữ liệu đối soát để xuất.'), 'warning');
         return;
     }
 
@@ -1570,7 +1570,7 @@ function exportAuditHTML() {
         };
     }));
 
-    const groupOptsHtml = groupsMeta.map(g => `<option value="${escapeHtml(g.id)}">📦 ${escapeHtml(g.name)} (${g.scanned}/${g.total})</option>`).join('');
+    const groupOptsHtml = groupsMeta.map(g => `<option value="${escapeHtml(g.id)}"> ${escapeHtml(g.name)} (${g.scanned}/${g.total})</option>`).join('');
 
     const htmlContent = `<!DOCTYPE html>
 <html lang="vi" data-theme="dark">
@@ -1608,7 +1608,7 @@ function exportAuditHTML() {
 <div class="container">
   <div class="header">
     <div>
-      <h1 style="font-size:19px; font-weight:900; color:var(--cyan);">${_t('🎯 BÁO CÁO ĐỐI SOÁT DANH SÁCH MÃ VẠCH ĐA GROUP')}</h1>
+      <h1 style="font-size:19px; font-weight:900; color:var(--cyan);">${_t(' BÁO CÁO ĐỐI SOÁT DANH SÁCH MÃ VẠCH ĐA GROUP')}</h1>
       <p style="font-size:11px; color:var(--txt-sub); font-family:monospace; margin-top:3px;">QIT SCANNER V2 PRO · MULTI-GROUP AUDIT RECONCILIATION</p>
     </div>
     <div style="font-size:11.5px; color:var(--txt-sub); font-family:monospace;">${_t('Thời gian xuất:')} <strong>${new Date().toLocaleString()}</strong></div>
@@ -1621,16 +1621,16 @@ function exportAuditHTML() {
     <div class="kpi-card"><div class="kpi-label">${_t('TIẾN ĐỘ HOÀN THÀNH')}</div><div class="kpi-val" style="color:var(--cyan);">${pct}%</div></div>
   </div>
   <div class="controls">
-    <select id="groupSelect" onchange="applyFilters()">
-      <option value="ALL">${_t('🌐 Tất cả các Group ({0})', groupsMeta.length)}</option>
+    <select id="groupSelect" data-qit-change="a89">
+      <option value="ALL">${_t(' Tất cả các Group ({0})', groupsMeta.length)}</option>
       ${groupOptsHtml}
     </select>
-    <select id="auditRptFilterSelect" onchange="applyFilters()">
+    <select id="auditRptFilterSelect" data-qit-change="a89">
       <option value="ALL">${_t('Tất cả trạng thái ({0})', total)}</option>
       <option value="SCANNED">${_t('Chỉ mã ĐÃ QUÉT ({0})', scanned)}</option>
       <option value="MISSING">${_t('Chỉ mã CÒN THIẾU ({0})', missing)}</option>
     </select>
-    <input type="text" id="auditRptSearchInput" placeholder="${_t('🔍 Tìm kiếm mã mục tiêu...')}" oninput="applyFilters()" style="min-width:240px;">
+    <input type="text" id="auditRptSearchInput" placeholder="${_t(' Tìm kiếm mã mục tiêu...')}" data-qit-input="a90" style="min-width:240px;">
     <span id="auditRptMatchCount" style="font-size:12px; color:var(--txt-sub); margin-left:auto; font-weight:700;"></span>
   </div>
   <div class="card">
@@ -1655,6 +1655,9 @@ function exportAuditHTML() {
   </div>
 </div>
 <script>
+document.addEventListener('click', function(event) { var el=event.target.closest('[data-qit-click]'); if(el) { if(el.getAttribute('data-qit-click')==='a118') { toggleReportTheme(); } } });
+document.addEventListener('change',function(event) { var el=event.target; if(el.getAttribute('data-qit-change')==='a89') { applyFilters(); } });
+document.addEventListener('input',function(event) { var el=event.target; if(el.getAttribute('data-qit-input')==='a90') { applyFilters(); } });
   const items = ${itemsJson};
   function applyFilters() {
     const grp = document.getElementById('groupSelect').value;
@@ -1680,7 +1683,7 @@ function exportAuditHTML() {
 </html>`;
 
     downloadBlobFile(htmlContent, `QIT_MultiGroup_Audit_Report_${toLocalDateStr(new Date())}.html`, 'text/html;charset=utf-8');
-    showToast(_t('✅ Đã xuất Báo Cáo Đối Soát Đa Group HTML thành công!'), 'success');
+    showToast(_t(' Đã xuất Báo Cáo Đối Soát Đa Group HTML thành công!'), 'success');
 }
 
 /* ════════════ CAMERA 2D AUDIT SCANNER (DATAMATRIX / QR / BARCODE) ════════════ */
@@ -1713,7 +1716,7 @@ async function initAuditCamera() {
     if (!dock || !video) return;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast(_t('⚠️ Trình duyệt hoặc thiết bị của bạn không hỗ trợ camera.'), 'error');
+        showToast(_t(' Trình duyệt hoặc thiết bị của bạn không hỗ trợ camera.'), 'error');
         return;
     }
 
@@ -1754,11 +1757,11 @@ async function initAuditCamera() {
         }
 
         startCameraScanLoop();
-        showToast(_t('📷 Camera 2D đã sẵn sàng. Hướng khung ngắm vào mã DataMatrix / QR / Barcode.'), 'info');
+        showToast(_t(' Camera 2D đã sẵn sàng. Hướng khung ngắm vào mã DataMatrix / QR / Barcode.'), 'info');
     } catch (err) {
         console.error('Lỗi khởi động camera:', err);
         dock.classList.add('hidden');
-        showToast(_t('❌ Không thể mở camera: {0}', err.message || err.name), 'error');
+        showToast(_t(' Không thể mở camera: {0}', err.message || err.name), 'error');
     }
 }
 
@@ -1830,7 +1833,7 @@ async function toggleCameraTorch() {
             }
         }
     }
-    showToast(_t('⚠️ Thiết bị không hỗ trợ đèn trợ sáng Flash.'), 'warning');
+    showToast(_t(' Thiết bị không hỗ trợ đèn trợ sáng Flash.'), 'warning');
 }
 
 function toggleCameraInvert() {

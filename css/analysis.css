@@ -1,0 +1,248 @@
+/* KPI Overview Grid */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+}
+
+.kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 13px 15px;
+    backdrop-filter: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.kpi-label {
+    font-size: 9.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+}
+
+.kpi-val {
+    font-size: clamp(20px, 2vw, 26px);
+    font-weight: 900;
+    font-family: var(--font-mono);
+    margin: 5px 0 2px;
+    line-height: 1.05;
+}
+
+/* CPK Capability Grid & Cards */
+.cpk-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+}
+
+.cpk-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 15px 17px;
+    border-top: 4px solid var(--accent-blue);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.cpk-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+}
+
+.cpk-val {
+    font-size: 25px;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    margin: 6px 0 4px;
+}
+
+.cpk-sub {
+    font-size: 11px;
+    color: var(--text-sub);
+    font-family: var(--font-mono);
+}
+
+.unit-mini {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: normal;
+}
+
+/* Pareto Summary Bars */
+.pareto-bars-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pareto-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    transition: all 0.18s ease;
+}
+
+.pareto-bar-row:hover {
+    background: var(--surface3);
+    border-color: var(--border-color-hover);
+}
+
+.pareto-bar-label {
+    width: 190px;
+    font-weight: 700;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@keyframes paretoFillGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+.pareto-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    border-left: 3px solid transparent;
+}
+
+.pareto-bar-row:hover {
+    background: rgba(0, 98, 172, 0.08);
+    border-left-color: var(--foster-blue);
+    transform: translateX(3px);
+}
+
+.pareto-bar-track {
+    flex: 1;
+    background: rgba(148, 163, 184, 0.14);
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.pareto-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transform-origin: left center;
+    animation: paretoFillGrow 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: width 0.4s ease;
+}
+
+.pareto-bar-val {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11.5px;
+    min-width: 95px;
+    text-align: right;
+}
+
+/* Hourly Grid */
+.hourly-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.hourly-card {
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+    padding: 9px;
+    text-align: center;
+}
+
+.hourly-time {
+    font-size: 10px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+}
+
+.hourly-yield {
+    font-size: 16px;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    margin: 3px 0;
+}
+
+.hourly-counts {
+    font-size: 10px;
+    color: var(--text-sub);
+    font-family: var(--font-mono);
+}
+
+/* Analysis Sub-Navigation (3 Workspaces) */
+.analysis-subnav-wrapper {
+    margin-bottom: var(--space-md);
+}
+
+.analysis-subnav-bar {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-surface-elevated);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.analysis-subnav-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--btn-transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.analysis-subnav-btn:hover {
+    color: var(--text-main);
+    background: var(--surface3);
+}
+
+.analysis-subnav-btn.active {
+    background: var(--accent-subtle-bg);
+    color: var(--accent-ink);
+    border: 1px solid var(--accent-subtle-border);
+    box-shadow: none;
+}
+
+body.light-theme .analysis-subnav-btn.active,
+[data-theme="light"] .analysis-subnav-btn.active {
+    background: rgba(0, 98, 172, 0.1);
+    color: var(--foster-blue);
+    border-color: rgba(0, 98, 172, 0.35);
+}
+
+
+.qit-chart { width: 100%; height: 100%; min-height: 260px; }

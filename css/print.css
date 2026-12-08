@@ -1,0 +1,7 @@
+@media print {
+    .app-header, .navigation-rail, .app-statusbar, .header-actions, .modal, #toast-container { display: none !important; }
+    .app-container { display: block !important; height: auto !important; }
+    .main-app-screen { overflow: visible !important; }
+    .card, .kpi-card { break-inside: avoid; }
+    body { color: #000; background: #fff; }
+}

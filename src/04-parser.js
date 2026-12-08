@@ -173,7 +173,7 @@ async function processMultipleLogFiles(fileList) {
         completeImport();
     } catch (err) {
         console.error('File parsing error:', err);
-        showToast(_t('❌ Đã xảy ra lỗi khi đọc tệp: {0}', err.message), 'error');
+        showToast(_t(' Đã xảy ra lỗi khi đọc tệp: {0}', err.message), 'error');
         setProcessingButtonState(false, _t('TIẾN HÀNH XỬ LÝ DỮ LIỆU'));
     } finally {
         setTimeout(() => hideSplash(), 400);
@@ -614,7 +614,7 @@ function extractStationFromDbPath(dbPath, fileName) {
 function completeImport() {
     if (dictLookupClean.size === 0 && timelineData.length === 0) {
         setProcessingButtonState(false, _t('TIẾN HÀNH XỬ LÝ DỮ LIỆU'));
-        showToast(_t('❌ Không đọc được bản ghi nào. Kiểm tra lại định dạng tệp.'), 'error');
+        showToast(_t(' Không đọc được bản ghi nào. Kiểm tra lại định dạng tệp.'), 'error');
         return;
     }
 
@@ -629,11 +629,11 @@ function completeImport() {
     if (typeof syncAuditWithKlippelLogs === 'function') {
         syncAuditWithKlippelLogs();
     }
-    showToast(_t('✅ Đã nạp thành công {0} tệp ({1} bản ghi đo)!', loadedFilesMap.size, timelineData.length.toLocaleString()), 'success');
+    showToast(_t(' Đã nạp thành công {0} tệp ({1} bản ghi đo)!', loadedFilesMap.size, timelineData.length.toLocaleString()), 'success');
 }
 
 /**
- * 🧪 BỘ SINH DỮ LIỆU MẪU ĐA TRẠM CHUẨN KLIPPEL QC (3 TRẠM · 150 BẢN GHI THỰC TẾ)
+ *  BỘ SINH DỮ LIỆU MẪU ĐA TRẠM CHUẨN KLIPPEL QC (3 TRẠM · 150 BẢN GHI THỰC TẾ)
  * Giúp kỹ sư và người vận hành trải nghiệm tức thì toàn bộ 5 không gian làm việc.
  */
 function loadBuiltInDemoKlippelLogs(silent = false) {
@@ -765,6 +765,6 @@ function loadBuiltInDemoKlippelLogs(silent = false) {
     }
 
     if (!silent) {
-        showToast(_t('🧪 Đã nạp Bộ Dữ Liệu Mẫu Klippel QC (3 Trạm · 3 Ca · Đầy đủ Cpk & Multi-Group Audit)!'), 'success');
+        showToast(_t(' Đã nạp Bộ Dữ Liệu Mẫu Klippel QC (3 Trạm · 3 Ca · Đầy đủ Cpk & Multi-Group Audit)!'), 'success');
     }
 }

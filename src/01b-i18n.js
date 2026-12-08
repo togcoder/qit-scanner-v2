@@ -68,7 +68,7 @@ QIT.i18n = (function() {
 
         document.querySelectorAll('[data-i18n]').forEach(el => {
             const key = el.getAttribute('data-i18n');
-            if (key) el.innerHTML = _t(key);
+            if (key) el.textContent = _t(key);
         });
 
         document.querySelectorAll('[data-i18n-title]').forEach(el => {

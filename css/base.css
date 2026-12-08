@@ -1,0 +1,57 @@
+/* Table Density Modifiers */
+body.density-compact .data-table td,
+body.density-compact .data-table th {
+    padding: 6px 10px;
+    font-size: 11px;
+}
+
+body.density-spacious .data-table td,
+body.density-spacious .data-table th {
+    padding: 13px 16px;
+    font-size: 13px;
+}
+
+/* Base Reset & Typography */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-base);
+    background: var(--surface);
+    color: var(--text-main);
+    line-height: 1.5;
+    overflow-x: hidden;
+    min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Shared flat controls. */
+body { background-image: none; font-size: var(--fs-md); }
+button, input, select, textarea, summary, [role="button"] { font: inherit; min-height: var(--hit); }
+button, select, summary, [role="button"] { cursor: pointer; }
+button, [role="button"] { min-width: var(--hit); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lucide { width: 18px; height: 18px; flex: 0 0 18px; vertical-align: middle; stroke-width: 1.8; }
+.btn, .btn-icon, .nav-tab { min-height: var(--hit); box-shadow: none !important; }
+.btn { transform: none !important; text-shadow: none; }
+.btn-primary, .btn-scan { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.btn-secondary, .btn-icon { background: var(--surface-2); color: var(--ink); }
+.card, .kpi-card, .cpk-card, .setup-card, .modal-content { box-shadow: none; background: var(--surface); }
+.data-table tbody td { border-bottom: 1px dashed var(--line-dash); }
+.data-table tbody tr { height: var(--row-h); }
+.qit-splash { background: var(--plane); }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
+

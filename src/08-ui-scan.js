@@ -94,7 +94,7 @@ function handleScanBarcode(rawBarcode) {
     const processed = typeof preprocessRawScan === 'function' ? preprocessRawScan(rawBarcode) : String(rawBarcode || '').trim();
     const cleanScan = getAlphaNum(processed);
     if (!cleanScan || cleanScan.length < CFG.MIN_SCAN_LEN) {
-        showToast('⚠️ ' + _t('Mã quét quá ngắn hoặc không hợp lệ') + ' (' + _t('Tối thiểu {0} ký tự', CFG.MIN_SCAN_LEN) + ')', 'warning');
+        showToast(' ' + _t('Mã quét quá ngắn hoặc không hợp lệ') + ' (' + _t('Tối thiểu {0} ký tự', CFG.MIN_SCAN_LEN) + ')', 'warning');
         return;
     }
 
@@ -124,7 +124,7 @@ function handleScanBarcode(rawBarcode) {
         recordRobotStats(1, 0, 0, 1);
         historyEntry.status = 'NOT_FOUND';
         if (loadedFilesMap.size === 0) {
-            showToast(_t('ℹ️ Chưa nạp tệp log Klippel. Bấm [🧪 Nạp Dữ Liệu Mẫu] hoặc sang tab [🎯 KIỂM TRA DANH SÁCH] để đối soát.'), 'info');
+            showToast(_t(' Chưa nạp tệp log Klippel. Bấm [ Nạp Dữ Liệu Mẫu] hoặc sang tab [ KIỂM TRA DANH SÁCH] để đối soát.'), 'info');
         }
     } else {
         const rec = match.record;
@@ -195,7 +195,7 @@ function renderVerdictCard(status, rawScan, record, matchInfo) {
         ? `<span class="meta-chip meta-chip-cyan">${escapeHtml(matchInfo.tierName)}</span>`
         : '';
     const retestBadge = runCount > 1
-        ? `<span class="meta-chip meta-chip-warn">${_t('🔄 Đo {0} lượt (Retest ×{1})', runCount, runCount - 1)}</span>`
+        ? `<span class="meta-chip meta-chip-warn">${_t(' Đo {0} lượt (Retest ×{1})', runCount, runCount - 1)}</span>`
         : `<span class="meta-chip">${_t('Lần đo thứ 1 (First Run)')}</span>`;
 
     if (status === 'PASS' || status === 'PASS_DUP') {
@@ -203,7 +203,7 @@ function renderVerdictCard(status, rawScan, record, matchInfo) {
         mark.style.display = 'flex';
         mark.className = 'vb-mark vb-mark-pop';
         mark.innerHTML = '✓';
-        title.innerHTML = _t('PASS · ĐẠT CHUẨN') + (status === 'PASS_DUP' ? ` <span class="badge-dup">${_t('⚠️ QUÉT LẶP')}</span>` : '');
+        title.innerHTML = _t('PASS · ĐẠT CHUẨN') + (status === 'PASS_DUP' ? ` <span class="badge-dup">${_t(' QUÉT LẶP')}</span>` : '');
         sub.innerHTML = `
             <div class="verdict-meta-grid">
                 <div><span class="vm-lbl">${_t('MÃ ĐỊNH DANH (DUT):')}</span> <strong class="vm-mono">${escapeHtml(record ? record.displayID : rawScan)}</strong></div>
@@ -216,7 +216,7 @@ function renderVerdictCard(status, rawScan, record, matchInfo) {
                 <span class="badge-pill badge-pass">${_t('✓ Đạt 100% bài kiểm tra Klippel QC')}</span>
                 ${tierBadge}
                 ${retestBadge}
-                ${record && record.userName ? `<span class="meta-chip">👤 OP: ${escapeHtml(record.userName)}</span>` : ''}
+                ${record && record.userName ? `<span class="meta-chip"> OP: ${escapeHtml(record.userName)}</span>` : ''}
             </div>
         `;
     } else if (status === 'FAIL' || status === 'FAIL_DUP') {
@@ -224,7 +224,7 @@ function renderVerdictCard(status, rawScan, record, matchInfo) {
         mark.style.display = 'flex';
         mark.className = 'vb-mark vb-mark-pop';
         mark.innerHTML = '✕';
-        title.innerHTML = _t('FAIL · SẢN PHẨM LỖI') + (status === 'FAIL_DUP' ? ` <span class="badge-dup">${_t('⚠️ QUÉT LẶP')}</span>` : '');
+        title.innerHTML = _t('FAIL · SẢN PHẨM LỖI') + (status === 'FAIL_DUP' ? ` <span class="badge-dup">${_t(' QUÉT LẶP')}</span>` : '');
         sub.innerHTML = `
             <div class="verdict-meta-grid">
                 <div><span class="vm-lbl">${_t('MÃ ĐỊNH DANH (DUT):')}</span> <strong class="vm-mono">${escapeHtml(record ? record.displayID : rawScan)}</strong></div>
@@ -391,7 +391,7 @@ function renderDUTDeepInspector(container, record, allRuns, rawScan, status) {
                 tasksHtml += `<span class="badge-pill badge-pass" style="font-size:11px;">✓ ${escapeHtml(getMappedName(tName))}${escapeHtml(grade)}</span>`;
             } else if (vCode === 0) {
                 const isHidden = !isErrorVisible(tName);
-                tasksHtml += `<span class="badge-pill ${isHidden ? 'badge-warn' : 'badge-fail'}" style="font-size:11px;">${isHidden ? _t('🙈 (Đã ẩn)') : '✕'} ${escapeHtml(getMappedName(tName))}${escapeHtml(grade)}</span>`;
+                tasksHtml += `<span class="badge-pill ${isHidden ? 'badge-warn' : 'badge-fail'}" style="font-size:11px;">${isHidden ? _t(' (Đã ẩn)') : '✕'} ${escapeHtml(getMappedName(tName))}${escapeHtml(grade)}</span>`;
             } else {
                 tasksHtml += `<span class="badge-pill" style="background:rgba(148,163,184,0.12); color:var(--text-muted); border:1px solid var(--border-color); font-size:11px;">— ${escapeHtml(getMappedName(tName))} (SKIP)</span>`;
             }
@@ -405,7 +405,7 @@ function renderDUTDeepInspector(container, record, allRuns, rawScan, status) {
         runsHtml = `
             <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-color);">
                 <div style="font-size:11px; font-weight:800; color:var(--accent-cyan); text-transform:uppercase; margin-bottom:8px;">
-                    ${_t('🔄 LỊCH SỬ CÁC LƯỢT ĐO CỦA SẢN PHẨM NÀY ({0} LẦN ĐO TRONG HỆ THỐNG)', allRuns.length)}
+                    ${_t(' LỊCH SỬ CÁC LƯỢT ĐO CỦA SẢN PHẨM NÀY ({0} LẦN ĐO TRONG HỆ THỐNG)', allRuns.length)}
                 </div>
                 <div class="table-wrapper">
                     <table class="data-table" style="font-size:11.5px;">
@@ -446,13 +446,13 @@ function renderDUTDeepInspector(container, record, allRuns, rawScan, status) {
         <div class="card" style="padding:14px 18px; border-left:4px solid var(--accent-cyan);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span style="font-size:11px; font-weight:800; letter-spacing:0.1em; color:var(--accent-cyan); text-transform:uppercase;">${_t('🔬 HỒ SƠ KỸ THUẬT CHI TIẾT DUT')}</span>
+                    <span style="font-size:11px; font-weight:800; letter-spacing:0.1em; color:var(--accent-cyan); text-transform:uppercase;">${_t(' HỒ SƠ KỸ THUẬT CHI TIẾT DUT')}</span>
                     <span class="meta-chip">${_t('Tệp:')} <strong>${escapeHtml(record.fileName)}</strong></span>
-                    ${record.dbPath ? `<span class="meta-chip" title="${escapeHtml(record.dbPath)}">🗄️ DB: <span style="font-family:var(--font-mono);">${escapeHtml(record.dbPath.length > 55 ? '...' + record.dbPath.slice(-52) : record.dbPath)}</span></span>` : ''}
+                    ${record.dbPath ? `<span class="meta-chip" title="${escapeHtml(record.dbPath)}"> DB: <span style="font-family:var(--font-mono);">${escapeHtml(record.dbPath.length > 55 ? '...' + record.dbPath.slice(-52) : record.dbPath)}</span></span>` : ''}
                 </div>
                 <div style="display:flex; gap:6px;">
-                    <button class="btn btn-sm btn-secondary" onclick="copyTextSafe('${escapeHtml(record.displayID)}', '${_t('✅ Đã copy mã DUT: {0}', escapeHtml(record.displayID))}')">${_t('📋 Copy Mã DUT')}</button>
-                    <button class="btn btn-sm btn-outline" onclick="inspectRecordInModal('${escapeHtml(record.id)}')">${_t('🔍 Mở Cửa Sổ Đầy Đủ')}</button>
+                    <button class="btn btn-sm btn-secondary" data-qit-click="a74" data-qit-arg-0="${escapeHtml(record.displayID)}" data-qit-arg-1="${_t(' Đã copy mã DUT: {0}',escapeHtml(record.displayID))}">${_t(' Copy Mã DUT')}</button>
+                    <button class="btn btn-sm btn-outline" data-qit-click="a75" data-qit-arg-0="${escapeHtml(record.id)}">${_t(' Mở Cửa Sổ Đầy Đủ')}</button>
                 </div>
             </div>
             <div>
@@ -543,7 +543,7 @@ function renderScanHistoryTable() {
 
         const rowClass = idx === 0 ? 'row-just-scanned' : '';
         html += `
-            <tr class="${rowClass}" style="cursor:pointer;" onclick="selectScanHistoryItem(${origIdx})" title="" data-i18n-title="Nhấp để xem lại toàn bộ hồ sơ đo của lượt quét này">
+            <tr class="${rowClass}" style="cursor:pointer;" data-qit-click="a76" data-qit-arg-0="${origIdx}" title="" data-i18n-title="Nhấp để xem lại toàn bộ hồ sơ đo của lượt quét này">
                 <td style="text-align:center; font-weight:700; color:var(--text-muted);">${scanHistory.length - origIdx}</td>
                 <td style="font-family:var(--font-mono); color:var(--text-muted); font-size:11.5px;">${item.time}</td>
                 <td style="font-weight:700; font-family:var(--font-mono); color:var(--text-main);">
@@ -607,7 +607,7 @@ function renderScanStatsOverview() {
     if (stSelect) {
         const stations = Array.from(new Set(Array.from(loadedFilesMap.values()).filter(f => f.active).map(f => f.stationName)));
         const cur = liveScanSession.stationFilter || 'ALL';
-        let opts = `<option value="ALL" ${cur === 'ALL' ? 'selected' : ''}>${_t('🏭 Tất cả trạm đo ({0})', stations.length)}</option>`;
+        let opts = `<option value="ALL" ${cur === 'ALL' ? 'selected' : ''}>${_t(' Tất cả trạm đo ({0})', stations.length)}</option>`;
         stations.forEach(s => {
             opts += `<option value="${escapeHtml(s)}" ${cur === s ? 'selected' : ''}>${_t('Trạm: {0}', escapeHtml(s))}</option>`;
         });
@@ -638,7 +638,7 @@ function resetLiveScanSessionStats() {
  */
 function exportScanHistoryExcel() {
     if (!scanHistory || scanHistory.length === 0) {
-        showToast(_t('⚠️ Chưa có lượt quét nào để xuất.'), 'warning');
+        showToast(_t(' Chưa có lượt quét nào để xuất.'), 'warning');
         return;
     }
 
@@ -659,5 +659,5 @@ function exportScanHistoryExcel() {
     });
 
     downloadBlobFile(csv, `QIT_Live_Scan_History_${toLocalDateStr(new Date())}.csv`, 'text/csv;charset=utf-8');
-    showToast(_t('✅ Đã xuất lịch sử quét thành công!'), 'success');
+    showToast(_t(' Đã xuất lịch sử quét thành công!'), 'success');
 }

@@ -166,7 +166,7 @@ function hideSplash() {
 
 /* ════════════ QUẢN LÝ THEME & THU PHÓNG (ZOOM) ════════════ */
 function initTheme() {
-    const savedTheme = localStorage.getItem(LS.THEME) || 'dark';
+    const savedTheme = localStorage.getItem(LS.THEME) || 'light';
     setTheme(savedTheme);
     applyUiZoom(CFG.UI_ZOOM);
     applyTableDensity(CFG.TABLE_DENSITY);
@@ -174,6 +174,8 @@ function initTheme() {
 }
 
 function setTheme(theme) {
+    if (document.documentElement) document.documentElement.setAttribute('data-theme', theme);
+    if (QIT.bus) QIT.bus.emit('theme:change', theme);
     if (theme === 'light') {
         document.body.classList.add('light-theme');
         const sun = document.getElementById('sun-icon');
@@ -217,6 +219,7 @@ function applyUiZoom(zoomPct) {
 }
 
 function applyTableDensity(density) {
+    if (document.documentElement) document.documentElement.setAttribute('data-density', density);
     document.body.classList.remove('density-compact', 'density-comfortable', 'density-spacious');
     document.body.classList.add(`density-${density}`);
     CFG.TABLE_DENSITY = density;
@@ -252,7 +255,7 @@ function openAppDialog({ title, message, showInput = false, inputPlaceholder = '
         <div class="modal-card" style="max-width:460px;">
             <div class="modal-header">
                 <h3 style="font-size:15px; font-weight:800; margin:0; color:${danger ? 'var(--status-fail)' : 'var(--accent-cyan)'};">${escapeHtml(title || _t('Xác Nhận Hệ Thống'))}</h3>
-                <button class="btn-icon" onclick="closeAppDialog()">✕</button>
+                <button class="btn-icon" data-qit-click="a72">✕</button>
             </div>
             <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
                 <div style="font-size:13px; color:var(--text-main); line-height:1.55;">${message}</div>
@@ -261,8 +264,8 @@ function openAppDialog({ title, message, showInput = false, inputPlaceholder = '
                 ` : ''}
             </div>
             <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
-                <button class="btn btn-secondary btn-sm" onclick="closeAppDialog()">${escapeHtml(cancelText)}</button>
-                <button class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-sm" onclick="confirmAppDialog()">${escapeHtml(confirmText)}</button>
+                <button class="btn btn-secondary btn-sm" data-qit-click="a72">${escapeHtml(cancelText)}</button>
+                <button class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-sm" data-qit-click="a73">${escapeHtml(confirmText)}</button>
             </div>
         </div>
     `;
@@ -305,8 +308,8 @@ function toggleAudioMute() {
     audioMuted = !audioMuted;
     try { localStorage.setItem(LS.MUTED, audioMuted); } catch(e) {}
     const btn = document.getElementById('audio-toggle-btn');
-    if (btn) btn.innerText = audioMuted ? '🔇' : '🔊';
-    showToast(audioMuted ? _t('🔇 Đã tắt âm thanh') : _t('🔊 Đã bật âm thanh'), 'info');
+    if (btn) btn.innerText = audioMuted ? '' : '';
+    showToast(audioMuted ? _t(' Đã tắt âm thanh') : _t(' Đã bật âm thanh'), 'info');
 }
 
 function onVolumeSliderInput(val) {
@@ -469,9 +472,9 @@ function setProcessingButtonState(isProcessing, text) {
 
 function resetApp() {
     openAppDialog({
-        title: _t('🔄 Nạp Mới & Quản Lý Nguồn Dữ Liệu'),
+        title: _t(' Nạp Mới & Quản Lý Nguồn Dữ Liệu'),
         message: _t('Bạn muốn quay về màn hình nạp tệp nhật ký Klippel mới (và làm mới dữ liệu log hiện tại)? Dữ liệu các Group kiểm tra danh sách (Audit) vẫn được giữ an toàn.'),
-        confirmText: _t('🔄 Về Màn Hình Nạp Tệp'),
+        confirmText: _t(' Về Màn Hình Nạp Tệp'),
         cancelText: _t('Ở Lại'),
         onConfirm: () => {
             resetAllData();
@@ -493,7 +496,7 @@ function resetApp() {
  */
 function copyTextSafe(text, successMsg) {
     if (!text) return;
-    const done = () => showToast(successMsg || _t('✅ Đã sao chép vào Clipboard!'), 'success');
+    const done = () => showToast(successMsg || _t(' Đã sao chép vào Clipboard!'), 'success');
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
     } else {
@@ -513,23 +516,23 @@ function fallbackCopy(text, cb) {
         document.body.removeChild(ta);
         if (cb) cb();
     } catch (e) {
-        showToast(_t('⚠️ Không thể truy cập Clipboard tự động.'), 'warning');
+        showToast(_t(' Không thể truy cập Clipboard tự động.'), 'warning');
     }
 }
 
 /* ════════════ XUẤT DỮ LIỆU EXCEL TỔNG HỢP V2 PRO ════════════ */
 async function exportFullExcelReport() {
     if (typeof ExcelJS === 'undefined') {
-        showToast(_t('⚠️ Thư viện ExcelJS chưa tải xong. Vui lòng thử lại sau giây lát.'), 'warning');
+        showToast(_t(' Thư viện ExcelJS chưa tải xong. Vui lòng thử lại sau giây lát.'), 'warning');
         return;
     }
 
     if (filteredTimelineData.length === 0) {
-        showToast(_t('⚠️ Không có dữ liệu log để xuất báo cáo. Bạn có thể bấm "Nạp Dữ Liệu Mẫu" hoặc nạp file log.'), 'warning');
+        showToast(_t(' Không có dữ liệu log để xuất báo cáo. Bạn có thể bấm "Nạp Dữ Liệu Mẫu" hoặc nạp file log.'), 'warning');
         return;
     }
 
-    showToast(_t('⏳ Đang tạo báo cáo Excel 5-Sheet chi tiết...'), 'info');
+    showToast(_t(' Đang tạo báo cáo Excel 5-Sheet chi tiết...'), 'info');
 
     const workbook = new ExcelJS.Workbook();
     workbook.creator = 'QIT Scanner v2 Pro';
@@ -652,7 +655,7 @@ async function exportFullExcelReport() {
     a.click();
     window.URL.revokeObjectURL(url);
 
-    showToast(_t('✅ Đã xuất báo cáo Excel 5-Sheet tổng thể thành công!'), 'success');
+    showToast(_t(' Đã xuất báo cáo Excel 5-Sheet tổng thể thành công!'), 'success');
 }
 
 /**

@@ -1,13 +1,21 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="light">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src blob:; connect-src 'none'; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QIT Scanner v2 Pro — Klippel Acoustic QC, SPC &amp; Multi-Group Audit Suite</title>
-    <link rel="stylesheet" href="fonts.css">
-    <link rel="stylesheet" href="scanner.css">
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/scan.css">
+    <link rel="stylesheet" href="css/audit.css">
+    <link rel="stylesheet" href="css/analysis.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/print.css">
 </head>
-<body>
+<body class="light-theme">
 
     <!-- ════════════ GLOBAL SVG GRADIENT DEFINITIONS ════════════ -->
     <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true">
@@ -114,55 +122,56 @@
                 </div>
 
                 <!-- Main Navigation (5 Core Workspaces) -->
-                <nav class="header-nav">
-                    <button class="nav-tab active" id="tab-btn-scan" onclick="switchTab('scan')">
-                        <span data-i18n="QUÉT SẢN XUẤT">⚡ QUÉT SẢN XUẤT</span>
-                    </button>
-                    <button class="nav-tab" id="tab-btn-audit" onclick="switchTab('audit')">
-                        <span data-i18n="KIỂM TRA DANH SÁCH">🎯 KIỂM TRA DANH SÁCH</span>
-                        <span id="nav-badge-audit" class="nav-count-badge"></span>
-                    </button>
-                    <button class="nav-tab" id="tab-btn-analysis" onclick="switchTab('analysis')">
-                        <span data-i18n="PHÂN TÍCH CHẤT LƯỢNG">📊 PHÂN TÍCH CHẤT LƯỢNG</span>
-                    </button>
-                    <button class="nav-tab" id="tab-btn-parametric" onclick="switchTab('parametric')">
-                        <span data-i18n="THÔNG SỐ ĐO & Cpk">📈 THÔNG SỐ &amp; Cpk</span>
-                    </button>
-                    <button class="nav-tab" id="tab-btn-files" onclick="switchTab('files')">
-                        <span data-i18n="QUẢN LÝ TỆP & TRẠM ĐO">📁 TỆP &amp; TRẠM ĐO</span>
-                        <span id="nav-badge-files" class="nav-count-badge"></span>
-                    </button>
-                </nav>
 
                 <div class="header-actions">
                     <!-- Nhóm 1: Tiện ích hệ thống (System Utilities) -->
                     <div class="header-util-group">
-                        <select id="lang-select" class="lang-select" onchange="QIT.i18n.setLang(this.value)" title="Ngôn ngữ hiển thị" data-i18n-title="Ngôn ngữ hiển thị">
-                            <option value="vi">🇻🇳 VN</option>
-                            <option value="en">🇬🇧 EN</option>
-                            <option value="ja">🇯🇵 JP</option>
-                            <option value="zh">🇨🇳 CN</option>
+                        <select id="lang-select" class="lang-select" data-qit-change="a5" title="Ngôn ngữ hiển thị" data-i18n-title="Ngôn ngữ hiển thị">
+                            <option value="vi"> VN</option>
+                            <option value="en"> EN</option>
+                            <option value="ja"> JP</option>
+                            <option value="zh"> CN</option>
                         </select>
-                        <button class="btn-icon" id="audio-toggle-btn" onclick="toggleAudioMute()" title="Bật/Tắt âm thanh thông báo" data-i18n-title="Bật/Tắt âm thanh thông báo">🔊</button>
-                        <button class="btn-icon" id="theme-toggle-btn" onclick="toggleTheme()" title="Chuyển đổi giao diện Sáng/Tối" data-i18n-title="Chuyển đổi giao diện Sáng/Tối">
-                            <span id="sun-icon">☀️</span>
-                            <span id="moon-icon" class="hidden">🌙</span>
+                        <button class="btn-icon" id="audio-toggle-btn" data-qit-click="a6" title="Bật/Tắt âm thanh thông báo" data-i18n-title="Bật/Tắt âm thanh thông báo"></button>
+                        <button class="btn-icon" id="theme-toggle-btn" data-qit-click="a7" title="Chuyển đổi giao diện Sáng/Tối" data-i18n-title="Chuyển đổi giao diện Sáng/Tối">
+                            <span id="sun-icon"></span>
+                            <span id="moon-icon" class="hidden"></span>
                         </button>
-                        <button class="btn-icon" onclick="openSettingsModal()" title="Cài đặt hệ thống (ESC)" data-i18n-title="Cài đặt hệ thống (ESC)">⚙️</button>
+                        <button class="btn-icon" data-qit-click="a8" title="Cài đặt hệ thống (ESC)" data-i18n-title="Cài đặt hệ thống (ESC)"></button>
                     </div>
 
                     <!-- Nhóm 2: Tác vụ vận hành (Operations & Workflows) -->
                     <div class="header-workflow-group">
-                        <button class="btn btn-ghost btn-sm" onclick="loadBuiltInDemoKlippelLogs()" title="Nạp bộ dữ liệu mẫu 3 trạm đo Klippel QC &amp; 3 Group đối soát" data-i18n-title="Nạp bộ dữ liệu mẫu 3 trạm đo Klippel QC & 3 Group đối soát"><span data-i18n="🧪 DỮ LIỆU MẪU">🧪 Mẫu Demo</span></button>
-                        <button class="btn btn-secondary btn-sm" onclick="exportFullExcelReport()" data-i18n="XUẤT BÁO CÁO EXCEL">📥 Xuất Excel</button>
-                        <button class="btn btn-outline btn-sm" onclick="resetApp()" title="Nạp lại từ đầu" data-i18n="NẠP TỆP MỚI">🔄 Nạp Tệp</button>
+                        <button class="btn btn-ghost btn-sm" data-qit-click="a9" title="Nạp bộ dữ liệu mẫu 3 trạm đo Klippel QC &amp; 3 Group đối soát" data-i18n-title="Nạp bộ dữ liệu mẫu 3 trạm đo Klippel QC & 3 Group đối soát"><span data-i18n=" DỮ LIỆU MẪU"> Mẫu Demo</span></button>
+                        <button class="btn btn-secondary btn-sm" data-qit-click="a10" data-i18n="XUẤT BÁO CÁO EXCEL"> Xuất Excel</button>
+                        <button class="btn btn-outline btn-sm" data-qit-click="a11" title="Nạp lại từ đầu" data-i18n="NẠP TỆP MỚI"> Nạp Tệp</button>
                     </div>
                 </div>
             </div>
         </header>
 
+                <nav class="header-nav navigation-rail" aria-label="Workspaces">
+                    <button class="nav-tab active" id="tab-btn-scan" data-qit-click="a0"><i data-lucide="scan-line" aria-hidden="true"></i>
+                        <span data-i18n="QUÉT SẢN XUẤT"> QUÉT SẢN XUẤT</span>
+                    </button>
+                    <button class="nav-tab" id="tab-btn-audit" data-qit-click="a1"><i data-lucide="list-checks" aria-hidden="true"></i>
+                        <span data-i18n="KIỂM TRA DANH SÁCH"> KIỂM TRA DANH SÁCH</span>
+                        <span id="nav-badge-audit" class="nav-count-badge"></span>
+                    </button>
+                    <button class="nav-tab" id="tab-btn-analysis" data-qit-click="a2"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i>
+                        <span data-i18n="PHÂN TÍCH CHẤT LƯỢNG"> PHÂN TÍCH CHẤT LƯỢNG</span>
+                    </button>
+                    <button class="nav-tab" id="tab-btn-parametric" data-qit-click="a3"><i data-lucide="chart-spline" aria-hidden="true"></i>
+                        <span data-i18n="THÔNG SỐ ĐO & Cpk"> THÔNG SỐ &amp; Cpk</span>
+                    </button>
+                    <button class="nav-tab" id="tab-btn-files" data-qit-click="a4"><i data-lucide="folder-open" aria-hidden="true"></i>
+                        <span data-i18n="QUẢN LÝ TỆP & TRẠM ĐO"> TỆP &amp; TRẠM ĐO</span>
+                        <span id="nav-badge-files" class="nav-count-badge"></span>
+                    </button>
+                </nav>
+
         <!-- ── REAL-TIME INDUSTRIAL TELEMETRY STATUS BAR ── -->
-        <div class="app-statusbar">
+        <div class="app-statusbar" role="status" aria-live="off">
             <div class="sb-item"><span class="sb-dot-pulse"></span>ONLINE · 3-TIER O(1)</div>
             <div class="sb-item"><span data-i18n="TRẠM ĐO:">TRẠM ĐO:</span> <span class="sb-val" id="sb-stations" data-i18n="Chưa nạp tệp">Chưa nạp tệp</span></div>
             <div class="sb-item"><span data-i18n="BẢN GHI:">BẢN GHI:</span> <span class="sb-val" id="sb-records">0 mẫu</span></div>
@@ -182,7 +191,7 @@
                 </div>
 
                 <div id="drop-zone" class="drop-zone">
-                    <div class="drop-zone-icon">📁</div>
+                    <div class="drop-zone-icon"></div>
                     <div class="drop-zone-text" data-i18n="KÉO & THẢ CÁC TỆP LOG VÀO ĐÂY">KÉO &amp; THẢ CÁC TỆP LOG HOẶC THƯ MỤC VÀO ĐÂY</div>
                     <div class="drop-zone-sub" data-i18n="hoặc chọn chế độ khởi động nhanh bên dưới:">hoặc chọn phương thức nạp dữ liệu bên dưới:</div>
 
@@ -190,30 +199,30 @@
                     <div style="display:flex; flex-direction:column; gap:12px; align-items:center; margin-top:20px;">
                         <!-- Nhánh 1: Tác vụ nạp sản xuất chính -->
                         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-                            <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); startFastDirectoryScan()" style="padding:10px 22px; font-weight:800; font-size:13px;">
-                                <span data-i18n="📁 Quét Nhanh Thư Mục Summary">📁 Nạp Từ Thư Mục Summary</span>
+                            <button type="button" class="btn btn-primary" data-qit-click="a12" style="padding:10px 22px; font-weight:800; font-size:13px;">
+                                <span data-i18n=" Quét Nhanh Thư Mục Summary"> Nạp Từ Thư Mục Summary</span>
                             </button>
-                            <button type="button" class="btn btn-outline" onclick="event.stopPropagation(); document.getElementById('file-input').click()" style="padding:10px 20px; font-size:13px; font-weight:700;">
-                                <span data-i18n="📄 Chọn Tệp Log (.log, .txt, .csv)">📄 Chọn Tệp Log Rời</span>
+                            <button type="button" class="btn btn-outline" data-qit-click="a13" style="padding:10px 20px; font-size:13px; font-weight:700;">
+                                <span data-i18n=" Chọn Tệp Log (.log, .txt, .csv)"> Chọn Tệp Log Rời</span>
                             </button>
                         </div>
 
                         <!-- Nhánh 2: Tiện ích trải nghiệm nhanh -->
                         <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-                            <button type="button" class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); loadBuiltInDemoKlippelLogs()" style="color:#34d399; font-weight:700;">
-                                <span data-i18n="🧪 Nạp Bộ Dữ Liệu Mẫu (3 Trạm · 3 Group)">🧪 Dữ Liệu Mẫu (3 Trạm · Cpk)</span>
+                            <button type="button" class="btn btn-ghost btn-sm" data-qit-click="a14" style="color:#34d399; font-weight:700;">
+                                <span data-i18n=" Nạp Bộ Dữ Liệu Mẫu (3 Trạm · 3 Group)"> Dữ Liệu Mẫu (3 Trạm · Cpk)</span>
                             </button>
-                            <button type="button" class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); switchTab('audit')" style="color:var(--foster-blue-50); font-weight:700;">
-                                <span data-i18n="🎯 Vào Kiểm Tra Danh Sách Đa Group">🎯 Đối Soát Đa Group</span>
+                            <button type="button" class="btn btn-ghost btn-sm" data-qit-click="a15" style="color:var(--foster-blue-50); font-weight:700;">
+                                <span data-i18n=" Vào Kiểm Tra Danh Sách Đa Group"> Đối Soát Đa Group</span>
                             </button>
-                            <button type="button" class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); switchTab('scan')" style="color:var(--text-muted);">
-                                <span data-i18n="⚡ Vào thẳng Quét Sản Xuất">⚡ Quét Sản Xuất</span>
+                            <button type="button" class="btn btn-ghost btn-sm" data-qit-click="a16" style="color:var(--text-muted);">
+                                <span data-i18n=" Vào thẳng Quét Sản Xuất"> Quét Sản Xuất</span>
                             </button>
                         </div>
                     </div>
 
-                    <div style="margin-top:16px; display:inline-flex; align-items:center; gap:8px; background:rgba(0,0,0,0.2); padding:6px 14px; border-radius:20px; font-size:11.5px; color:var(--text-muted);" onclick="event.stopPropagation()">
-                        <input type="checkbox" id="chk-filter-summary" checked onchange="CFG.AUTO_FILTER_SUMMARY_ONLY = this.checked">
+                    <div style="margin-top:16px; display:inline-flex; align-items:center; gap:8px; background:rgba(0,0,0,0.2); padding:6px 14px; border-radius:20px; font-size:11.5px; color:var(--text-muted);" data-qit-click="a17">
+                        <input type="checkbox" id="chk-filter-summary" checked data-qit-change="a18">
                         <label for="chk-filter-summary" style="cursor:pointer; font-weight:600;"><span data-i18n="Tự động lọc chỉ nạp tệp chứa chữ Summary trong thư mục con (Bỏ qua file .kdbx & file sóng .wav)">Tự động lọc chỉ nạp tệp chứa chữ "Summary" trong thư mục con (Bỏ qua file .kdbx &amp; file sóng .wav)</span></label>
                     </div>
 
@@ -224,7 +233,7 @@
                 <div id="file-list-preview" class="file-list-preview"></div>
 
                 <div class="setup-footer">
-                    <button id="btn-process" class="btn btn-primary btn-lg btn-block" disabled onclick="processFiles()" data-i18n="TIẾN HÀNH XỬ LÝ DỮ LIỆU">TIẾN HÀNH XỬ LÝ DỮ LIỆU</button>
+                    <button id="btn-process" class="btn btn-primary btn-lg btn-block" disabled data-qit-click="a19" data-i18n="TIẾN HÀNH XỬ LÝ DỮ LIỆU">TIẾN HÀNH XỬ LÝ DỮ LIỆU</button>
                 </div>
             </div>
         </section>
@@ -239,13 +248,13 @@
                     <!-- BANNER KHI CHƯA NẠP LOG -->
                     <div id="scan-no-log-banner" class="card" style="padding:11px 16px; background:rgba(0,98,172,0.12); border:1px solid rgba(0,98,172,0.35); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                         <div style="font-size:12px; color:var(--text-main); display:flex; align-items:center; gap:8px;">
-                            <span style="font-size:16px;">💡</span>
-                            <span data-i18n="Chưa nạp tệp nhật ký Klippel: Bạn có thể nạp ngay Bộ Dữ Liệu Mẫu (3 Trạm · 160 mẫu) để kiểm thử tính năng Quét, Thông số dung sai và Hồ sơ DUT, hoặc chuyển sang tab [🎯 KIỂM TRA DANH SÁCH]."><strong>Chưa nạp tệp nhật ký Klippel:</strong> Bạn có thể nạp ngay <strong>Bộ Dữ Liệu Mẫu (3 Trạm · 160 mẫu)</strong> để kiểm thử tính năng Quét, Thông số dung sai và Hồ sơ DUT, hoặc chuyển sang tab <strong>[🎯 KIỂM TRA DANH SÁCH]</strong>.</span>
+                            <span style="font-size:16px;"></span>
+                            <span data-i18n="Chưa nạp tệp nhật ký Klippel: Bạn có thể nạp ngay Bộ Dữ Liệu Mẫu (3 Trạm · 160 mẫu) để kiểm thử tính năng Quét, Thông số dung sai và Hồ sơ DUT, hoặc chuyển sang tab [ KIỂM TRA DANH SÁCH]."><strong>Chưa nạp tệp nhật ký Klippel:</strong> Bạn có thể nạp ngay <strong>Bộ Dữ Liệu Mẫu (3 Trạm · 160 mẫu)</strong> để kiểm thử tính năng Quét, Thông số dung sai và Hồ sơ DUT, hoặc chuyển sang tab <strong>[ KIỂM TRA DANH SÁCH]</strong>.</span>
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                            <button class="btn btn-sm btn-primary" onclick="loadBuiltInDemoKlippelLogs()" data-i18n="🧪 Nạp Dữ Liệu Mẫu Klippel">🧪 Nạp Dữ Liệu Mẫu Klippel</button>
-                            <button class="btn btn-sm btn-outline" onclick="document.getElementById('file-input').click()" data-i18n="📄 Chọn Tệp Log">📄 Chọn Tệp Log</button>
-                            <button class="btn btn-sm btn-secondary" onclick="switchTab('audit')" data-i18n="🎯 Sang Kiểm Tra Danh Sách">🎯 Sang Kiểm Tra Danh Sách</button>
+                            <button class="btn btn-sm btn-primary" data-qit-click="a9" data-i18n=" Nạp Dữ Liệu Mẫu Klippel"> Nạp Dữ Liệu Mẫu Klippel</button>
+                            <button class="btn btn-sm btn-outline" data-qit-click="a20" data-i18n=" Chọn Tệp Log"> Chọn Tệp Log</button>
+                            <button class="btn btn-sm btn-secondary" data-qit-click="a1" data-i18n=" Sang Kiểm Tra Danh Sách"> Sang Kiểm Tra Danh Sách</button>
                         </div>
                     </div>
 
@@ -259,22 +268,22 @@
                                     <span class="scan-label" data-i18n="MÁY QUÉT MÃ VẠCH SẴN SÀNG">LIVE SCANNER CONSOLE</span>
                                 </div>
                                 <div class="scan-pill-filters">
-                                    <select id="scan-station-filter" class="pill-select" onchange="setLiveScanStationFilter(this.value)" title="Giới hạn tra cứu theo trạm đo" data-i18n-title="Giới hạn tra cứu theo trạm đo">
-                                        <option value="ALL" data-i18n="🏭 Tất cả trạm đo">🏭 Tất cả trạm</option>
+                                    <select id="scan-station-filter" class="pill-select" data-qit-change="a21" title="Giới hạn tra cứu theo trạm đo" data-i18n-title="Giới hạn tra cứu theo trạm đo">
+                                        <option value="ALL" data-i18n=" Tất cả trạm đo"> Tất cả trạm</option>
                                     </select>
-                                    <select class="pill-select" onchange="setLiveScanMatchMode(this.value)" title="Chế độ thuật toán so khớp" data-i18n-title="Chế độ thuật toán so khớp">
-                                        <option value="flex" data-i18n="🎯 Khớp 3-Tầng Linh Hoạt">🎯 3-Tầng O(1)</option>
-                                        <option value="exact" data-i18n="🔒 Khớp Chính Xác 100%">🔒 Chính xác</option>
+                                    <select class="pill-select" data-qit-change="a22" title="Chế độ thuật toán so khớp" data-i18n-title="Chế độ thuật toán so khớp">
+                                        <option value="flex" data-i18n=" Khớp 3-Tầng Linh Hoạt"> 3-Tầng O(1)</option>
+                                        <option value="exact" data-i18n=" Khớp Chính Xác 100%"> Chính xác</option>
                                     </select>
                                 </div>
                             </div>
 
                             <!-- Thanh nhập mã hợp nhất (All-in-one Input Bar): Input + Clear + Submit -->
                             <div class="unified-scan-bar">
-                                <span class="usb-lead-icon" aria-hidden="true">⚡</span>
-                                <input type="text" id="scanner-input" class="usb-input" placeholder="QUÉT HOẶC NHẬP SERIAL DUT..." data-i18n-placeholder="QUÉT HOẶC NHẬP SERIAL DUT..." autocomplete="off" autofocus oninput="toggleScanClearBtn(this.value)">
-                                <button type="button" id="btn-scan-clear" class="usb-btn-clear" onclick="clearScanInput()" title="Xoá ô (ESC)" style="display:none;" aria-label="Xóa ô nhập">✕</button>
-                                <button type="button" class="btn btn-primary usb-btn-submit" onclick="onScanManualSubmit()" title="Gửi mã đối soát (Enter)" data-i18n-title="Gửi mã đối soát (Enter)">
+                                <span class="usb-lead-icon" aria-hidden="true"></span>
+                                <input type="text" id="scanner-input" class="usb-input" placeholder="QUÉT HOẶC NHẬP SERIAL DUT..." data-i18n-placeholder="QUÉT HOẶC NHẬP SERIAL DUT..." autocomplete="off" autofocus data-qit-input="a23">
+                                <button type="button" id="btn-scan-clear" class="usb-btn-clear" data-qit-click="a24" title="Xoá ô (ESC)" style="display:none;" aria-label="Xóa ô nhập">✕</button>
+                                <button type="button" class="btn btn-primary usb-btn-submit" data-qit-click="a25" title="Gửi mã đối soát (Enter)" data-i18n-title="Gửi mã đối soát (Enter)">
                                     <span data-i18n="ĐỐI SOÁT">ĐỐI SOÁT</span>
                                     <kbd class="usb-kbd">↵</kbd>
                                 </button>
@@ -283,18 +292,18 @@
                             <!-- Dải công cụ quét mẫu nhanh (Segmented Test Bar) -->
                             <div class="scan-action-toolbar">
                                 <div class="sat-lead">
-                                    <span class="sat-icon">🧪</span>
+                                    <span class="sat-icon"></span>
                                     <span data-i18n="Mẫu thử nhanh:">Mẫu thử nhanh:</span>
                                 </div>
                                 <div class="segmented-control-group">
-                                    <button type="button" class="seg-btn seg-btn-pass" onclick="triggerQuickSampleScan('PASS')" data-i18n="✓ PASS">
+                                    <button type="button" class="seg-btn seg-btn-pass" data-qit-click="a26" data-i18n="✓ PASS">
                                         <span>✓</span> PASS
                                     </button>
-                                    <button type="button" class="seg-btn seg-btn-fail" onclick="triggerQuickSampleScan('FAIL')" data-i18n="✕ FAIL">
+                                    <button type="button" class="seg-btn seg-btn-fail" data-qit-click="a27" data-i18n="✕ FAIL">
                                         <span>✕</span> FAIL
                                     </button>
-                                    <button type="button" class="seg-btn seg-btn-suffix" onclick="triggerQuickSampleScan('PURE_SERIAL')" data-i18n="🏷️ Serial Trần (T2)">
-                                        <span>🏷️</span> Tầng 2
+                                    <button type="button" class="seg-btn seg-btn-suffix" data-qit-click="a28" data-i18n=" Serial Trần (T2)">
+                                        <span></span> Tầng 2
                                     </button>
                                 </div>
                             </div>
@@ -328,20 +337,20 @@
                         <div class="card">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
                                 <div style="display:flex; align-items:center; gap:8px;">
-                                    <h4 style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:var(--text-main); margin:0;" data-i18n="🕒 LỊCH SỬ QUÉT TRỰC TIẾP (NHẤP DÒNG ĐỂ XEM HỒ SƠ)">🕒 LỊCH SỬ QUÉT TRỰC TIẾP (NHẤP DÒNG ĐỂ XEM HỒ SƠ)</h4>
+                                    <h4 style="font-size:11.5px; font-weight:800; text-transform:uppercase; color:var(--text-main); margin:0;" data-i18n=" LỊCH SỬ QUÉT TRỰC TIẾP (NHẤP DÒNG ĐỂ XEM HỒ SƠ)"> LỊCH SỬ QUÉT TRỰC TIẾP (NHẤP DÒNG ĐỂ XEM HỒ SƠ)</h4>
                                     <span id="scan-history-count-label" class="meta-chip" data-i18n="0 lượt">0 lượt</span>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                    <select class="settings-select" style="padding:4px 8px; font-size:11px; font-weight:700;" onchange="setScanHistoryFilter(this.value)">
+                                    <select class="settings-select" style="padding:4px 8px; font-size:11px; font-weight:700;" data-qit-change="a29">
                                         <option value="ALL" data-i18n="Tất cả kết quả">Tất cả kết quả</option>
                                         <option value="PASS" data-i18n="✓ Chỉ PASS">✓ Chỉ PASS</option>
                                         <option value="FAIL" data-i18n="✕ Chỉ FAIL (Lỗi)">✕ Chỉ FAIL (Lỗi)</option>
-                                        <option value="DUP" data-i18n="⚠️ Quét trùng lặp">⚠️ Quét trùng lặp</option>
-                                        <option value="NOT_FOUND" data-i18n="❓ Không tìm thấy">❓ Không tìm thấy</option>
+                                        <option value="DUP" data-i18n=" Quét trùng lặp"> Quét trùng lặp</option>
+                                        <option value="NOT_FOUND" data-i18n=" Không tìm thấy"> Không tìm thấy</option>
                                     </select>
-                                    <input type="text" class="settings-input" style="padding:4px 9px; font-size:11px; width:145px;" placeholder="🔍 Tìm mã lịch sử..." data-i18n-placeholder="🔍 Tìm mã lịch sử..." oninput="onScanHistorySearch(this.value)">
-                                    <button class="btn btn-sm btn-secondary" onclick="exportScanHistoryExcel()" data-i18n="📥 Xuất CSV">📥 Xuất CSV</button>
-                                    <button class="btn btn-sm btn-outline-danger" onclick="clearScanHistoryData()" title="Xóa lịch sử phiên" data-i18n-title="Xóa lịch sử phiên">🗑️</button>
+                                    <input type="text" class="settings-input" style="padding:4px 9px; font-size:11px; width:145px;" placeholder=" Tìm mã lịch sử..." data-i18n-placeholder=" Tìm mã lịch sử..." data-qit-input="a30">
+                                    <button class="btn btn-sm btn-secondary" data-qit-click="a31" data-i18n=" Xuất CSV"> Xuất CSV</button>
+                                    <button class="btn btn-sm btn-outline-danger" data-qit-click="a32" title="Xóa lịch sử phiên" data-i18n-title="Xóa lịch sử phiên"></button>
                                 </div>
                             </div>
                             <div class="table-wrapper" style="max-height:360px; overflow-y:auto;">
@@ -370,8 +379,8 @@
                         <div style="display:flex; flex-direction:column; gap:12px;">
                             <div class="card" style="padding:14px 16px;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                                    <span style="font-size:10.5px; font-weight:800; color:var(--accent-cyan); letter-spacing:0.08em;" data-i18n="⚡ THỐNG KÊ PHIÊN QUÉT HIỆN TẠI">⚡ THỐNG KÊ PHIÊN QUÉT HIỆN TẠI</span>
-                                    <button class="btn btn-sm btn-secondary" style="padding:2px 7px; font-size:10px;" onclick="resetLiveScanSessionStats()" data-i18n="Đặt lại">Đặt lại</button>
+                                    <span style="font-size:10.5px; font-weight:800; color:var(--accent-cyan); letter-spacing:0.08em;" data-i18n=" THỐNG KÊ PHIÊN QUÉT HIỆN TẠI"> THỐNG KÊ PHIÊN QUÉT HIỆN TẠI</span>
+                                    <button class="btn btn-sm btn-secondary" style="padding:2px 7px; font-size:10px;" data-qit-click="a33" data-i18n="Đặt lại">Đặt lại</button>
                                 </div>
                                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                                     <div style="background:var(--bg-surface-elevated); padding:8px 10px; border-radius:8px; border:1px solid var(--border-color);">
@@ -398,7 +407,7 @@
                             </div>
 
                             <div class="card" style="padding:14px 16px;">
-                                <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); letter-spacing:0.08em; margin-bottom:10px;" data-i18n="🗄️ TỔNG QUAN KHO LOG ĐANG KÍCH HOẠT">🗄️ TỔNG QUAN KHO LOG ĐANG KÍCH HOẠT</div>
+                                <div style="font-size:10.5px; font-weight:800; color:var(--text-muted); letter-spacing:0.08em; margin-bottom:10px;" data-i18n=" TỔNG QUAN KHO LOG ĐANG KÍCH HOẠT"> TỔNG QUAN KHO LOG ĐANG KÍCH HOẠT</div>
                                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
                                     <div class="kpi-card" style="padding:10px 12px;">
                                         <div class="kpi-label" data-i18n="Tổng Bản Ghi">Tổng Bản Ghi</div>
@@ -434,17 +443,17 @@
                     <div class="audit-top-bar">
                         <div class="input-glow-wrapper audit-input-wrapper">
                             <input type="text" id="audit-scanner-input" class="audit-scanner-input-large" placeholder="QUÉT MÃ ĐỐI SOÁT KIỆN HÀNG..." data-i18n-placeholder="QUÉT MÃ ĐỐI SOÁT KIỆN HÀNG..." autocomplete="off">
-                            <span class="scan-icon-indicator">🎯</span>
+                            <span class="scan-icon-indicator"></span>
                         </div>
-                        <button class="btn btn-primary" id="audit-submit-btn" onclick="onAuditManualSubmit()" style="height:52px; padding:0 20px; font-weight:800;" data-i18n="⚡ Chốt Mã">⚡ Chốt Mã</button>
-                        <button class="btn btn-outline" id="audit-camera-toggle-btn" onclick="toggleAuditCameraDock()" style="height:52px; padding:0 16px; font-weight:700; white-space:nowrap;">
-                            📷 <span data-i18n="Quét Camera 2D">Quét Camera 2D</span>
+                        <button class="btn btn-primary" id="audit-submit-btn" data-qit-click="a34" style="height:52px; padding:0 20px; font-weight:800;" data-i18n=" Chốt Mã"> Chốt Mã</button>
+                        <button class="btn btn-outline" id="audit-camera-toggle-btn" data-qit-click="a35" style="height:52px; padding:0 16px; font-weight:700; white-space:nowrap;">
+                             <span data-i18n="Quét Camera 2D">Quét Camera 2D</span>
                         </button>
-                        <button class="btn btn-outline" id="audit-scope-toggle-btn" onclick="toggleAuditScanScope()" style="height:52px; padding:0 16px; font-weight:700; white-space:nowrap;" title="Chuyển chế độ phạm vi đối soát 1 chạm" data-i18n-title="Chuyển chế độ phạm vi đối soát 1 chạm">
-                            <span id="audit-scope-btn-icon">🌐</span> <span id="audit-scope-btn-text" data-i18n="Tự Động Định Tuyến Mọi Group">Tự Động Định Tuyến Mọi Group</span>
+                        <button class="btn btn-outline" id="audit-scope-toggle-btn" data-qit-click="a36" style="height:52px; padding:0 16px; font-weight:700; white-space:nowrap;" title="Chuyển chế độ phạm vi đối soát 1 chạm" data-i18n-title="Chuyển chế độ phạm vi đối soát 1 chạm">
+                            <span id="audit-scope-btn-icon"></span> <span id="audit-scope-btn-text" data-i18n="Tự Động Định Tuyến Mọi Group">Tự Động Định Tuyến Mọi Group</span>
                         </button>
-                        <button class="btn btn-secondary" id="audit-drawer-toggle-btn" onclick="toggleAuditEngineeringDrawer()" style="height:52px; padding:0 16px; font-weight:700; white-space:nowrap;" title="Mở ngăn công cụ nạp danh sách, tách lô và báo cáo (Alt + E)" data-i18n-title="Mở ngăn công cụ nạp danh sách, tách lô và báo cáo (Alt + E)">
-                            🛠️ <span data-i18n="Quản lý Lô & Tách Nhóm">Quản lý Lô &amp; Tách Nhóm</span> <span id="audit-drawer-status-dot" class="dot-online"></span> ▾
+                        <button class="btn btn-secondary" id="audit-drawer-toggle-btn" data-qit-click="a37" style="height:52px; padding:0 16px; font-weight:700; white-space:nowrap;" title="Mở ngăn công cụ nạp danh sách, tách lô và báo cáo (Alt + E)" data-i18n-title="Mở ngăn công cụ nạp danh sách, tách lô và báo cáo (Alt + E)">
+                             <span data-i18n="Quản lý Lô & Tách Nhóm">Quản lý Lô &amp; Tách Nhóm</span> <span id="audit-drawer-status-dot" class="dot-online"></span> ▾
                         </button>
                     </div>
 
@@ -452,17 +461,17 @@
                     <div id="audit-camera-dock" class="camera-dock hidden">
                         <div class="camera-dock-header">
                             <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="font-size:14px;">📷</span>
+                                <span style="font-size:14px;"></span>
                                 <strong style="font-size:12px; letter-spacing:0.04em;" data-i18n="CAMERA QUÉT 2D TRỰC TIẾP (DATAMATRIX / QR / BARCODE)">CAMERA QUÉT 2D TRỰC TIẾP (DATAMATRIX / QR / BARCODE)</strong>
                                 <span id="camera-fps-badge" class="meta-chip">30 FPS</span>
                             </div>
                             <div class="camera-dock-tools">
-                                <button class="btn btn-xs btn-outline" id="camera-zoom-1x" onclick="setCameraZoom(1.0)">1x</button>
-                                <button class="btn btn-xs btn-primary" id="camera-zoom-2x" onclick="setCameraZoom(2.0)">2x</button>
-                                <button class="btn btn-xs btn-outline" id="camera-zoom-3x" onclick="setCameraZoom(3.0)">3x</button>
-                                <button class="btn btn-xs btn-outline" id="camera-torch-btn" onclick="toggleCameraTorch()" title="Bật/Tắt Đèn Trợ Sáng" data-i18n-title="Bật/Tắt Đèn Trợ Sáng">🔦 Flash</button>
-                                <button class="btn btn-xs btn-outline" id="camera-invert-btn" onclick="toggleCameraInvert()" title="Đảo màu quét tem khắc laser nền đen" data-i18n-title="Đảo màu quét tem khắc laser nền đen">◐ Đảo màu</button>
-                                <button class="btn btn-xs btn-outline-danger" onclick="stopAuditCamera()" title="Đóng Camera (ESC)" data-i18n-title="Đóng Camera (ESC)">✕ Đóng</button>
+                                <button class="btn btn-xs btn-outline" id="camera-zoom-1x" data-qit-click="a38">1x</button>
+                                <button class="btn btn-xs btn-primary" id="camera-zoom-2x" data-qit-click="a39">2x</button>
+                                <button class="btn btn-xs btn-outline" id="camera-zoom-3x" data-qit-click="a40">3x</button>
+                                <button class="btn btn-xs btn-outline" id="camera-torch-btn" data-qit-click="a41" title="Bật/Tắt Đèn Trợ Sáng" data-i18n-title="Bật/Tắt Đèn Trợ Sáng"> Flash</button>
+                                <button class="btn btn-xs btn-outline" id="camera-invert-btn" data-qit-click="a42" title="Đảo màu quét tem khắc laser nền đen" data-i18n-title="Đảo màu quét tem khắc laser nền đen">◐ Đảo màu</button>
+                                <button class="btn btn-xs btn-outline-danger" data-qit-click="a43" title="Đóng Camera (ESC)" data-i18n-title="Đóng Camera (ESC)">✕ Đóng</button>
                             </div>
                         </div>
                         <div class="camera-dock-viewport">
@@ -526,7 +535,7 @@
                     <!-- 2.1. Dải Thẻ Group Ngang (Horizontal Multi-Group Strip) -->
                     <div class="card" style="padding:12px 16px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <span style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em;" data-i18n="📦 DẢI THẺ GROUP / KIỆN HÀNG ĐỘC LẬP (CHỌN ĐỂ LỌC RIÊNG)">📦 DẢI THẺ GROUP / KIỆN HÀNG ĐỘC LẬP (CHỌN ĐỂ LỌC RIÊNG)</span>
+                            <span style="font-size:11px; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em;" data-i18n=" DẢI THẺ GROUP / KIỆN HÀNG ĐỘC LẬP (CHỌN ĐỂ LỌC RIÊNG)"> DẢI THẺ GROUP / KIỆN HÀNG ĐỘC LẬP (CHỌN ĐỂ LỌC RIÊNG)</span>
                             <span id="audit-groups-count-badge" class="meta-chip" data-i18n="0 Group">0 Group</span>
                         </div>
                         <div id="audit-groups-deck" class="audit-groups-horizontal-strip"></div>
@@ -536,21 +545,21 @@
                     <div class="card" style="padding:14px 18px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
                             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                                <div style="font-size:12px; font-weight:800; color:var(--text-main);" data-i18n="📋 DANH SÁCH KIỂM ĐẾM & TRUY VẾT CHI TIẾT">📋 DANH SÁCH KIỂM ĐẾM &amp; TRUY VẾT CHI TIẾT</div>
+                                <div style="font-size:12px; font-weight:800; color:var(--text-main);" data-i18n=" DANH SÁCH KIỂM ĐẾM & TRUY VẾT CHI TIẾT"> DANH SÁCH KIỂM ĐẾM &amp; TRUY VẾT CHI TIẾT</div>
                                 <span id="audit-filtered-count-label" class="meta-chip" data-i18n="0 mã">0 mã</span>
                                 <div id="audit-log-reference-badge"></div>
                             </div>
 
                             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <select class="settings-select" style="padding:5px 10px; font-size:11.5px; font-weight:700;" onchange="setAuditFilterStatus(this.value)">
+                                <select class="settings-select" style="padding:5px 10px; font-size:11.5px; font-weight:700;" data-qit-change="a44">
                                     <option value="ALL" data-i18n="Tất cả trạng thái">Tất cả trạng thái</option>
-                                    <option value="MISSING" data-i18n="⏳ Chỉ mã CÒN THIẾU (Chưa quét)">⏳ Chỉ mã CÒN THIẾU (Chưa quét)</option>
+                                    <option value="MISSING" data-i18n=" Chỉ mã CÒN THIẾU (Chưa quét)"> Chỉ mã CÒN THIẾU (Chưa quét)</option>
                                     <option value="SCANNED" data-i18n="✓ Chỉ mã ĐÃ QUÉT">✓ Chỉ mã ĐÃ QUÉT</option>
-                                    <option value="DUPLICATE" data-i18n="⚠️ Mã quét lặp (>1 lần)">⚠️ Mã quét lặp (&gt;1 lần)</option>
-                                    <option value="KLIPPEL_FAIL" data-i18n="🚨 Mã bị LỖI Klippel QC (FAIL)">🚨 Mã bị LỖI Klippel QC (FAIL)</option>
-                                    <option value="NO_LOG" data-i18n="❓ Mã chưa có trong Klippel Log">❓ Mã chưa có trong Klippel Log</option>
+                                    <option value="DUPLICATE" data-i18n=" Mã quét lặp (>1 lần)"> Mã quét lặp (&gt;1 lần)</option>
+                                    <option value="KLIPPEL_FAIL" data-i18n=" Mã bị LỖI Klippel QC (FAIL)"> Mã bị LỖI Klippel QC (FAIL)</option>
+                                    <option value="NO_LOG" data-i18n=" Mã chưa có trong Klippel Log"> Mã chưa có trong Klippel Log</option>
                                 </select>
-                                <input type="text" class="settings-input" style="padding:5px 10px; font-size:11.5px; width:190px;" placeholder="🔍 Tìm Serial / Group / Model..." data-i18n-placeholder="🔍 Tìm Serial / Group / Model..." oninput="onAuditTableSearch(this.value)">
+                                <input type="text" class="settings-input" style="padding:5px 10px; font-size:11.5px; width:190px;" placeholder=" Tìm Serial / Group / Model..." data-i18n-placeholder=" Tìm Serial / Group / Model..." data-qit-input="a45">
                             </div>
                         </div>
 
@@ -577,49 +586,49 @@
                         <div class="card eng-drawer-card">
                             <div class="eng-drawer-header">
                                 <div style="display:flex; align-items:center; gap:10px;">
-                                    <span style="font-size:16px;">🛠️</span>
+                                    <span style="font-size:16px;"></span>
                                     <strong style="font-size:13px; color:var(--accent-cyan); letter-spacing:0.04em;" data-i18n="NGĂN CÔNG CỤ KỸ SƯ: QUẢN LÝ LÔ, TÁCH NHÓM & BÁO CÁO">NGĂN CÔNG CỤ KỸ SƯ: QUẢN LÝ LÔ, TÁCH NHÓM &amp; BÁO CÁO</strong>
                                     <span class="meta-chip" data-i18n="Phím tắt: Alt + E">Phím tắt: Alt + E</span>
                                 </div>
-                                <button class="btn btn-sm btn-outline" onclick="toggleAuditEngineeringDrawer()" data-i18n="▲ Thu Gọn">▲ Thu Gọn</button>
+                                <button class="btn btn-sm btn-outline" data-qit-click="a37" data-i18n="▲ Thu Gọn">▲ Thu Gọn</button>
                             </div>
 
                             <div class="eng-drawer-grid">
                                 <!-- Khu vực A: Nạp & Soạn thảo Danh sách Đa Group -->
                                 <div class="eng-area eng-area-a">
                                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                                        <span style="font-size:11.5px; font-weight:800; color:var(--text-main);" data-i18n="📋 NẠP & SOẠN THẢO DANH SÁCH ĐA GROUP">📋 NẠP &amp; SOẠN THẢO DANH SÁCH ĐA GROUP</span>
-                                        <button class="btn btn-sm btn-outline" onclick="document.getElementById('audit-file-input').click()" style="font-size:11px; padding:3px 8px;" data-i18n="📄 Nạp Excel / CSV">📄 Nạp Excel / CSV</button>
-                                        <input type="file" id="audit-file-input" accept=".xlsx,.xls,.csv,.txt" style="display:none;" onchange="handleAuditFileUpload(this)">
+                                        <span style="font-size:11.5px; font-weight:800; color:var(--text-main);" data-i18n=" NẠP & SOẠN THẢO DANH SÁCH ĐA GROUP"> NẠP &amp; SOẠN THẢO DANH SÁCH ĐA GROUP</span>
+                                        <button class="btn btn-sm btn-outline" data-qit-click="a46" style="font-size:11px; padding:3px 8px;" data-i18n=" Nạp Excel / CSV"> Nạp Excel / CSV</button>
+                                        <input type="file" id="audit-file-input" accept=".xlsx,.xls,.csv,.txt" style="display:none;" data-qit-change="a47">
                                     </div>
 
                                     <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:8px; margin-bottom:8px;">
-                                        <input type="text" id="audit-group-name-input" class="settings-input" placeholder="📦 Tên Group (VD: Kiện #01 - Pallet A)..." data-i18n-placeholder="📦 Tên Group (VD: Kiện #01 - Pallet A)...">
-                                        <input type="text" id="audit-group-note-input" class="settings-input" placeholder="📝 Ghi chú (PO / Khách hàng / Ca)..." data-i18n-placeholder="📝 Ghi chú (PO / Khách hàng / Ca)...">
+                                        <input type="text" id="audit-group-name-input" class="settings-input" placeholder=" Tên Group (VD: Kiện #01 - Pallet A)..." data-i18n-placeholder=" Tên Group (VD: Kiện #01 - Pallet A)...">
+                                        <input type="text" id="audit-group-note-input" class="settings-input" placeholder=" Ghi chú (PO / Khách hàng / Ca)..." data-i18n-placeholder=" Ghi chú (PO / Khách hàng / Ca)...">
                                     </div>
 
-                                    <textarea id="audit-target-input" rows="4" style="width:100%; padding:9px 11px; border-radius:var(--radius-sm); background:var(--bg-surface-elevated); color:var(--text-main); border:1px solid var(--border-color); font-family:var(--font-mono); font-size:12px; line-height:1.5; outline:none;" placeholder="Dán danh sách mã Serial / DUT (mỗi mã 1 dòng).&#10;💡 Tách nhiều Group: gõ '# Tên Group' trên dòng riêng hoặc dán 2 cột 'Tên_Group [Tab] Mã_Serial' từ Excel!" data-i18n-placeholder="Dán danh sách mã Serial / DUT (mỗi mã 1 dòng).&#10;💡 Tách nhiều Group: gõ '# Tên Group' trên dòng riêng hoặc dán 2 cột 'Tên_Group [Tab] Mã_Serial' từ Excel!"></textarea>
+                                    <textarea id="audit-target-input" rows="4" style="width:100%; padding:9px 11px; border-radius:var(--radius-sm); background:var(--bg-surface-elevated); color:var(--text-main); border:1px solid var(--border-color); font-family:var(--font-mono); font-size:12px; line-height:1.5; outline:none;" placeholder="Dán danh sách mã Serial / DUT (mỗi mã 1 dòng).&#10; Tách nhiều Group: gõ '# Tên Group' trên dòng riêng hoặc dán 2 cột 'Tên_Group [Tab] Mã_Serial' từ Excel!" data-i18n-placeholder="Dán danh sách mã Serial / DUT (mỗi mã 1 dòng).&#10; Tách nhiều Group: gõ '# Tên Group' trên dòng riêng hoặc dán 2 cột 'Tên_Group [Tab] Mã_Serial' từ Excel!"></textarea>
 
                                     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
-                                        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="loadAuditTargetList(false)" data-i18n="✓ Nạp Mới (Thay Thế)">✓ Nạp Mới (Thay Thế)</button>
-                                        <button class="btn btn-outline btn-sm" style="flex:1;" onclick="loadAuditTargetList(true)" data-i18n="➕ Thêm Thành Group Riêng">➕ Thêm Thành Group Riêng</button>
-                                        <button class="btn btn-secondary btn-sm" onclick="loadDemoMultiGroupAudit()" data-i18n="🧪 Nạp Mẫu 3 Group">🧪 Nạp Mẫu 3 Group</button>
-                                        <button class="btn btn-outline-danger btn-sm" onclick="resetAuditList()" data-i18n="🗑️ Xóa Hết">🗑️ Xóa Hết</button>
+                                        <button class="btn btn-primary btn-sm" style="flex:1;" data-qit-click="a48" data-i18n="✓ Nạp Mới (Thay Thế)">✓ Nạp Mới (Thay Thế)</button>
+                                        <button class="btn btn-outline btn-sm" style="flex:1;" data-qit-click="a49" data-i18n=" Thêm Thành Group Riêng"> Thêm Thành Group Riêng</button>
+                                        <button class="btn btn-secondary btn-sm" data-qit-click="a50" data-i18n=" Nạp Mẫu 3 Group"> Nạp Mẫu 3 Group</button>
+                                        <button class="btn btn-outline-danger btn-sm" data-qit-click="a51" data-i18n=" Xóa Hết"> Xóa Hết</button>
                                     </div>
                                 </div>
 
                                 <!-- Khu vực B: 4 Công cụ Chia tách Group & 6 thẻ KPI mở rộng -->
                                 <div class="eng-area eng-area-b">
-                                    <div style="font-size:11.5px; font-weight:800; color:var(--text-main); margin-bottom:8px;" data-i18n="⚡ 4 CÔNG CỤ CHIA TÁCH GROUP & BÁO CÁO TỔNG HỢP">⚡ 4 CÔNG CỤ CHIA TÁCH GROUP &amp; BÁO CÁO TỔNG HỢP</div>
+                                    <div style="font-size:11.5px; font-weight:800; color:var(--text-main); margin-bottom:8px;" data-i18n=" 4 CÔNG CỤ CHIA TÁCH GROUP & BÁO CÁO TỔNG HỢP"> 4 CÔNG CỤ CHIA TÁCH GROUP &amp; BÁO CÁO TỔNG HỢP</div>
 
                                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
                                         <div style="display:inline-flex; align-items:center; gap:4px; background:var(--bg-surface-elevated); padding:3px 8px; border-radius:8px; border:1px solid var(--border-color);">
                                             <span style="font-size:11px; color:var(--text-muted); font-weight:700;" data-i18n="Quy cách:">Quy cách:</span>
                                             <input type="number" id="audit-batch-size-input" min="1" max="500" value="6" class="settings-input" style="width:48px; padding:3px 5px; font-size:11px; font-weight:800; text-align:center;">
-                                            <button class="btn btn-sm btn-outline" style="padding:3px 8px; font-size:11px;" onclick="splitAuditIntoGroups('BATCH_SIZE')" data-i18n="📦 Chia Theo Thùng">📦 Chia Theo Thùng</button>
+                                            <button class="btn btn-sm btn-outline" style="padding:3px 8px; font-size:11px;" data-qit-click="a52" data-i18n=" Chia Theo Thùng"> Chia Theo Thùng</button>
                                         </div>
-                                        <button class="btn btn-sm btn-outline" onclick="splitAuditIntoGroups('MODEL_PREFIX')" data-i18n="🏷️ Tách Theo Model">🏷️ Tách Theo Model</button>
-                                        <button class="btn btn-sm btn-outline" onclick="splitAuditIntoGroups('KLIPPEL_STATUS')" data-i18n="🔬 Tách Theo KQ Klippel">🔬 Tách Theo KQ Klippel</button>
+                                        <button class="btn btn-sm btn-outline" data-qit-click="a53" data-i18n=" Tách Theo Model"> Tách Theo Model</button>
+                                        <button class="btn btn-sm btn-outline" data-qit-click="a54" data-i18n=" Tách Theo KQ Klippel"> Tách Theo KQ Klippel</button>
                                     </div>
 
                                     <!-- 6 thẻ KPI Đối soát toàn diện -->
@@ -661,9 +670,9 @@
                                     </div>
 
                                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                        <button class="btn btn-secondary btn-sm" onclick="copyMissingAuditTargets()" data-i18n="📋 Copy Mã Còn Thiếu">📋 Copy Mã Còn Thiếu</button>
-                                        <button class="btn btn-outline btn-sm" style="flex:1;" onclick="exportAuditHTML()" data-i18n="📤 Xuất Báo Cáo HTML">📤 Xuất Báo Cáo HTML</button>
-                                        <button class="btn btn-outline btn-sm" style="flex:1;" onclick="exportAuditReport()" data-i18n="📥 Xuất Excel Đa Group">📥 Xuất Excel Đa Group</button>
+                                        <button class="btn btn-secondary btn-sm" data-qit-click="a55" data-i18n=" Copy Mã Còn Thiếu"> Copy Mã Còn Thiếu</button>
+                                        <button class="btn btn-outline btn-sm" style="flex:1;" data-qit-click="a56" data-i18n=" Xuất Báo Cáo HTML"> Xuất Báo Cáo HTML</button>
+                                        <button class="btn btn-outline btn-sm" style="flex:1;" data-qit-click="a57" data-i18n=" Xuất Excel Đa Group"> Xuất Excel Đa Group</button>
                                     </div>
                                 </div>
                             </div>
@@ -685,18 +694,18 @@
                     <div class="card" style="padding:16px 18px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                             <div>
-                                <h3 style="font-size:15px; font-weight:900; margin:0;" data-i18n="📈 PHÂN TÍCH THÔNG SỐ ĐO VẬT LÝ & NĂNG LỰC QUY TRÌNH SIX SIGMA (Cpk)">📈 PHÂN TÍCH THÔNG SỐ ĐO VẬT LÝ &amp; NĂNG LỰC QUY TRÌNH SIX SIGMA (Cpk)</h3>
+                                <h3 style="font-size:15px; font-weight:900; margin:0;" data-i18n=" PHÂN TÍCH THÔNG SỐ ĐO VẬT LÝ & NĂNG LỰC QUY TRÌNH SIX SIGMA (Cpk)"> PHÂN TÍCH THÔNG SỐ ĐO VẬT LÝ &amp; NĂNG LỰC QUY TRÌNH SIX SIGMA (Cpk)</h3>
                                 <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
                                     <span data-i18n="Khai thác 100% giá trị đo liên tục, giới hạn dung sai LSL/USL, độ lệch tâm k và phát hiện sớm sản phẩm cận biên lỗi (Near-Fail)">Khai thác 100% giá trị đo liên tục, giới hạn dung sai LSL/USL, độ lệch tâm k và phát hiện sớm sản phẩm cận biên lỗi (Near-Fail)</span>
                                 </div>
                             </div>
                             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                                 <label style="font-size:12px; font-weight:700; color:var(--text-muted);" data-i18n="Thông Số Đang Vẽ Biểu Đồ:">Thông Số Đang Vẽ Biểu Đồ:</label>
-                                <select id="parametric-metric-select" class="settings-select" style="font-weight:700; min-width:250px;" onchange="onParametricMetricChange(this.value)">
+                                <select id="parametric-metric-select" class="settings-select" style="font-weight:700; min-width:250px;" data-qit-change="a58">
                                     <option value="" data-i18n="(Đang tải thông số...)">(Đang tải thông số...)</option>
                                 </select>
-                                <button class="btn btn-sm btn-outline" onclick="exportCpkHTML()" data-i18n="📤 Xuất HTML Cpk">📤 Xuất HTML Cpk</button>
-                                <button class="btn btn-sm btn-secondary" onclick="exportCpkExcel()" data-i18n="📥 Xuất Excel Cpk">📥 Xuất Excel Cpk</button>
+                                <button class="btn btn-sm btn-outline" data-qit-click="a59" data-i18n=" Xuất HTML Cpk"> Xuất HTML Cpk</button>
+                                <button class="btn btn-sm btn-secondary" data-qit-click="a60" data-i18n=" Xuất Excel Cpk"> Xuất Excel Cpk</button>
                             </div>
                         </div>
                     </div>
@@ -719,37 +728,37 @@
         <div class="modal-card settings-modal-card">
             <div class="modal-header">
                 <div style="display:flex; align-items:center; gap:12px;">
-                    <div style="width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,var(--accent-cyan),var(--accent-blue)); display:grid; place-items:center; font-size:15px;">⚙️</div>
+                    <div style="width:32px; height:32px; border-radius:9px; background:linear-gradient(135deg,var(--accent-cyan),var(--accent-blue)); display:grid; place-items:center; font-size:15px;"></div>
                     <div>
                         <h3 style="font-size:16px; font-weight:800; margin:0;" data-i18n="CÀI ĐẶT HỆ THỐNG">CÀI ĐẶT HỆ THỐNG</h3>
                         <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);">QIT SCANNER V2 PRO · SYSTEM CONFIGURATION</div>
                     </div>
                 </div>
-                <button class="btn-icon" onclick="closeSettingsModal()" title="Đóng (ESC)" data-i18n-title="Đóng (ESC)">✕</button>
+                <button class="btn-icon" data-qit-click="a61" title="Đóng (ESC)" data-i18n-title="Đóng (ESC)">✕</button>
             </div>
 
             <div class="settings-modal-layout">
                 <nav class="settings-sidebar">
-                    <button class="settings-nav-btn active" data-subtab="display" onclick="switchSettingsSubTab('display')">
-                        <span>🎨</span> <span data-i18n="Hiển thị & Thu phóng">Hiển thị &amp; Thu phóng</span>
+                    <button class="settings-nav-btn active" data-subtab="display" data-qit-click="a62">
+                        <span></span> <span data-i18n="Hiển thị & Thu phóng">Hiển thị &amp; Thu phóng</span>
                     </button>
-                    <button class="settings-nav-btn" data-subtab="shifts" onclick="switchSettingsSubTab('shifts')">
-                        <span>⏱️</span> <span data-i18n="Ca Sản Xuất">Ca Sản Xuất</span>
+                    <button class="settings-nav-btn" data-subtab="shifts" data-qit-click="a63">
+                        <span></span> <span data-i18n="Ca Sản Xuất">Ca Sản Xuất</span>
                     </button>
-                    <button class="settings-nav-btn" data-subtab="matcher" onclick="switchSettingsSubTab('matcher')">
-                        <span>🔍</span> <span data-i18n="Quét mã & Group Audit">Quét mã &amp; Group Audit</span>
+                    <button class="settings-nav-btn" data-subtab="matcher" data-qit-click="a64">
+                        <span></span> <span data-i18n="Quét mã & Group Audit">Quét mã &amp; Group Audit</span>
                     </button>
-                    <button class="settings-nav-btn" data-subtab="audio" onclick="switchSettingsSubTab('audio')">
-                        <span>🔊</span> <span data-i18n="Âm thanh & Giọng nói">Âm thanh &amp; Giọng nói</span>
+                    <button class="settings-nav-btn" data-subtab="audio" data-qit-click="a65">
+                        <span></span> <span data-i18n="Âm thanh & Giọng nói">Âm thanh &amp; Giọng nói</span>
                     </button>
-                    <button class="settings-nav-btn" data-subtab="cpk" onclick="switchSettingsSubTab('cpk')">
-                        <span>📈</span> <span data-i18n="Chu kỳ & Ngưỡng Cpk">Chu kỳ &amp; Ngưỡng Cpk</span>
+                    <button class="settings-nav-btn" data-subtab="cpk" data-qit-click="a66">
+                        <span></span> <span data-i18n="Chu kỳ & Ngưỡng Cpk">Chu kỳ &amp; Ngưỡng Cpk</span>
                     </button>
-                    <button class="settings-nav-btn" data-subtab="aliases" onclick="switchSettingsSubTab('aliases')">
-                        <span>🏷️</span> <span data-i18n="Tên gọi lỗi (Aliases)">Tên gọi lỗi (Aliases)</span>
+                    <button class="settings-nav-btn" data-subtab="aliases" data-qit-click="a67">
+                        <span></span> <span data-i18n="Tên gọi lỗi (Aliases)">Tên gọi lỗi (Aliases)</span>
                     </button>
-                    <button class="settings-nav-btn" data-subtab="backup" onclick="switchSettingsSubTab('backup')">
-                        <span>💾</span> <span data-i18n="Sao lưu & Dữ liệu">Sao lưu &amp; Dữ liệu</span>
+                    <button class="settings-nav-btn" data-subtab="backup" data-qit-click="a68">
+                        <span></span> <span data-i18n="Sao lưu & Dữ liệu">Sao lưu &amp; Dữ liệu</span>
                     </button>
                     <div style="margin-top:auto; padding:12px; border-radius:11px; background:var(--surface3); border:1px solid var(--border-color); font-size:10.5px; color:var(--text-sub); line-height:1.6;">
                         <span data-i18n="Nhấn ESC để mở/đóng cài đặt. Thay đổi được lưu tự động.">Nhấn <span style="font-family:var(--font-mono); color:var(--accent-cyan);">ESC</span> để mở/đóng cài đặt. Thay đổi được lưu tự động.</span>
@@ -760,7 +769,7 @@
             </div>
 
             <div class="modal-footer">
-                <button class="btn btn-primary btn-sm" onclick="closeSettingsModal()" data-i18n="✓ Hoàn Tất & Áp Dụng">✓ Hoàn Tất &amp; Áp Dụng</button>
+                <button class="btn btn-primary btn-sm" data-qit-click="a61" data-i18n="✓ Hoàn Tất & Áp Dụng">✓ Hoàn Tất &amp; Áp Dụng</button>
             </div>
         </div>
     </div>
@@ -773,7 +782,7 @@
                     <div style="font-size:10px; letter-spacing:0.16em; color:var(--text-muted); font-weight:700;" data-i18n="TRUY VẾT CHI TIẾT HỒ SƠ ĐO">TRUY VẾT CHI TIẾT HỒ SƠ ĐO</div>
                     <h3 id="drilldown-modal-title" style="font-size:16px; font-weight:800; margin-top:4px; color:#f87171;" data-i18n="Chi Tiết Lỗi">Chi Tiết Lỗi</h3>
                 </div>
-                <button class="btn-icon" onclick="closeDrilldownModal()">✕</button>
+                <button class="btn-icon" data-qit-click="a69">✕</button>
             </div>
             <div class="modal-body">
                 <div class="table-wrapper">
@@ -792,8 +801,8 @@
                 </div>
             </div>
             <div class="modal-footer" style="display:flex; justify-content:space-between;">
-                <button class="btn btn-outline-danger btn-sm" onclick="copyAllDefectSNs()" data-i18n="📋 Copy Toàn Bộ Mã Lỗi">📋 Copy Toàn Bộ Mã Lỗi</button>
-                <button class="btn btn-secondary btn-sm" onclick="closeDrilldownModal()" data-i18n="Đóng">Đóng</button>
+                <button class="btn btn-outline-danger btn-sm" data-qit-click="a70" data-i18n=" Copy Toàn Bộ Mã Lỗi"> Copy Toàn Bộ Mã Lỗi</button>
+                <button class="btn btn-secondary btn-sm" data-qit-click="a69" data-i18n="Đóng">Đóng</button>
             </div>
         </div>
     </div>
@@ -802,11 +811,11 @@
     <div id="robot-stats-modal" class="modal hidden">
         <div class="modal-card" style="max-width:500px; text-align:center;">
             <div class="modal-header">
-                <h3 style="font-size:16px; font-weight:900; color:var(--accent-blue);" data-i18n="🤖 THỐNG KÊ TUỔI THỌ ROBOT">🤖 THỐNG KÊ TUỔI THỌ ROBOT</h3>
-                <button class="btn-icon" onclick="closeRobotLifetimeModal()">✕</button>
+                <h3 style="font-size:16px; font-weight:900; color:var(--accent-blue);" data-i18n=" THỐNG KÊ TUỔI THỌ ROBOT"> THỐNG KÊ TUỔI THỌ ROBOT</h3>
+                <button class="btn-icon" data-qit-click="a71">✕</button>
             </div>
             <div class="modal-body" style="padding:24px;">
-                <div style="font-size:48px; margin-bottom:12px;">🦾</div>
+                <div style="font-size:48px; margin-bottom:12px;"></div>
                 <div style="font-size:13px; color:var(--text-muted); margin-bottom:20px;">
                     <span data-i18n="Tổng số lượt quét mã vạch hệ thống đã thực hiện tích lũy:">Tổng số lượt quét mã vạch hệ thống đã thực hiện tích lũy:</span>
                 </div>
@@ -830,7 +839,7 @@
                 </div>
             </div>
             <div class="modal-footer" style="justify-content:center;">
-                <button class="btn btn-primary btn-sm" onclick="closeRobotLifetimeModal()" data-i18n="Đóng">Đóng</button>
+                <button class="btn btn-primary btn-sm" data-qit-click="a71" data-i18n="Đóng">Đóng</button>
             </div>
         </div>
     </div>
@@ -842,11 +851,16 @@
     <div id="toast-container"></div>
 
     <!-- VENDOR OFFLINE LIBRARIES -->
-    <script src="lib/chart.umd.js"></script>
+    <script src="lib/echarts.min.js"></script>
     <script src="lib/exceljs.min.js"></script>
-    <script src="lib/confetti.browser.min.js"></script>
+    <script src="lib/lucide.min.js"></script>
+    <script src="lib/localforage.min.js"></script>
+    <script src="lib/jszip.min.js"></script>
 
     <!-- SCANNER V2 PRO MODULAR SCRIPTS -->
+    <script src="src/core/namespace.js"></script>
+    <script src="src/core/dom.js"></script>
+    <script src="src/components/chart-wrap.js"></script>
     <script src="src/00-i18n-dict.js"></script>
     <script src="src/01-config.js"></script>
     <script src="src/01b-i18n.js"></script>
@@ -863,6 +877,8 @@
     <script src="src/12-ui-files.js"></script>
     <script src="src/13-ui-settings.js"></script>
     <script src="src/14-egg.js"></script>
+    <script src="src/core/actions.js"></script>
+    <script src="src/core/icons.js"></script>
     <script src="src/99-boot.js"></script>
 
 </body>
