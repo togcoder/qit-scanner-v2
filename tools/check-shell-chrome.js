@@ -11,7 +11,7 @@ withChrome(async browser => {
         assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
         assert.equal(await page.locator('[onclick],[onchange],[oninput]').count(), 0);
         await page.locator('.header-workflow-group button').first().click();
-        await page.waitForFunction(() => loadedFilesMap.size > 0 && analysisData.uniqueUnitsCount > 0);
+        await page.waitForFunction(() => QIT.loadedFilesMap.size > 0 && QIT.analysisData.uniqueUnitsCount > 0);
         for (const tab of ['scan','audit','analysis','parametric','files']) {
             await page.locator('#tab-btn-'+tab).click();
             await page.locator('#pane-'+tab).waitFor({ state: 'visible' });

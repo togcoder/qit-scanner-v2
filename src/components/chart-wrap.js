@@ -43,6 +43,7 @@
             png: function () { return chart.getDataURL({ type: 'png', pixelRatio: 2 }); } };
     }
     function category(element, labels, datasets, onClick) {
+        if (!element || !window.echarts || !element.clientWidth || !element.clientHeight) return null;
         var t = tokens();
         return create(element, {
             xAxis: { type: 'category', data: labels, axisLabel: { color: t.ink, hideOverlap: true }, axisLine: { lineStyle: { color: t.line } } },
