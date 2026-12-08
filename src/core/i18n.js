@@ -51,6 +51,7 @@ QIT.i18n = function () {
           QIT.updateStatusBar();
         } catch (e) {}
       }
+      QIT.bus.emit('i18n:changed', lang);
     }
   }
   function _t(key) {

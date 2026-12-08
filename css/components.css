@@ -736,3 +736,13 @@ body.light-theme .toast {
 
 .virtual-tbody > tr[data-v-spacer] { height: 0; }
 .virtual-tbody > tr[data-vrow] > td { white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px dashed var(--line-dash); }
+/* Folder watching stays available even before the first manual import. */
+.watch-panel { padding: var(--s4); margin-bottom: var(--s4); }
+.watch-heading, .watch-controls { display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+.watch-heading { justify-content: space-between; margin-bottom: var(--s3); }
+.watch-heading h3 { font-size: var(--fs-lg); margin: 0 0 var(--s1); }
+.watch-heading p, .watch-detail { color: var(--ink-2); font-size: var(--fs-sm); margin: 0; }
+.watch-state { border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: var(--s1) var(--s2); font-weight: 700; }
+.watch-filter { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--hit); cursor: pointer; }
+.watch-filter input { width: var(--hit); height: var(--hit); accent-color: var(--accent); }
+.watch-folder { font-family: var(--font-mono); font-size: var(--fs-sm); overflow-wrap: anywhere; margin: var(--s3) 0 var(--s1); }

@@ -4,6 +4,7 @@
     function run(context, request, progress) {
         context.resetAllData();
         Object.assign(context.CFG, request.cfg || {});
+        context.totalLinesParsed = request.rowOffset || 0;
         context.parseProgress = progress;
         context.processSingleLogFile(request.text, request.name, request.fileId);
         return {

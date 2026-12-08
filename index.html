@@ -721,6 +721,17 @@
 
             <!-- ════════════ TAB 5: QUẢN LÝ ĐA TỆP & TRẠM ĐO ════════════ -->
             <section id="pane-files" class="tab-pane hidden">
+                <section id="watch-panel" class="card watch-panel" aria-labelledby="watch-title">
+                    <div class="watch-heading"><div><h3 id="watch-title" data-i18n="watch.title">Auto-Watch</h3><p data-i18n="watch.help">Automatically import completed log rows from a folder.</p></div>
+                        <span id="watch-state" class="watch-state" role="status" aria-live="polite" aria-atomic="true"></span></div>
+                    <div class="watch-controls">
+                        <button class="btn btn-primary" data-qit-click="watchChoose"><i data-lucide="folder-search" aria-hidden="true"></i><span data-i18n="watch.choose">Choose folder</span></button>
+                        <button id="watch-refresh" class="btn btn-outline" data-qit-click="watchRefresh" disabled><i data-lucide="refresh-cw" aria-hidden="true"></i><span data-i18n="watch.refresh">Check now</span></button>
+                        <button id="watch-stop" class="btn btn-secondary" data-qit-click="watchStop" disabled><i data-lucide="square" aria-hidden="true"></i><span data-i18n="watch.stop">Stop</span></button>
+                        <label class="watch-filter"><input type="checkbox" id="watch-summary" data-qit-change="watchFilter" checked><span data-i18n="watch.summary">Summary logs only</span></label>
+                    </div>
+                    <p id="watch-folder" class="watch-folder"></p><p id="watch-detail" class="watch-detail"></p>
+                </section>
                 <div id="files-manager-container"></div>
             </section>
 
@@ -899,6 +910,7 @@
     <script src="src/core/locales/zh-5.js"></script>
     <script src="src/core/locales/zh-6.js"></script>
     <script src="src/core/locales/workspace.js"></script>
+    <script src="src/core/locales/watch.js"></script>
     <script src="src/core/config.js"></script>
     <script src="src/core/i18n.js"></script>
     <script src="src/data/store.js"></script>
@@ -924,6 +936,8 @@
     <script src="src/data/import.js"></script>
     <script src="src/components/virtual-table.js"></script>
     <script src="src/data/persist.js"></script>
+    <script src="src/core/host.js"></script>
+    <script src="src/data/watch.js"></script>
     <script src="src/core/actions.js"></script>
     <script src="src/core/shortcuts.js"></script>
     <script src="src/core/icons.js"></script>

@@ -44,7 +44,7 @@
         return worker;
     }
     QIT.worker.parse = function (text, name, fileId, options) {
-        var request = { text: text, name: name, fileId: fileId, cfg: Object.assign({}, QIT.CFG) };
+        var request = { text: text, name: name, fileId: fileId, cfg: Object.assign({}, QIT.CFG), rowOffset: options && options.rowOffset || 0 };
         if ((options && options.fallback) || !start()) return fallback(request);
         return new Promise(function (resolve, reject) {
             var id = ++nextId;
