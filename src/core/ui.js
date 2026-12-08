@@ -419,7 +419,7 @@ QIT.showToast = function (msg) {
   if (!container) return;
   var toast = document.createElement('div');
   toast.className = "toast toast-".concat(type);
-  toast.innerHTML = msg;
+  toast.textContent = msg;
   container.appendChild(toast);
   setTimeout(function () {
     toast.style.opacity = '0';

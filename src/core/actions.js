@@ -3,6 +3,8 @@
   'use strict';
 
   QIT.actions = {
+    workspaceOpen: function () { document.getElementById("workspace-file-input").click(); },
+    workspaceSave: function () { QIT.workspace.saveFile(); },
     a0: function a0(el, event, arg) {
       QIT.switchTab('scan');
     },

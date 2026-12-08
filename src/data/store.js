@@ -1,4 +1,4 @@
-(function (QIT) {
+(function (factory) { factory(window.QIT); window.QIT.worker.factories.push(factory); })(function (QIT) {
 "use strict";
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 /* ════════════ QUẢN LÝ TRẠNG THÁI TRUNG TÂM V2 PRO ════════════ */
@@ -266,4 +266,4 @@ QIT.resetAllData = function () {
     QIT.productionTimelineChartInstance = null;
   }
 };
-})(window.QIT);
+});

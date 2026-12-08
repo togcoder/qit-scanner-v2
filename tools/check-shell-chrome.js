@@ -10,7 +10,7 @@ withChrome(async browser => {
         await page.waitForFunction(() => typeof QIT !== 'undefined' && QIT.actions);
         assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
         assert.equal(await page.locator('[onclick],[onchange],[oninput]').count(), 0);
-        await page.locator('.header-workflow-group button').first().click();
+        await page.locator('.header-workflow-group [data-qit-click="a9"]').click();
         await page.waitForFunction(() => QIT.loadedFilesMap.size > 0 && QIT.analysisData.uniqueUnitsCount > 0);
         for (const tab of ['scan','audit','analysis','parametric','files']) {
             await page.locator('#tab-btn-'+tab).click();

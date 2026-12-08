@@ -142,6 +142,8 @@
 
                     <!-- Nhóm 2: Tác vụ vận hành (Operations & Workflows) -->
                     <div class="header-workflow-group">
+                        <button class="btn-icon" data-qit-click="workspaceOpen" data-i18n-title="workspace.open" title="M? phi?n"><i data-lucide="folder-input" aria-hidden="true"></i></button>
+                        <button class="btn-icon" data-qit-click="workspaceSave" data-i18n-title="workspace.save" title="L?u phi?n"><i data-lucide="save" aria-hidden="true"></i></button>
                         <button class="btn btn-ghost btn-sm" data-qit-click="a9" title="Nạp bộ dữ liệu mẫu 3 trạm đo Klippel QC &amp; 3 Group đối soát" data-i18n-title="Nạp bộ dữ liệu mẫu 3 trạm đo Klippel QC & 3 Group đối soát"><span data-i18n=" DỮ LIỆU MẪU"> Mẫu Demo</span></button>
                         <button class="btn btn-secondary btn-sm" data-qit-click="a10" data-i18n="XUẤT BÁO CÁO EXCEL"> Xuất Excel</button>
                         <button class="btn btn-outline btn-sm" data-qit-click="a11" title="Nạp lại từ đầu" data-i18n="NẠP TỆP MỚI"> Nạp Tệp</button>
@@ -847,6 +849,7 @@
     <!-- CUSTOM SANDBOX-SAFE DIALOG MODAL -->
     <div id="qit-custom-dialog-modal" class="modal hidden"></div>
 
+    <input type="file" id="workspace-file-input" accept=".qitwork,application/json" class="file-input-hidden">
     <!-- TOAST CONTAINER -->
     <div id="toast-container"></div>
 
@@ -887,6 +890,7 @@
     <script src="src/core/locales/zh-4.js"></script>
     <script src="src/core/locales/zh-5.js"></script>
     <script src="src/core/locales/zh-6.js"></script>
+    <script src="src/core/locales/workspace.js"></script>
     <script src="src/core/config.js"></script>
     <script src="src/core/i18n.js"></script>
     <script src="src/data/store.js"></script>
@@ -907,6 +911,10 @@
     <script src="src/tabs/files.js"></script>
     <script src="src/tabs/settings.js"></script>
     <script src="src/core/egg.js"></script>
+    <script src="src/worker/parse.js"></script>
+    <script src="src/worker/pool.js"></script>
+    <script src="src/data/import.js"></script>
+    <script src="src/data/persist.js"></script>
     <script src="src/core/actions.js"></script>
     <script src="src/core/icons.js"></script>
     <script src="src/boot.js"></script>

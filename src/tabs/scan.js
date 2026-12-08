@@ -156,6 +156,7 @@ QIT.handleScanBarcode = function (rawBarcode) {
     historyEntry.record = rec;
   }
   QIT.scanHistory.unshift(historyEntry);
+  if (QIT.bus) QIT.bus.emit("scan:changed");
   if (QIT.scanHistory.length > QIT.CFG.HISTORY_LIMIT) {
     QIT.scanHistory.pop();
   }

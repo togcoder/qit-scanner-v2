@@ -1,4 +1,4 @@
-(function (QIT) {
+(function (factory) { factory(window.QIT); window.QIT.worker.factories.push(factory); })(function (QIT) {
 "use strict";
 function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
@@ -290,6 +290,7 @@ QIT.processSingleLogFile = function (rawContent, fileName, fileId) {
     var cols = QIT.splitDelimitedLine(line, delimiter);
     if (cols.length < 2) return 1; // continue
     QIT.totalLinesParsed++;
+    if (QIT.parseProgress && rowIdx % 2000 === 0) QIT.parseProgress(Math.round(rowIdx * 100 / lines.length));
 
     // Bóc tách Thời gian (Date, Time, UTC)
     var dateStr = schema.dateCol !== -1 ? cols[schema.dateCol] : '';
@@ -664,4 +665,4 @@ QIT.completeImport = function () {
   }
   QIT.showToast(QIT._t(' Đã nạp thành công {0} tệp ({1} bản ghi đo)!', QIT.loadedFilesMap.size, QIT.timelineData.length.toLocaleString()), 'success');
 };
-})(window.QIT);
+});

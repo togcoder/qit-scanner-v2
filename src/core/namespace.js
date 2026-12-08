@@ -3,6 +3,7 @@
     'use strict';
     var QIT = root.QIT = root.QIT || {};
     QIT.version = '3.0.0';
+    QIT.worker = { factories: [] };
     var listeners = {};
     QIT.bus = {
         on: function (name, fn) {

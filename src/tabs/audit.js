@@ -9,6 +9,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
  * Lưu và khôi phục trạng thái Multi-Group Audit từ LocalStorage
  */
 QIT.saveAuditStateToStorage = function () {
+  if (QIT.bus) QIT.bus.emit('audit:changed');
   try {
     var serialized = {
       groups: QIT.auditState.groups,

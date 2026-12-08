@@ -1,4 +1,4 @@
-(function (QIT) {
+(function (factory) { factory(window.QIT); window.QIT.worker.factories.push(factory); })(function (QIT) {
 "use strict";
 function _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }
 function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
@@ -265,4 +265,4 @@ QIT.createHistogramBins = function (values) {
   };
 };
 QIT.computeHistogram = QIT.createHistogramBins;
-})(window.QIT);
+});
