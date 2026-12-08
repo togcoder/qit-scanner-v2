@@ -11,7 +11,7 @@
         ['shortcut.shopfloor', function () { toggleShopFloor(); }],
         ['Chuyển đổi giao diện Sáng/Tối', function () { QIT.toggleTheme(); }],
         ['workspace.save', function () { QIT.workspace.saveFile(); }],
-        ['workspace.open', function () { document.getElementById('workspace-file-input').click(); }],
+        ['workspace.open', function () { QIT.workspace.chooseFile(); }],
         [' DỮ LIỆU MẪU', function () { QIT.loadBuiltInDemoKlippelLogs(); }]
     ];
     function modal() { return document.getElementById('command-palette'); }

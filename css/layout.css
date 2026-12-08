@@ -465,7 +465,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
     .navigation-rail .nav-tab > span { display: none; }
     .navigation-rail .nav-count-badge { position: absolute; right: 2px; top: 0; }
     .header-actions { gap: 4px; }
-    .header-workflow-group .btn { max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .header-workflow-group .header-action-label { display: none; }
+    .header-workflow-group .btn { min-width: 30px; width: 30px; padding: 4px; }
+    .header-workflow-group .btn .lucide { width: 16px; height: 16px; }
 }
 @media (max-width: 760px) {
     .app-header { padding: 0 8px; }

@@ -145,11 +145,11 @@
 
                     <!-- Nhóm 2: Tác vụ vận hành (Operations & Workflows) -->
                     <div class="header-workflow-group">
-                        <button class="btn-icon" data-qit-click="workspaceOpen" data-i18n-title="workspace.open" title="M? phi?n"><i data-lucide="folder-input" aria-hidden="true"></i></button>
-                        <button class="btn-icon" data-qit-click="workspaceSave" data-i18n-title="workspace.save" title="L?u phi?n"><i data-lucide="save" aria-hidden="true"></i></button>
-                        <button class="btn btn-ghost btn-sm" data-qit-click="a9" title="Nạp bộ dữ liệu mẫu 3 trạm đo Klippel QC &amp; 3 Group đối soát" data-i18n-title="Nạp bộ dữ liệu mẫu 3 trạm đo Klippel QC & 3 Group đối soát"><span data-i18n=" DỮ LIỆU MẪU"> Mẫu Demo</span></button>
-                        <button class="btn btn-secondary btn-sm" data-qit-click="a10" data-i18n="XUẤT BÁO CÁO EXCEL"> Xuất Excel</button>
-                        <button class="btn btn-outline btn-sm" data-qit-click="a11" title="Nạp lại từ đầu" data-i18n="NẠP TỆP MỚI"> Nạp Tệp</button>
+                        <button class="btn-icon" data-qit-click="workspaceOpen" data-i18n-title="workspace.open" title="Open workspace"><i data-lucide="folder-input" aria-hidden="true"></i></button>
+                        <button class="btn-icon" data-qit-click="workspaceSave" data-i18n-title="workspace.save" title="Save workspace"><i data-lucide="save" aria-hidden="true"></i></button>
+                        <button class="btn btn-ghost btn-sm" data-qit-click="a9" title="Nạp bộ dữ liệu mẫu 3 trạm đo Klippel QC &amp; 3 Group đối soát" data-i18n-title="Nạp bộ dữ liệu mẫu 3 trạm đo Klippel QC & 3 Group đối soát"><i data-lucide="database" aria-hidden="true"></i><span class="header-action-label" data-i18n=" DỮ LIỆU MẪU"> Mẫu Demo</span></button>
+                        <button class="btn btn-secondary btn-sm" data-qit-click="a10" data-i18n-title="XUẤT BÁO CÁO EXCEL" title="Export Excel report"><i data-lucide="file-spreadsheet" aria-hidden="true"></i><span class="header-action-label" data-i18n="XUẤT BÁO CÁO EXCEL"> Xuất Excel</span></button>
+                        <button class="btn btn-outline btn-sm" data-qit-click="a11" title="Reset app" data-i18n-title="NẠP TỆP MỚI"><i data-lucide="refresh-ccw" aria-hidden="true"></i><span class="header-action-label" data-i18n="NẠP TỆP MỚI"> Nạp Tệp</span></button>
                     </div>
                 </div>
             </div>
@@ -865,7 +865,7 @@
 
     <input type="file" id="workspace-file-input" accept=".qitwork,application/json" class="file-input-hidden">
     <div id="command-palette" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="command-title">
-        <div class="command-dialog"><div class="command-heading"><h2 id="command-title" data-i18n="shortcut.palette">Command Palette</h2><button class="btn-icon" data-qit-click="paletteClose" data-i18n-aria="??ng"><i data-lucide="x" aria-hidden="true"></i></button></div>
+        <div class="command-dialog"><div class="command-heading"><h2 id="command-title" data-i18n="shortcut.palette">Command Palette</h2><button class="btn-icon" data-qit-click="paletteClose" data-i18n-aria="shortcut.close"><i data-lucide="x" aria-hidden="true"></i></button></div>
         <input id="command-search" type="search" data-i18n-placeholder="shortcut.search" data-i18n-aria="shortcut.search" autocomplete="off">
         <div id="command-results" role="listbox"></div></div>
     </div>

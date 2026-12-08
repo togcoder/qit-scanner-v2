@@ -41,6 +41,9 @@ QIT.escapeHtml = function (s) {
 /**
  * Trả về chuỗi ngày địa phương 'YYYY-MM-DD'
  */
+QIT.jsonForScript = function (value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+};
 QIT.toLocalDateStr = function (d) {
   if (!d || !(d instanceof Date) || isNaN(d.getTime())) return '';
   var p = function p(n) {
