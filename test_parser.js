@@ -34,6 +34,7 @@ global.document = {
         getAttribute: () => 'vi'
     },
     addEventListener: () => {},
+    querySelector: () => null,
     querySelectorAll: () => [],
     _elemCache: {},
     getElementById: function(id) {
