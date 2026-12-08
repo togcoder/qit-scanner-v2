@@ -9,7 +9,8 @@
 .shop-floor .navigation-rail { visibility: hidden; padding: 0; border: 0; }
 .shop-floor .verdict-title { font-size: clamp(36px, 5vw, 80px); line-height: 1.05; }
 .shop-floor #verdict-title { font-size: clamp(36px, 5vw, 80px); }
-.shop-floor .scanner-input { font-size: clamp(22px, 3vw, 38px); }
-.shop-floor .scan-history-section, .shop-floor #dut-inspector-container { display: none; }
+.shop-floor .usb-input { font-size: clamp(22px, 3vw, 38px); }
+.shop-floor .scan-bottom-grid, .shop-floor #dut-inspector-container { display: none !important; }
+.shop-floor .snapshot-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .shop-floor .snapshot-val { font-size: clamp(22px, 3vw, 40px); }
-.shop-floor .btn-scan { min-height: 48px; }
+.shop-floor .usb-btn-submit { min-height: 48px; }

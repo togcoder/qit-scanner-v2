@@ -15,6 +15,10 @@
     --accent: #0062ac;
     --accent-hover: #004e8a;
     --accent-soft: #e6f2f9;
+    --on-accent: #ffffff;
+    --verdict-ink: #f5f6f8;
+    --verdict-muted: #d0d5dc;
+    --verdict-accent: #8cd1fa;
     --focus: #0062ac;
     --st-good: #16803e;
     --st-warn: #986300;
@@ -112,6 +116,7 @@
     --accent: #4aa8e0;
     --accent-hover: #6cbdf0;
     --accent-soft: rgba(74,168,224,.18);
+    --on-accent: #101114;
     --focus: #6cbdf0;
     --st-good: #3ddc84;
     --st-critical: #ff6b6b;

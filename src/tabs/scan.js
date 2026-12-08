@@ -161,6 +161,7 @@ QIT.handleScanBarcode = function (rawBarcode) {
   QIT.renderScanStatsOverview();
 };
 QIT.renderVerdictCard = function (status, rawScan, record, matchInfo) {
+  QIT.currentVerdictView = { status: status, rawScan: rawScan, record: record, matchInfo: matchInfo };
   var band = document.getElementById('verdict-band');
   var mark = document.getElementById('verdict-mark');
   var title = document.getElementById('verdict-title');
@@ -174,7 +175,8 @@ QIT.renderVerdictCard = function (status, rawScan, record, matchInfo) {
   detailDrawer.innerHTML = '';
   var allRuns = matchInfo && matchInfo.allRecords ? matchInfo.allRecords : record ? QIT.findAllRecordsForDUT(record) : [];
   var runCount = allRuns.length || 1;
-  var tierBadge = matchInfo && matchInfo.tierName ? "<span class=\"meta-chip meta-chip-cyan\">".concat(QIT.escapeHtml(matchInfo.tierName), "</span>") : '';
+  var tierName = matchInfo ? QIT.MATCH_TIER_NAME[matchInfo.matchType === 'EXACT_SERIAL' ? 80 : matchInfo.tier] || matchInfo.tierName : '';
+  var tierBadge = tierName ? "<span class=\"meta-chip meta-chip-cyan\">".concat(QIT.escapeHtml(tierName), "</span>") : '';
   var retestBadge = runCount > 1 ? "<span class=\"meta-chip meta-chip-warn\">".concat(QIT._t(' Đo {0} lượt (Retest ×{1})', runCount, runCount - 1), "</span>") : "<span class=\"meta-chip\">".concat(QIT._t('Lần đo thứ 1 (First Run)'), "</span>");
   if (status === 'PASS' || status === 'PASS_DUP') {
     band.classList.add('verdict-pass', 'verdict-glow');
@@ -363,4 +365,8 @@ QIT.resetLiveScanSessionStats = function () {
   QIT.renderScanStatsOverview();
   QIT.showToast(QIT._t('✓ Đã đặt lại bộ đếm phiên quét hiện tại'), 'info');
 };
+QIT.bus.on('i18n:changed', function () {
+  var view = QIT.currentVerdictView;
+  if (view) QIT.renderVerdictCard(view.status, view.rawScan, view.record, view.matchInfo);
+});
 })(window.QIT);

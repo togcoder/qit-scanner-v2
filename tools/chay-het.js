@@ -1,7 +1,7 @@
 /* Sequential gates isolate Chrome/WebView2 profiles and report every failed suite. */
 const cp=require('child_process'),path=require('path'),fs=require('fs');
 const root=path.resolve(__dirname,'..');
-const suites=['build-bundle.js','tools/check-architecture.js','tools/check-engine.js','tools/check-i18n.js','tools/check-xss.js','tools/check-shell-chrome.js','tools/check-nut-chet-chrome.js','tools/check-layout-chrome.js','tools/check-perf-chrome.js','tools/check-watch-chrome.js','tools/check-exe.js'];
+const suites=['build-bundle.js','tools/check-architecture.js','tools/check-engine.js','tools/check-i18n.js','tools/check-xss.js','tools/check-shell-chrome.js','tools/check-nut-chet-chrome.js','tools/check-layout-chrome.js','tools/check-visual-chrome.js','tools/check-perf-chrome.js','tools/check-watch-chrome.js','tools/check-exe.js'];
 let failed=0;const results=[];
 for(const suite of suites) {
     const start=Date.now();console.log('\nRUN '+suite);

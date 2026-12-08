@@ -269,6 +269,15 @@
     display: none !important;
 }
 
+.verdict-meta-grid {
+    /* Verdict backgrounds stay dark in both themes; metadata uses that surface. */
+    --text-main: var(--verdict-ink);
+    --text-muted: var(--verdict-muted);
+    --accent-blue: var(--verdict-accent);
+    --accent-cyan: var(--verdict-accent);
+}
+.verdict-band .vb-sub { color: var(--verdict-muted); }
+.verdict-band .meta-chip-cyan { color: var(--accent); background: var(--surface); }
 .verdict-band {
     border-radius: var(--radius-lg);
     padding: 20px 24px;
@@ -477,9 +486,9 @@
     border-radius: 4px;
 }
 
-.tag-pass { background: rgba(16, 185, 129, 0.16); color: #34d399; }
-.tag-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
-.tag-fail { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+.tag-pass { background: var(--surface); color: var(--st-good); }
+.tag-warn { background: var(--surface); color: var(--st-warn); }
+.tag-fail { background: var(--surface); color: var(--st-critical); }
 
 .snapshot-val {
     font-family: var(--font-mono);

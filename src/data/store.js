@@ -205,6 +205,9 @@ QIT.histogramChartInstance = null;
 QIT.hourlyChartInstance = null;
 QIT.productionTimelineChartInstance = null;
 QIT.resetAllData = function () {
+  QIT.currentVerdictView = null;
+  QIT.lastScannedRecord = null;
+  QIT.lastScannedMatchInfo = null;
   QIT.loadedFilesMap.clear();
   QIT.dictLookupClean.clear();
   QIT.dictLookupSeri.clear();

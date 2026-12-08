@@ -75,15 +75,15 @@
 
 /* 1. Primary (Foster Blue Industrial Matte with Micro-Bevel) */
 .btn-primary {
-    background: var(--surface);
-    color: #ffffff;
-    border-color: #004c87;
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
     box-shadow: none;
 }
 
 .btn-primary:hover:not(:disabled) {
-    background: var(--surface);
-    border-color: #005a9e;
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
     box-shadow: none;
 }
 
@@ -120,9 +120,9 @@
 }
 
 .btn-outline:hover:not(:disabled) {
-    background: var(--accent-subtle-bg-hover);
+    background: var(--accent);
     border-color: var(--accent-ink);
-    color: #ffffff;
+    color: var(--on-accent);
 }
 
 body.light-theme .btn-outline:hover:not(:disabled),

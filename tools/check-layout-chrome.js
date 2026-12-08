@@ -5,7 +5,7 @@ withChrome(async browser=>{
     for(const [width,height] of [[1366,768],[1920,1080],[1097,617],[1280,720]]) {
         const page=await browser.newPage({viewport:{width,height}}),errors=[];
         page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
-        await page.goto(fileUrl('index.html'));await page.locator('[data-qit-click="a9"]').first().click();await page.waitForFunction(()=>QIT.loadedFilesMap.size>0);
+        await page.goto(fileUrl('index.html'));await page.locator('[data-qit-click="a9"]').first().click();await page.waitForFunction(()=>QIT.loadedFilesMap.size>0);await page.evaluate(()=>document.fonts.ready);
         for(const theme of ['light','dark']) {
             await page.evaluate(theme=>QIT.setTheme(theme),theme);
             for(const tab of ['scan','audit','analysis','parametric','files']) {
@@ -29,7 +29,7 @@ withChrome(async browser=>{
             await page.keyboard.press('Escape');
         }
         await page.locator('#tab-btn-scan').click();await page.keyboard.press('Alt+s');
-        await page.screenshot({path:output(`layout-shop-${width}x${height}.png`)});
+        await page.screenshot({path:output(`layout-shop-${width}x${height}.png`),animations:'disabled'});
         assert.deepEqual(errors,[]);await page.close();
     }
     assert.deepEqual(failures,[],'Responsive/hit/modal failures');

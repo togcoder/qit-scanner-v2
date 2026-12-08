@@ -51,6 +51,7 @@ node tools/check-i18n-chrome.js
 node tools/check-xss.js
 node tools/check-nut-chet-chrome.js
 node tools/check-layout-chrome.js
+node tools/check-visual-chrome.js
 node tools/check-perf-chrome.js
 node tools/check-watch-chrome.js
 node tools/check-exe.js

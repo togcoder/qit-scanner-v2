@@ -33,7 +33,7 @@ The desktop provider gets a directory path only after `FolderBrowserDialog` retu
 
 ## Responsive shell and tables
 
-Fakt Scientific Engineering Design System v3 tokens live in `css/tokens.css`. The app defaults to light, supports neutral charcoal dark mode, one accent token, fixed status colors and CVD-safe chart slots, and shared `--hit: 28px` minimum controls. The desktop shell has a thin header, collapsible/compact left navigation rail, scrollable work pane, and 24px status bar. At widths at or below 1280px, the rail compacts and secondary header labels change to icon controls with accessible titles.
+Fakt Scientific Engineering Design System v3 tokens live in `css/tokens.css`. The app defaults to light, supports neutral charcoal dark mode, one accent token, fixed status colors and CVD-safe chart slots, and shared `--hit: 28px` minimum controls. The desktop shell has a thin header, collapsible/compact left navigation rail, scrollable work pane, and 24px status bar. At widths at or below 1280px, the rail compacts; secondary header labels change to icon controls with accessible titles at or below 1440px to preserve the full Foster lockup after fonts load.
 
 `src/components/virtual-table.js` renders a viewport plus overscan and measures expanded row groups. It is used by scan FIFO history, the grouped multi-audit table, and the multi-run matrix. The Chrome benchmark loads 50,000 rows for each and asserts that only a small visible window is placed in the DOM and the last row/search results remain reachable.
 
@@ -68,6 +68,7 @@ Windows needs Microsoft Edge WebView2 Runtime. `node tools/check-exe.js` builds 
 3. Render malicious log IDs and open generated audit/matrix/KPI reports in Chrome to prove payloads remain inert.
 4. Traverse the five workspaces, settings, command palette, scan verdicts, audit-only mode, live charts/PNG, dead action routes, and export artifacts.
 5. Check 1366×768, 1920×1080, 1097×617, and 1280×720 in light/dark for clipped shell/header, >=28px controls, modal bounds, and Foster lockup.
+   The visual regression gate also checks active PASS/FAIL/DUP/NOT_FOUND across four languages, 4.5:1 metadata/button contrast, the complete Foster tagline, and hidden history/inspector in Shop-Floor mode. Language changes redraw the current verdict without creating a new scan.
 6. Parse 50,000 rows in a Blob Worker while checking UI heartbeats/progress and worker/fallback parity; render/scroll/search 50,000 virtual scan, audit, and matrix rows.
 7. Check recursive Auto-Watch append/rotation/retry behavior in both `file://` builds and compile/boot the real C# host.
 
