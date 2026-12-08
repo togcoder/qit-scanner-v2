@@ -2,6 +2,7 @@
 "use strict";
 /* ════════════ THỐNG KÊ TUỔI THỌ ROBOT & HIỆU ỨNG TƯƠNG TÁC V2 ════════════ */
 QIT.showRobotLifetimeStats = function () {
+  if (!QIT.CFG.ENABLE_EASTER_EGGS) return;
   var modal = document.getElementById('robot-stats-modal');
   if (!modal) return;
   var totalEl = document.getElementById('robot-stat-total');

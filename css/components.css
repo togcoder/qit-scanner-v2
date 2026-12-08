@@ -733,3 +733,6 @@ body.light-theme .toast {
     100% { transform: translateX(250%); }
 }
 
+
+.virtual-tbody > tr[data-v-spacer] { height: 0; }
+.virtual-tbody > tr[data-vrow] > td { white-space: nowrap; max-width: 280px; overflow: hidden; text-overflow: ellipsis; border-bottom: 1px dashed var(--line-dash); }

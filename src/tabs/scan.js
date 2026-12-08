@@ -388,6 +388,7 @@ QIT.renderScanHistoryTable = function () {
   var tbody = document.getElementById('scan-history-tbody');
   var countLabel = document.getElementById('scan-history-count-label');
   if (!tbody) return;
+  if (QIT.VirtualTable) QIT.VirtualTable.clear(tbody);
   var filter = QIT.liveScanSession.historyFilter || 'ALL';
   var q = (QIT.liveScanSession.historySearch || '').toUpperCase();
   var filtered = QIT.scanHistory.filter(function (item) {
@@ -408,9 +409,11 @@ QIT.renderScanHistoryTable = function () {
     tbody.innerHTML = "<tr><td colspan=\"9\" style=\"text-align:center; color:var(--text-muted); padding:24px;\">".concat(QIT.scanHistory.length === 0 ? QIT._t('Chưa có lượt quét nào trong phiên. Hãy quét mã vạch hoặc bấm nút [Quét Thử Mẫu] phía trên.') : QIT._t('Không có lượt quét nào khớp với bộ lọc hiện tại.'), "</td></tr>");
     return;
   }
-  var html = '';
-  filtered.slice(0, 50).forEach(function (item, idx) {
-    var origIdx = QIT.scanHistory.indexOf(item);
+  var originals = new Map();
+  QIT.scanHistory.forEach(function (item, i) { originals.set(item, i); });
+  function row(item, idx) {
+    var html = '';
+    var origIdx = originals.get(item);
     var isPass = item.status === 'PASS';
     var isNotFound = item.status === 'NOT_FOUND';
     var badgeClass = isNotFound ? 'badge-warn' : isPass ? 'badge-pass' : 'badge-fail';
@@ -429,8 +432,12 @@ QIT.renderScanHistoryTable = function () {
     var errText = rec && !isPass && rec.errors && rec.errors.length > 0 ? QIT.activeErrors(rec.errors).map(QIT.getMappedName).join(', ') : isNotFound ? QIT._t('Không có bản ghi log') : QIT._t('Đạt 100%');
     var rowClass = idx === 0 ? 'row-just-scanned' : '';
     html += "\n            <tr class=\"".concat(rowClass, "\" style=\"cursor:pointer;\" data-qit-click=\"a76\" data-qit-arg-0=\"").concat(origIdx, "\" title=\"\" data-i18n-title=\"Nh\u1EA5p \u0111\u1EC3 xem l\u1EA1i to\xE0n b\u1ED9 h\u1ED3 s\u01A1 \u0111o c\u1EE7a l\u01B0\u1EE3t qu\xE9t n\xE0y\">\n                <td style=\"text-align:center; font-weight:700; color:var(--text-muted);\">").concat(QIT.scanHistory.length - origIdx, "</td>\n                <td style=\"font-family:var(--font-mono); color:var(--text-muted); font-size:11.5px;\">").concat(item.time, "</td>\n                <td style=\"font-weight:700; font-family:var(--font-mono); color:var(--text-main);\">\n                    ").concat(QIT.escapeHtml(item.rawScan), "\n                    ").concat(rec && rec.modelName ? "<div style=\"font-size:10px; color:var(--text-muted);\">Model: ".concat(QIT.escapeHtml(rec.modelName), "</div>") : '', "\n                </td>\n                <td><span style=\"font-weight:700; color:var(--accent-blue);\">").concat(rec ? QIT.escapeHtml(rec.stationName) : '—', "</span></td>\n                <td style=\"font-family:var(--font-mono); text-align:right;\">").concat(reVal, "</td>\n                <td style=\"font-family:var(--font-mono); text-align:right;\">").concat(fsVal, "</td>\n                <td style=\"font-family:var(--font-mono); text-align:right;\">").concat(splVal, "</td>\n                <td><span class=\"badge-pill ").concat(badgeClass, "\">").concat(badgeText, "</span>").concat(dupTag, "</td>\n                <td style=\"font-size:11px; color:").concat(isPass ? 'var(--text-muted)' : '#fca5a5', "; max-width:190px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;\" title=\"").concat(QIT.escapeHtml(errText), "\">").concat(QIT.escapeHtml(errText), "</td>\n            </tr>\n        ");
-  });
-  tbody.innerHTML = html;
+    return html;
+  }
+  if (QIT.VirtualTable && tbody.closest) {
+    QIT.VirtualTable.mount(tbody, { rows: filtered, columns: 9, rowHeight: 52, renderRow: row });
+  } else { tbody.innerHTML = filtered.slice(0,50).map(row).join(''); }
+
 };
 QIT.renderScanStatsOverview = function () {
   var scTotal = document.getElementById('sc-total-count');

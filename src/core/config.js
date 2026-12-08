@@ -80,7 +80,7 @@ QIT.CFG = {
   // 'compact' | 'comfortable' | 'spacious'
   HIGH_CONTRAST: false,
   // --- Lưu trữ & Tải tệp ---
-  HISTORY_LIMIT: 300,
+  HISTORY_LIMIT: 50000,
   SAVE_DEBOUNCE_MS: 800,
   // --- UI & Tương tác ---
   AUDIT_RENDER_DEBOUNCE_MS: 150,

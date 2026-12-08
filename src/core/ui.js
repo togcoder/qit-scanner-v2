@@ -73,7 +73,7 @@ QIT.focusActiveScanInput = function () {
   var el = document.getElementById(id);
   if (el && el.offsetParent !== null) {
     setTimeout(function () {
-      return el.focus();
+      if (!QIT.isUserInteractingWithUI || !QIT.isUserInteractingWithUI()) el.focus();
     }, 100);
   }
 };

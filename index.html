@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/audit.css">
     <link rel="stylesheet" href="css/analysis.css">
     <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/workflows.css">
     <link rel="stylesheet" href="css/print.css">
 </head>
 <body class="light-theme">
@@ -126,6 +127,8 @@
                 <div class="header-actions">
                     <!-- Nhóm 1: Tiện ích hệ thống (System Utilities) -->
                     <div class="header-util-group">
+                        <button class="btn-icon" data-qit-click="paletteOpen" title="Ctrl+K" data-i18n-aria="shortcut.palette"><i data-lucide="command" aria-hidden="true"></i></button>
+                        <button class="btn-icon" id="shop-floor-toggle" data-qit-click="shopFloor" title="Alt+S" data-i18n-aria="shortcut.shopfloor" aria-pressed="false"><i data-lucide="maximize" aria-hidden="true"></i></button>
                         <select id="lang-select" class="lang-select" data-qit-change="a5" title="Ngôn ngữ hiển thị" data-i18n-title="Ngôn ngữ hiển thị">
                             <option value="vi"> VN</option>
                             <option value="en"> EN</option>
@@ -850,6 +853,11 @@
     <div id="qit-custom-dialog-modal" class="modal hidden"></div>
 
     <input type="file" id="workspace-file-input" accept=".qitwork,application/json" class="file-input-hidden">
+    <div id="command-palette" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="command-title">
+        <div class="command-dialog"><div class="command-heading"><h2 id="command-title" data-i18n="shortcut.palette">Command Palette</h2><button class="btn-icon" data-qit-click="paletteClose" data-i18n-aria="??ng"><i data-lucide="x" aria-hidden="true"></i></button></div>
+        <input id="command-search" type="search" data-i18n-placeholder="shortcut.search" data-i18n-aria="shortcut.search" autocomplete="off">
+        <div id="command-results" role="listbox"></div></div>
+    </div>
     <!-- TOAST CONTAINER -->
     <div id="toast-container"></div>
 
@@ -914,8 +922,10 @@
     <script src="src/worker/parse.js"></script>
     <script src="src/worker/pool.js"></script>
     <script src="src/data/import.js"></script>
+    <script src="src/components/virtual-table.js"></script>
     <script src="src/data/persist.js"></script>
     <script src="src/core/actions.js"></script>
+    <script src="src/core/shortcuts.js"></script>
     <script src="src/core/icons.js"></script>
     <script src="src/boot.js"></script>
     <script src="src/boot-2.js"></script>

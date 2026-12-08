@@ -498,6 +498,7 @@ QIT.renderAuditTable = function () {
   var tbody = document.getElementById('audit-table-tbody');
   var countBadge = document.getElementById('audit-filtered-count-label');
   if (!tbody) return;
+  if (QIT.VirtualTable) QIT.VirtualTable.clear(tbody);
   var viewItems = QIT.getActiveAuditViewItems();
   if (viewItems.length === 0) {
     tbody.innerHTML = "<tr><td colspan=\"5\" style=\"text-align:center; color:var(--text-muted); padding:28px;\">".concat(QIT._t('Chưa nạp danh sách mục tiêu. Hãy dán danh sách mã vạch, nạp tệp Excel/CSV hoặc bấm [ Nạp Mẫu 3 Group Kiện Hàng].'), "</td></tr>");
@@ -509,7 +510,8 @@ QIT.renderAuditTable = function () {
   var filtered = viewItems.filter(function (item) {
     var isScanned = (item.scanCount || 0) > 0;
     var isDup = (item.scanCount || 0) > 1;
-    var m = QIT.loadedFilesMap.size > 0 ? QIT.findRecordByBarcode(item.rawId) : null;
+    var needsLog = filter === 'KLIPPEL_FAIL' || filter === 'NO_LOG' || !!q;
+    var m = QIT.loadedFilesMap.size > 0 && needsLog ? QIT.findRecordByBarcode(item.rawId) : null;
     var rec = m ? m.record : null;
     var isQcFail = rec ? !QIT.isRecordPass(rec) : false;
     var isNoLog = QIT.loadedFilesMap.size > 0 && !rec;
@@ -531,8 +533,8 @@ QIT.renderAuditTable = function () {
     tbody.innerHTML = "<tr><td colspan=\"5\" style=\"text-align:center; color:var(--text-muted); padding:24px;\">".concat(QIT._t('Không có mã mục tiêu nào khớp với bộ lọc hiện tại.'), "</td></tr>");
     return;
   }
-  var html = '';
-  filtered.forEach(function (item) {
+  function row(item) {
+    var html = '';
     var isDone = (item.scanCount || 0) > 0;
     var isDup = (item.scanCount || 0) > 1;
     var statusBadge = '';
@@ -573,8 +575,12 @@ QIT.renderAuditTable = function () {
       }
     }
     html += "\n            <tr class=\"".concat(isDone ? 'row-scanned' : '', " audit-main-row\" data-qit-click=\"a86\" data-qit-arg-0=\"").concat(item.index, "\" style=\"cursor:pointer;\">\n                <td style=\"text-align:center; font-family:var(--font-mono); font-weight:700;\">\n                    <span id=\"audit-acc-icon-").concat(item.index, "\" style=\"font-size:10.5px; color:var(--text-muted); margin-right:4px;\">\u25B8</span>#").concat(item.index, "\n                </td>\n                <td>\n                    <span class=\"meta-chip meta-chip-cyan\" data-qit-click=\"a87\" data-qit-arg-0=\"").concat(QIT.escapeHtml(item.groupId), "\">\n                         ").concat(QIT.escapeHtml(item.groupName || 'Group #1'), "\n                    </span>\n                </td>\n                <td style=\"font-weight:700; font-family:var(--font-mono); color:var(--text-main);\">\n                    ").concat(QIT.escapeHtml(item.rawId), "\n                    ").concat(item.modelHint ? "<div style=\"font-size:10.5px; font-weight:normal; color:var(--text-muted);\">".concat(QIT.escapeHtml(item.modelHint), "</div>") : '', "\n                </td>\n                <td>\n                    ").concat(statusBadge, "\n                    ").concat(timeStr ? "<div style=\"font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted); margin-top:2px;\">".concat(QIT.escapeHtml(timeStr), "</div>") : '', "\n                </td>\n                <td>\n                    ").concat(klippelCol, "\n                </td>\n            </tr>\n            <tr id=\"audit-accordion-").concat(item.index, "\" class=\"audit-accordion-row hidden\">\n                <td colspan=\"5\" style=\"background:var(--bg-surface-elevated); padding:10px 16px; border-bottom:1px solid var(--border-color);\">\n                    <div style=\"display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;\">\n                        <div style=\"display:flex; flex-direction:column; gap:4px; font-size:11.5px;\">\n                            <div>\n                                <span style=\"color:var(--text-muted);\">").concat(QIT._t('Mã vạch gốc:'), "</span> <strong style=\"font-family:var(--font-mono); color:var(--text-main);\">").concat(QIT.escapeHtml(item.rawId), "</strong>\n                                ").concat(item.serialOnly ? " &nbsp;\xB7&nbsp; <span style=\"color:var(--text-muted);\">".concat(QIT._t('Serial tách:'), "</span> <span style=\"font-family:var(--font-mono); color:var(--accent-cyan); font-weight:700;\">").concat(QIT.escapeHtml(item.serialOnly), "</span>") : '', "\n                            </div>\n                            <div>\n                                <span style=\"color:var(--text-muted);\">").concat(QIT._t('Số lần quét:'), "</span> <strong>").concat(item.scanCount || 0, "</strong>\n                                ").concat(timeStr ? " &nbsp;\xB7&nbsp; <span style=\"color:var(--text-muted);\">".concat(QIT._t('Thời gian:'), "</span> <span style=\"font-family:var(--font-mono);\">").concat(QIT.escapeHtml(timeStr), "</span>") : '', "\n                            </div>\n                            ").concat(rec ? "\n                                <div style=\"display:flex; align-items:center; gap:8px; margin-top:2px; font-family:var(--font-mono); font-size:11px;\">\n                                    <span style=\"color:var(--text-muted);\">".concat(QIT._t('Trạm đo:'), "</span> <strong>").concat(QIT.escapeHtml(rec.stationName), "</strong>\n                                    ").concat(reVal ? "\xB7 <span>Re: <strong>".concat(reVal, "</strong></span>") : '', "\n                                    ").concat(fsVal ? "\xB7 <span>fs: <strong>".concat(fsVal, "</strong></span>") : '', "\n                                    ").concat(splVal ? "\xB7 <span>SPL: <strong>".concat(splVal, "</strong></span>") : '', "\n                                </div>\n                                ").concat(errs ? "<div style=\"color:#f87171; font-weight:700; font-size:11px;\"> ".concat(QIT._t('Lỗi Klippel:'), " ").concat(QIT.escapeHtml(errs), "</div>") : '', "\n                            ") : '', "\n                        </div>\n                        <div style=\"display:flex; gap:6px;\">\n                            ").concat(rec ? "<button class=\"btn btn-sm btn-outline\" style=\"padding:4px 10px; font-size:11px;\" data-qit-click=\"a85\" data-qit-arg-0=\"".concat(QIT.escapeHtml(rec.id), "\"> ").concat(QIT._t('Xem Chi Tiết Klippel'), "</button>") : '', "\n                            <button class=\"btn btn-sm ").concat(isDone ? 'btn-secondary' : 'btn-primary', "\" style=\"padding:4px 10px; font-size:11px;\" data-qit-click=\"a88\" data-qit-arg-0=\"").concat(QIT.escapeHtml(item.groupId), "\" data-qit-arg-1=\"").concat(item.index, "\">\n                                ").concat(isDone ? QIT._t(' Hoàn tác quét') : QIT._t('✓ Đánh dấu đã quét'), "\n                            </button>\n                        </div>\n                    </div>\n                </td>\n            </tr>\n        ");
-  });
-  tbody.innerHTML = html;
+    return html;
+  }
+  if (QIT.VirtualTable && tbody.closest) {
+    QIT.VirtualTable.mount(tbody, { rows: filtered, columns: 5, rowHeight: 52, renderRow: row });
+  } else { tbody.innerHTML = filtered.map(row).join(''); }
+
 };
 QIT.resetAuditList = function () {
   QIT.openAppDialog({

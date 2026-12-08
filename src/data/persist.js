@@ -37,6 +37,21 @@
     function validate(work) {
         if (!work || work.format !== 'QITWORK' || work.version !== 1 || !Array.isArray(work.files)) throw new Error('Unsupported .qitwork file');
         if (!work.cfg || !Array.isArray(work.history) || !work.audit || !Array.isArray(work.audit.groups)) throw new Error('Incomplete .qitwork file');
+        Object.keys(work.cfg).forEach(function (key) {
+            if (!Object.prototype.hasOwnProperty.call(QIT.CFG, key)) return;
+            var value = work.cfg[key], expected = QIT.CFG[key];
+            if (typeof value !== typeof expected || (typeof value === 'number' && !isFinite(value)) ||
+                (Array.isArray(expected) && (!Array.isArray(value) || value.some(function (v) { return typeof v !== 'string'; })))) throw new Error('Invalid workspace configuration');
+        });
+        work.audit.groups.forEach(function (group) {
+            if (!group || typeof group.id !== 'string' || typeof group.name !== 'string' || !Array.isArray(group.targetList)) throw new Error('Invalid workspace audit group');
+            group.targetList.forEach(function (item) {
+                if (!item || typeof item.rawId !== 'string' || typeof item.cleanId !== 'string' || typeof item.scanCount !== 'number' || item.scanCount < 0) throw new Error('Invalid workspace audit target');
+            });
+        });
+        work.history.forEach(function (item) {
+            if (!item || typeof item.rawScan !== 'string' || typeof item.time !== 'string') throw new Error('Invalid workspace scan history');
+        });
         var ids = {};
         work.files.forEach(function (file) {
             if (!file || typeof file.fileId !== 'string' || typeof file.fileName !== 'string' || !Array.isArray(file.records) || ids[file.fileId]) throw new Error('Invalid workspace file');
