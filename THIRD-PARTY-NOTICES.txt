@@ -32,3 +32,8 @@ and the installed packages' LICENSE files.
 
 Foster Electric logo and Sound to Life wordmark are the property of Foster Electric.
 The existing supplied vector artwork is preserved for the internal product header.
+
+Microsoft WebView2 SDK (Core, WinForms, native x86 loader), Microsoft Corporation.
+Distribution: host/lib; copied read-only from the licensed Fakt vendor tree.
+Full redistribution notice: host/lib/LICENSE-WebView2.txt; embedded into the exe.
+The Microsoft Edge WebView2 Runtime is a separately installed Windows component.

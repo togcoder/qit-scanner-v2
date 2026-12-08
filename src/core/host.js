@@ -16,6 +16,7 @@
         available: function () { return !!bridge(); }, call: call,
         watchProvider: function (name) {
             return { name: name, identity: 'native:' + name,
+                start: function () { return call('StartWatch'); },
                 list: function () {
                     return call('ListWatchFiles').then(function (json) {
                         return JSON.parse(json).map(function (entry) {

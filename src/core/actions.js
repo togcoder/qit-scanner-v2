@@ -7,7 +7,7 @@
     watchRefresh: function () { QIT.watch.refresh(); },
     watchStop: function () { QIT.watch.stop(); },
     watchFilter: function (el) { QIT.watch.setSummaryOnly(el.checked); },
-    workspaceOpen: function () { document.getElementById("workspace-file-input").click(); },
+    workspaceOpen: function () { QIT.workspace.chooseFile(); },
     workspaceSave: function () { QIT.workspace.saveFile(); },
     a0: function a0(el, event, arg) {
       QIT.switchTab('scan');

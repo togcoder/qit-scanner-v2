@@ -101,8 +101,18 @@
     }
     function saveFile() {
         var content = encode(snapshot());
+        if (QIT.host && QIT.host.available()) return QIT.host.call('SaveWorkspace', [content, 'QIT_' + QIT.toLocalDateStr(new Date()) + '.qitwork']).then(function (path) {
+            if (path) return saveLocal().catch(function () { return false; });
+            return false;
+        }).catch(function (error) { QIT.showToast(error.message, 'error'); return false; });
         QIT.downloadBlobFile(content, 'QIT_' + QIT.toLocalDateStr(new Date()) + '.qitwork', 'application/json');
         return saveLocal().catch(function () { return false; });
+    }
+    function chooseFile() {
+        if (QIT.host && QIT.host.available()) return QIT.host.call('OpenWorkspace').then(function (text) {
+            if (text) { restore(text); schedule(); QIT.showToast(QIT._t('workspace.opened'), 'success'); }
+        }).catch(function (error) { QIT.showToast(error.message, 'error'); });
+        document.getElementById('workspace-file-input').click();
     }
     function openFile(file) {
         return QIT.readFileAsText(file).then(function (text) {
@@ -110,7 +120,7 @@
         }).catch(function (error) { QIT.showToast(error.message, 'error'); throw error; });
     }
     QIT.workspace = { encode: encode, decode: decode, snapshot: snapshot, validate: validate,
-        restore: restore, saveLocal: saveLocal, schedule: schedule, saveFile: saveFile, openFile: openFile };
+        restore: restore, saveLocal: saveLocal, schedule: schedule, saveFile: saveFile, openFile: openFile, chooseFile: chooseFile };
     ['data:changed', 'scan:changed', 'audit:changed', 'workspace:restored'].forEach(function (name) { QIT.bus.on(name, schedule); });
     document.addEventListener('DOMContentLoaded', function () {
         var input = document.getElementById('workspace-file-input');

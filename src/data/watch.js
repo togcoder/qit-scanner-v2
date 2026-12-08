@@ -134,12 +134,21 @@
     }
     function stop() {
         generation++; clearTimeout(timer);
-        if (provider && provider.stop) provider.stop().catch(function () {});
+        var ending = provider && provider.stop ? provider.stop().catch(function () {}) : Promise.resolve();
         provider = null; states = Object.create(null); status.running = false; status.checking = false; update();
+        return ending;
     }
     function start(next) {
-        stop(); provider = next; status.folder = next.name; status.running = true; status.updates = 0; status.message = '';
-        return Promise.resolve(busy).then(refresh);
+        var ending = stop(), token = generation;
+        return Promise.all([ending, Promise.resolve(busy)]).then(function () {
+            if (token !== generation) return;
+            provider = next;
+            return next.start ? next.start() : null;
+        }).then(function () {
+            if (token !== generation) return;
+            status.folder = next.name; status.running = true; status.updates = 0; status.message = '';
+            return refresh();
+        });
     }
     function choose() {
         var work;

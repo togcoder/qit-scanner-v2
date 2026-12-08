@@ -5,7 +5,8 @@
   "main": "index.html",
   "scripts": {
     "build": "node build-bundle.js",
-    "test": "node test_parser.js"
+    "test": "node test_parser.js",
+    "build:exe": "node host/build.js"
   },
   "keywords": [
     "klippel",
