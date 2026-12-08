@@ -33,8 +33,10 @@ This produces `host/QIT-Scanner.exe`, a C# 5, 32-bit WebView2 host with the stan
 
 - `index.html` is the ordered classic-script loader. Scripts are ES5 IIFEs under `window.QIT`; there are no ES modules, external fetches, CDNs, or inline event handlers.
 - `src/data/parser.js` contains the Klippel schema/delimiter and record parser. `src/worker/` serializes the same factories into a Blob Worker, with a synchronous safe fallback. The source log format and four delimiter types are described in [docs/01_LOG_FILE_ANATOMY.md](docs/01_LOG_FILE_ANATOMY.md).
-- `src/data/store.js`, `src/data/import.js`, `src/data/stats*.js`, `src/data/matcher.js`, and `src/data/persist.js` own records, indexing, analytics, barcode matching, and `.qitwork` persistence.
+- `src/data/store.js`, `src/data/import.js`, `src/data/stats*.js`, `src/data/matcher.js`, and `src/data/persist.js` own records, indexing, analytics, barcode matching, and `.qitwork` persistence. Separate timeline, benchmark, and capability modules keep calculation ownership explicit.
+- `src/core/` separates theme, audio/voice, toast, dialogs, tabs, status, scanner input/focus guard, and keyboard commands. `src/app.js` coordinates view refresh/reset and `src/boot.js` wires startup listeners.
 - `src/tabs/` and `src/components/` implement the scan, multi-group audit, analysis, parametric, and files workspaces. The shared native-table virtualizer bounds scan, audit, and multi-run matrix DOM rows.
+- `src/tabs/audit-model.js` owns group and scan rules; `audit-import.js` owns target loading; `audit-ui.js` owns the audit controls and rendering. The DUT inspector and 2D camera are shared components. `src/report/` owns Excel/CSV, HTML, PNG, and file downloads.
 - `src/data/watch.js` keeps byte offsets and parses only newly appended complete lines. `src/core/host.js` is an optional native bridge. The C# host never grants arbitrary filesystem paths: file reads stay under the directory picked for the active watch.
 - `build-bundle.js` consumes the asset/script order from `index.html`. `host/build.js` builds the standalone bundle and embeds it with the offline WebView2 libraries.
 

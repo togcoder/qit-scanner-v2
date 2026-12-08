@@ -1,157 +1,60 @@
+/* report/export-html.js: one responsibility; public QIT APIs retained. */
 (function (QIT) {
 "use strict";
-function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
-function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
-function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _iterableToArrayLimit(r, t) { var e = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { var l, n, i, a, u = [], o = !0, f = !1; try { if (i = (e = e.call(r)).next, 0 === t) { if (Object(e) !== e) return; o = !1; } else for (; !(o = (l = i.call(e)).done) && (u.push(l.value), u.length !== t); o = !0); } catch (r) { f = !0, n = r; } finally { try { if (!o && null != e.return && (a = e.return(), Object(a) !== a)) return; } finally { if (f) throw n; } } return u; } }
-QIT.onMatrixFilterChange = function (val) {
-  QIT.matrixFilterStatus = val;
-  QIT.renderAnalysisDashboard();
-};
-QIT.onMatrixSearchInput = function (val) {
-  QIT.matrixSearchKeyword = QIT.getAlphaNum(val);
-  QIT.renderAnalysisDashboard();
-};
-QIT.onMatrixEvalModeChange = function (val) {
-  QIT.matrixEvalMode = val;
-  QIT.calculateMatrixData();
-  QIT.renderAnalysisDashboard();
-  QIT.showToast(QIT._t('✓ Đã chuyển sang chế độ: {0}', val === 'FIRST' ? QIT._t('Lấy kết quả LẦN ĐẦU (FPY)') : QIT._t('Lấy kết quả LẦN CUỐI (Final)')), 'info');
-};
-QIT.openMatrixDetailModal = function (sn, runId) {
-  var showAllRuns = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;
-  var ev = QIT.analysisData.events.find(function (e) {
-    return e.sn === sn;
-  });
-  if (!ev) return;
-  var modal = document.getElementById('drilldown-modal');
-  if (!modal) return;
-  var titleEl = document.getElementById('drilldown-modal-title');
-  var tbody = document.getElementById('drilldown-modal-tbody');
-  var thead = modal.querySelector('.modal-body thead');
-  var runInfo = runId ? QIT.matrixData.runs.find(function (r) {
-    return r.id === runId;
-  }) : null;
-  var targetRecords = !showAllRuns && runId ? ev.records.filter(function (r) {
-    return r.fileId === runId;
-  }) : ev.records;
-  if (titleEl) {
-    if (runInfo && !showAllRuns) {
-      titleEl.innerHTML = "\n                <div style=\"display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;\">\n                    <div>\n                        <span style=\"color:var(--accent-blue);\"> ".concat(QIT.escapeHtml(runInfo.shortLabel), "</span> \n                        <span style=\"font-size:12px; color:var(--text-muted); font-weight:normal;\">(").concat(QIT._t('Trạm'), ": ").concat(QIT.escapeHtml(runInfo.stationName), ")</span>\n                        <div style=\"font-size:13px; color:var(--text-main); font-weight:700; margin-top:2px;\">\n                            PCS: <strong style=\"font-family:var(--font-mono); color:var(--accent-ink);\">").concat(QIT.escapeHtml(ev.rawSN || sn), "</strong>\n                        </div>\n                    </div>\n                    <button class=\"btn btn-sm btn-secondary\" data-qit-click=\"a116\" data-qit-arg-0=\"").concat(QIT.escapeHtml(sn), "\" data-qit-arg-1=\"").concat(QIT.escapeHtml(runId), "\" style=\"font-size:11px;\">\n                         ").concat(QIT._t('Xem toàn bộ {0} lần đo của PCS này', ev.records.length), "\n                    </button>\n                </div>\n            ");
-    } else {
-      titleEl.innerHTML = "\n                <div style=\"display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;\">\n                    <div>\n                        <span style=\"color:var(--accent-ink);\"> ".concat(QIT._t('TOÀN BỘ LỊCH SỬ ĐO ({0} LẦN)', ev.records.length), "</span>\n                        <div style=\"font-size:13px; color:var(--text-main); font-weight:700; margin-top:2px;\">\n                            PCS: <strong style=\"font-family:var(--font-mono); color:var(--accent-blue);\">").concat(QIT.escapeHtml(ev.rawSN || sn), "</strong>\n                        </div>\n                    </div>\n                    ").concat(runId ? "<button class=\"btn btn-sm btn-outline\" data-qit-click=\"a117\" data-qit-arg-0=\"".concat(QIT.escapeHtml(sn), "\" data-qit-arg-1=\"").concat(QIT.escapeHtml(runId), "\" style=\"font-size:11px;\"> ").concat(QIT._t('Chỉ xem lượt {0}', QIT.escapeHtml(runInfo ? runInfo.shortLabel : '')), "</button>") : '', "\n                </div>\n            ");
-    }
-  }
-  if (thead) {
-    thead.innerHTML = "\n            <tr>\n                <th style=\"width:40px; text-align:center;\">#</th>\n                <th>".concat(QIT._t('Model & Trạm Đo'), "</th>\n                <th>").concat(QIT._t('Thời Gian'), "</th>\n                <th style=\"text-align:center;\">").concat(QIT._t('Phán Định'), "</th>\n                <th>").concat(QIT._t('Chi Tiết Lỗi & Thông Số Vật Lý'), "</th>\n            </tr>\n        ");
-  }
-  if (tbody) {
-    tbody.innerHTML = '';
-    if (targetRecords.length === 0) {
-      tbody.innerHTML = "<tr><td colspan=\"5\" style=\"text-align:center; padding:20px; color:var(--text-muted);\">".concat(QIT._t('Không tìm thấy bản ghi đo nào trong lượt này.'), "</td></tr>");
-    } else {
-      targetRecords.forEach(function (rec, idx) {
-        var tr = document.createElement('tr');
-        var pass = QIT.isRecordPass(rec);
-        var errs = QIT.activeErrors(rec.errors);
-        var detailsHtml = '';
-        if (!pass && errs.length > 0) {
-          detailsHtml = errs.map(function (e) {
-            return "<span class=\"badge-pill badge-fail\" style=\"margin-right:4px; font-size:11px;\"> ".concat(QIT.escapeHtml(QIT.getMappedName(e)), "</span>");
-          }).join('');
-        } else if (pass) {
-          detailsHtml = "<span class=\"badge-pill badge-pass\" style=\"font-size:11px;\">".concat(QIT._t('✓ Đạt tất cả tiêu chuẩn kiểm tra'), "</span>");
-        }
-
-        // Nếu có thông số đo vật lý
-        var metricsList = Object.entries(rec.metrics || {});
-        if (metricsList.length > 0) {
-          detailsHtml += "<div style=\"margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;\">";
-          metricsList.forEach(function (_ref) {
-            var _ref2 = _slicedToArray(_ref, 2),
-              mKey = _ref2[0],
-              mVal = _ref2[1];
-            var valStr = typeof mVal.value === 'number' ? mVal.value.toFixed(2) : mVal.value;
-            detailsHtml += "<span style=\"font-size:10px; background:rgba(255,255,255,0.06); padding:2px 6px; border-radius:4px; font-family:var(--font-mono);\">".concat(QIT.escapeHtml(mKey), ": <strong>").concat(valStr, " ").concat(QIT.escapeHtml(mVal.unit || ''), "</strong></span>");
-          });
-          detailsHtml += "</div>";
-        }
-        tr.innerHTML = "\n                    <td style=\"text-align:center; font-weight:700; color:var(--text-muted);\">#".concat(idx + 1, "</td>\n                    <td>\n                        <strong style=\"color:var(--accent-blue);\">").concat(QIT.escapeHtml(rec.modelName ? 'Model ' + rec.modelName : rec.fileName), "</strong>\n                        <div style=\"font-size:11px; color:var(--text-muted);\">").concat(QIT._t('Trạm'), ": ").concat(QIT.escapeHtml(rec.stationName), " \xB7 ").concat(QIT._t('Tệp'), ": ").concat(QIT.escapeHtml(rec.fileName), "</div>\n                    </td>\n                    <td style=\"font-family:var(--font-mono); font-size:12px;\">").concat(rec.timestamp ? rec.timestamp.toLocaleString() : '—', "</td>\n                    <td style=\"text-align:center;\">").concat(pass ? '<span class="badge-pill badge-pass">PASS</span>' : '<span class="badge-pill badge-fail">FAIL</span>', "</td>\n                    <td>").concat(detailsHtml, "</td>\n                ");
-        tbody.appendChild(tr);
-      });
-    }
-  }
-  modal.classList.remove('hidden');
-};
-/* ════════════ DRILLDOWN MODAL & CLIPBOARD TOOLS ════════════ */
-QIT.openDrilldownModal = function (errorName) {
-  QIT.currentDrilldownError = errorName;
-  var modal = document.getElementById('drilldown-modal');
-  if (!modal) return;
-  var titleEl = document.getElementById('drilldown-modal-title');
-  var tbody = document.getElementById('drilldown-modal-tbody');
-  var thead = modal.querySelector('.modal-body thead');
-  var affected = [];
-  QIT.analysisData.events.forEach(function (ev) {
-    var lastErrs = QIT.activeErrors(ev.lastRun.errors);
-    var mapped = lastErrs.map(function (e) {
-      return QIT.getMappedName(e);
-    });
-    if (errorName === 'ALL_FAIL') {
-      if (!QIT.isRecordPass(ev.lastRun) || lastErrs.length > 0) affected.push(ev);
-    } else if (lastErrs.includes(errorName) || mapped.includes(errorName) || mapped.join(' + ') === errorName) {
-      affected.push(ev);
-    }
-  });
-  QIT.currentDrilldownList = affected;
-  if (titleEl) {
-    var mappedTitle = errorName === 'ALL_FAIL' ? QIT._t('TẤT CẢ SẢN PHẨM LỖI (NG)') : QIT.getMappedName(errorName);
-    titleEl.innerHTML = " ".concat(QIT._t('CHI TIẾT PCS BỊ LỖI:'), " <strong style=\"color:#f87171;\">").concat(QIT.escapeHtml(mappedTitle), "</strong> (").concat(affected.length, " ").concat(QIT._t('mẫu'), ")");
-  }
-  if (thead) {
-    thead.innerHTML = "\n            <tr>\n                <th style=\"width:40px; text-align:center;\">#</th>\n                <th>Serial Number</th>\n                <th>".concat(QIT._t('Thời Gian Đo'), "</th>\n                <th>").concat(QIT._t('Trạm Đo'), "</th>\n                <th>").concat(QIT._t('Tệp Nguồn / Phán Định'), "</th>\n            </tr>\n        ");
-  }
-  if (tbody) {
-    tbody.innerHTML = '';
-    if (affected.length === 0) {
-      tbody.innerHTML = "<tr><td colspan=\"5\" style=\"text-align:center; color:var(--text-muted); padding:20px;\">".concat(QIT._t('Không tìm thấy PCS nào'), "</td></tr>");
-    } else {
-      affected.forEach(function (ev, idx) {
-        var tr = document.createElement('tr');
-        var rec = ev.lastRun;
-        tr.innerHTML = "\n                    <td style=\"text-align:center; font-weight:700; color:var(--text-muted);\">".concat(idx + 1, "</td>\n                    <td style=\"font-family:var(--font-mono); font-weight:700; color:var(--text-main);\">\n                        <div style=\"display:flex; justify-content:space-between; align-items:center;\">\n                            <span>").concat(QIT.escapeHtml(ev.rawSN || ev.sn), "</span>\n                            <button class=\"btn btn-sm btn-secondary\" data-qit-click=\"a114\" data-qit-arg-0=\"").concat(QIT.escapeHtml(ev.rawSN || ev.sn), "\"></button>\n                        </div>\n                    </td>\n                    <td style=\"font-family:var(--font-mono); font-size:12px;\">").concat(rec.timestamp ? rec.timestamp.toLocaleString() : '—', "</td>\n                    <td><span style=\"font-weight:700; color:var(--accent-blue);\">").concat(QIT.escapeHtml(rec.stationName), "</span></td>\n                    <td style=\"font-size:11px; color:var(--text-muted);\">").concat(QIT.escapeHtml(rec.fileName), "</td>\n                ");
-        tbody.appendChild(tr);
-      });
-    }
-  }
-  modal.classList.remove('hidden');
-};
-QIT.closeDrilldownModal = function () {
-  var modal = document.getElementById('drilldown-modal');
-  if (modal) modal.classList.add('hidden');
-};
-QIT.copySingleSN = function (sn) {
-  if (!sn) return;
-  QIT.copyTextSafe(sn, " ".concat(QIT._t('Đã sao chép:'), " ").concat(sn));
-};
-QIT.copyAllDefectSNs = function () {
-  var failed = [];
-  QIT.analysisData.events.forEach(function (ev) {
-    if (!QIT.isRecordPass(ev.lastRun) || QIT.activeErrors(ev.lastRun.errors).length > 0) {
-      failed.push(ev.rawSN || ev.sn);
-    }
-  });
-  if (failed.length === 0) {
-    QIT.showToast(' ' + QIT._t('Không ghi nhận lỗi nào'), 'info');
+QIT.exportAuditHTML = function () {
+  if (!QIT.auditState.targetList || QIT.auditState.targetList.length === 0) {
+    QIT.showToast(QIT._t(' Không có dữ liệu đối soát để xuất.'), 'warning');
     return;
   }
-  QIT.copyTextSafe(failed.join('\n'), " ".concat(QIT._t('Đã sao chép tất cả'), " ").concat(failed.length, " ").concat(QIT._t('mã lỗi vào Clipboard!')));
+  var total = QIT.auditState.targetList.length;
+  var scanned = QIT.auditState.scannedCount;
+  var missing = Math.max(0, total - scanned);
+  var pct = total > 0 ? (scanned / total * 100).toFixed(1) : '0.0';
+  var groupsMeta = QIT.auditState.groups.map(function (g) {
+    return {
+      id: g.id,
+      name: g.name,
+      total: g.targetList.length,
+      scanned: g.scannedCount || 0
+    };
+  });
+  var itemsJson = QIT.jsonForScript(QIT.auditState.targetList.map(function (item) {
+    var kl = '—',
+      st = '—';
+    if (QIT.loadedFilesMap.size > 0) {
+      var m = QIT.findRecordByBarcode(item.rawId);
+      if (m && m.record) {
+        kl = QIT.isRecordPass(m.record) ? 'PASS' : 'FAIL';
+        st = m.record.stationName || '—';
+      } else {
+        kl = QIT._t('Chưa đo');
+      }
+    }
+    return {
+      index: item.index,
+      groupId: item.groupId,
+      groupName: item.groupName || 'Group #1',
+      rawId: item.rawId,
+      scanned: (item.scanCount || 0) > 0,
+      scanCount: item.scanCount || 0,
+      firstScanTime: item.firstScanTime || '—',
+      lastScanTime: item.lastScanTime || '—',
+      klippelQC: kl,
+      station: st
+    };
+  }));
+  var groupOptsHtml = groupsMeta.map(function (g) {
+    return "<option value=\"".concat(QIT.escapeHtml(g.id), "\"> ").concat(QIT.escapeHtml(g.name), " (").concat(g.scanned, "/").concat(g.total, ")</option>");
+  }).join('');
+  var htmlContent = "<!DOCTYPE html>\n<html lang=\"vi\" data-theme=\"dark\">\n<head>\n<meta charset=\"utf-8\">\n<title>".concat(QIT._t('QIT Scanner v2 Pro - Báo Cáo Đối Soát Danh Sách Đa Group'), "</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<style>\n  :root {\n    --bg: #090d16; --bg-card: rgba(17, 24, 39, 0.9); --bg-elevated: #1e293b;\n    --border: rgba(148, 163, 184, 0.16); --txt: #f1f5f9; --txt-sub: #94a3b8;\n    --cyan: #80B0D6; --blue: #4089C1; --foster-blue: #0062AC; --pass: #10b981; --pass-bg: rgba(16, 185, 129, 0.16);\n    --fail: #ef4444; --fail-bg: rgba(239, 68, 68, 0.16); --warn: #f59e0b;\n  }\n  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  body { background: var(--bg); color: var(--txt); padding: 24px; }\n  .container { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }\n  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; }\n  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }\n  .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }\n  .kpi-label { font-size: 10.5px; font-weight: 800; color: var(--txt-sub); text-transform: uppercase; }\n  .kpi-val { font-size: 22px; font-weight: 900; margin-top: 4px; font-family: monospace; }\n  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--bg-card); padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); }\n  select, input { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--txt); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; outline: none; }\n  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }\n  table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; white-space: nowrap; }\n  th { background: var(--bg-elevated); color: var(--txt-sub); font-weight: 800; padding: 10px 14px; border-bottom: 1px solid var(--border); }\n  td { padding: 10px 14px; border-bottom: 1px solid var(--border); }\n  .badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 800; }\n  .badge-pass { background: var(--pass-bg); color: var(--pass); border: 1px solid var(--pass); }\n  .badge-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail); }\n</style>\n</head>\n<body>\n<div class=\"container\">\n  <div class=\"header\">\n    <div>\n      <h1 style=\"font-size:19px; font-weight:900; color:var(--cyan);\">").concat(QIT._t(' BÁO CÁO ĐỐI SOÁT DANH SÁCH MÃ VẠCH ĐA GROUP'), "</h1>\n      <p style=\"font-size:11px; color:var(--txt-sub); font-family:monospace; margin-top:3px;\">QIT SCANNER V2 PRO \xB7 MULTI-GROUP AUDIT RECONCILIATION</p>\n    </div>\n    <div style=\"font-size:11.5px; color:var(--txt-sub); font-family:monospace;\">").concat(QIT._t('Thời gian xuất:'), " <strong>").concat(new Date().toLocaleString(), "</strong></div>\n  </div>\n  <div class=\"kpi-grid\">\n    <div class=\"kpi-card\"><div class=\"kpi-label\">").concat(QIT._t('TỔNG SỐ GROUP'), "</div><div class=\"kpi-val\" style=\"color:var(--blue);\">").concat(groupsMeta.length, "</div></div>\n    <div class=\"kpi-card\"><div class=\"kpi-label\">").concat(QIT._t('TỔNG MÃ MỤC TIÊU'), "</div><div class=\"kpi-val\">").concat(total, "</div></div>\n    <div class=\"kpi-card\"><div class=\"kpi-label\">").concat(QIT._t('ĐÃ QUÉT ĐỐI SOÁT'), "</div><div class=\"kpi-val\" style=\"color:var(--pass);\">").concat(scanned, "</div></div>\n    <div class=\"kpi-card\"><div class=\"kpi-label\">").concat(QIT._t('CÒN THIẾU'), "</div><div class=\"kpi-val\" style=\"color:var(--fail);\">").concat(missing, "</div></div>\n    <div class=\"kpi-card\"><div class=\"kpi-label\">").concat(QIT._t('TIẾN ĐỘ HOÀN THÀNH'), "</div><div class=\"kpi-val\" style=\"color:var(--cyan);\">").concat(pct, "%</div></div>\n  </div>\n  <div class=\"controls\">\n    <select id=\"groupSelect\" data-qit-change=\"a89\">\n      <option value=\"ALL\">").concat(QIT._t(' Tất cả các Group ({0})', groupsMeta.length), "</option>\n      ").concat(groupOptsHtml, "\n    </select>\n    <select id=\"auditRptFilterSelect\" data-qit-change=\"a89\">\n      <option value=\"ALL\">").concat(QIT._t('Tất cả trạng thái ({0})', total), "</option>\n      <option value=\"SCANNED\">").concat(QIT._t('Chỉ mã ĐÃ QUÉT ({0})', scanned), "</option>\n      <option value=\"MISSING\">").concat(QIT._t('Chỉ mã CÒN THIẾU ({0})', missing), "</option>\n    </select>\n    <input type=\"text\" id=\"auditRptSearchInput\" placeholder=\"").concat(QIT._t(' Tìm kiếm mã mục tiêu...'), "\" data-qit-input=\"a90\" style=\"min-width:240px;\">\n    <span id=\"auditRptMatchCount\" style=\"font-size:12px; color:var(--txt-sub); margin-left:auto; font-weight:700;\"></span>\n  </div>\n  <div class=\"card\">\n    <div style=\"overflow-x:auto; max-height:68vh;\">\n      <table>\n        <thead>\n          <tr>\n            <th>#</th>\n            <th style=\"text-align:left;\">").concat(QIT._t('Group / Kiện'), "</th>\n            <th style=\"text-align:left;\">").concat(QIT._t('Mã Mục Tiêu (Target ID)'), "</th>\n            <th>").concat(QIT._t('Trạng Thái'), "</th>\n            <th>").concat(QIT._t('Số Lần Quét'), "</th>\n            <th>").concat(QIT._t('Lần Quét Đầu'), "</th>\n            <th>").concat(QIT._t('Lần Quét Cuối'), "</th>\n            <th>Klippel QC</th>\n            <th>").concat(QIT._t('Trạm Đo'), "</th>\n          </tr>\n        </thead>\n        <tbody id=\"auditTbody\"></tbody>\n      </table>\n    </div>\n  </div>\n</div>\n<script>\ndocument.addEventListener('click', function(event) { var el=event.target.closest('[data-qit-click]'); if(el) { if(el.getAttribute('data-qit-click')==='a118') { toggleReportTheme(); } } });\ndocument.addEventListener('change',function(event) { var el=event.target; if(el.getAttribute('data-qit-change')==='a89') { applyFilters(); } });\ndocument.addEventListener('input',function(event) { var el=event.target; if(el.getAttribute('data-qit-input')==='a90') { applyFilters(); } });\n  const items = ").concat(itemsJson, ";\n  function applyFilters() {\n    const grp = document.getElementById('groupSelect').value;\n    const filter = document.getElementById('auditRptFilterSelect').value;\n    const q = document.getElementById('auditRptSearchInput').value.trim().toUpperCase();\n    let matches = 0, html = '';\n    items.forEach(item => {\n      if (grp !== 'ALL' && item.groupId !== grp) return;\n      if (filter === 'SCANNED' && !item.scanned) return;\n      if (filter === 'MISSING' && item.scanned) return;\n      if (q && !item.rawId.toUpperCase().includes(q) && !item.groupName.toUpperCase().includes(q)) return;\n      matches++;\n      const statusBadge = item.scanned ? ('<span class=\"badge badge-pass\">' + '").concat(QIT._t('✓ ĐÃ QUÉT'), "' + '</span>') : ('<span class=\"badge badge-fail\">' + '").concat(QIT._t('✕ CHƯA QUÉT'), "' + '</span>');\n      const klBadge = item.klippelQC === 'PASS' ? '<span class=\"badge badge-pass\">\u2713 PASS</span>' : (item.klippelQC === 'FAIL' ? '<span class=\"badge badge-fail\">\u2715 FAIL</span>' : item.klippelQC);\n      html += '<tr><td>' + item.index + '</td><td style=\"text-align:left;color:var(--cyan);font-weight:700;\">' + escapeHtml(item.groupName) + '</td><td style=\"text-align:left;font-family:monospace;font-weight:700;\">' + escapeHtml(item.rawId) + '</td><td>' + statusBadge + '</td><td>' + item.scanCount + '</td><td>' + escapeHtml(item.firstScanTime) + '</td><td>' + escapeHtml(item.lastScanTime) + '</td><td>' + klBadge + '</td><td>' + escapeHtml(item.station) + '</td></tr>';\n    });\n    document.getElementById('auditTbody').innerHTML = html || ('<tr><td colspan=\"9\" style=\"padding:24px;color:var(--txt-sub);\">' + '").concat(QIT._t('Không có mã phù hợp.'), "' + '</td></tr>');\n    document.getElementById('auditRptMatchCount').innerHTML = '").concat(QIT._t('Hiển thị'), ": <strong style=\"color:var(--cyan);\">' + matches + '</strong> ").concat(QIT._t('mã'), "';\n  }\n  applyFilters();\n</script>\n</body>\n</html>");
+  htmlContent = htmlContent.replace("<script>\n", "<script>\nvar escapeHtml = " + QIT.escapeHtml.toString() + ";\n");
+  QIT.downloadBlobFile(htmlContent, "QIT_MultiGroup_Audit_Report_".concat(QIT.toLocalDateStr(new Date()), ".html"), 'text/html;charset=utf-8');
+  QIT.showToast(QIT._t(' Đã xuất Báo Cáo Đối Soát Đa Group HTML thành công!'), 'success');
 };
-/* ════════════ CÁC BỘ XUẤT BÁO CÁO ĐỘC LẬP TỪNG PHẦN (SPECIALIZED EXPORTS) ════════════ */
-/**
- * Xuất Ma Trận Đa Lượt Đo ra tệp HTML độc lập tương tác cao (Standalone Interactive HTML)
- */
+})(window.QIT);
+
+(function (QIT) {
+"use strict";
 QIT.exportMatrixStandaloneHTML = function () {
   var _QIT$matrixData = QIT.matrixData,
     runs = _QIT$matrixData.runs,
@@ -211,53 +114,6 @@ QIT.exportMatrixStandaloneHTML = function () {
   QIT.downloadBlobFile(htmlContent, "QIT_MultiRun_Matrix_Report_".concat(QIT.toLocalDateStr(new Date()), ".html"), 'text/html;charset=utf-8');
   QIT.showToast(QIT._t(' Đã xuất Ma Trận HTML độc lập thành công!'), 'success');
 };
-/**
- * Xuất Ma Trận Đa Lượt Đo ra tệp CSV / Excel
- */
-QIT.exportMatrixExcel = function () {
-  var _QIT$matrixData2 = QIT.matrixData,
-    runs = _QIT$matrixData2.runs,
-    rows = _QIT$matrixData2.rows;
-  if (!rows || rows.length === 0) {
-    QIT.showToast(QIT._t(' Không có dữ liệu ma trận để xuất.'), 'warning');
-    return;
-  }
-  var csv = "\uFEFF" + QIT._t('STT') + ',Serial Number,' + QIT._t('Mã Thô') + ',';
-  runs.forEach(function (r) {
-    csv += "\"".concat(r.shortLabel, " - ").concat(QIT._t('Trạm'), " ").concat(r.stationName, " (").concat(r.fileName, ")\",");
-  });
-  csv += "".concat(QIT._t('Phán Định ({0})', QIT.matrixEvalMode === 'FIRST' ? QIT._t('Đầu') : QIT._t('Cuối')), ",").concat(QIT._t('Tổng Lần Đo'), ",").concat(QIT._t('Có Đổi Kết Quả'), "\n");
-  rows.forEach(function (row, idx) {
-    var line = "".concat(idx + 1, ",\"").concat(row.sn, "\",\"").concat(row.rawSN || row.sn, "\",");
-    runs.forEach(function (r) {
-      var res = row.runResults[r.id];
-      if (!res) line += '"—",';else if (res.pass) line += "\"".concat(res.count > 1 ? 'PASS (' + res.count + 'x)' : 'PASS', "\",");else line += "\"FAIL: ".concat(res.errors.join('; '), "\",");
-    });
-    line += "\"".concat(row.finalVerdict ? 'PASS' : 'FAIL', "\",").concat(row.totalScans, ",\"").concat(row.hasChanged ? 'YES' : 'NO', "\"\n");
-    csv += line;
-  });
-  QIT.downloadBlobFile(csv, "QIT_Matrix_Data_".concat(QIT.toLocalDateStr(new Date()), ".csv"), 'text/csv;charset=utf-8');
-  QIT.showToast(QIT._t(' Đã xuất dữ liệu Ma Trận Excel (CSV) thành công!'), 'success');
-};
-/**
- * Xuất Bảng Pareto 80/20 ra tệp CSV / Excel
- */
-QIT.exportParetoExcel = function () {
-  if (!QIT.analysisData.errorPareto || QIT.analysisData.errorPareto.length === 0) {
-    QIT.showToast(QIT._t(' Không có dữ liệu lỗi Pareto để xuất.'), 'warning');
-    return;
-  }
-  var csv = "\uFEFF" + QIT._t('Hạng') + ',' + QIT._t('Mã Lỗi Kỹ Thuật (Raw)') + ',' + QIT._t('Tên Hiển Thị (Alias)') + ',' + QIT._t('Số Lượng Lỗi') + ',' + QIT._t('% Đóng Góp Lỗi') + ',' + QIT._t('% SP Bị Ảnh Hưởng') + ',' + QIT._t('% Tích Lũy Pareto') + ',' + QIT._t('Phân Loại 80/20') + '\n';
-  QIT.analysisData.errorPareto.forEach(function (item, idx) {
-    var isVital = (item.cumPercent || 0) <= 80 || idx === 0;
-    csv += "".concat(idx + 1, ",\"").concat(item.rawName, "\",\"").concat(QIT.getMappedName(item.rawName), "\",").concat(item.count, ",").concat((item.pctOfDefects || 0).toFixed(2), "%,").concat((item.pctOfUnits || 0).toFixed(2), "%,").concat((item.cumPercent || 0).toFixed(2), "%,\"").concat(isVital ? QIT._t('Top 80% Lỗi Trọng Tâm') : QIT._t('Vùng Dài 20%'), "\"\n");
-  });
-  QIT.downloadBlobFile(csv, "QIT_Pareto_80_20_".concat(QIT.toLocalDateStr(new Date()), ".csv"), 'text/csv;charset=utf-8');
-  QIT.showToast(QIT._t(' Đã xuất dữ liệu Pareto Excel (CSV) thành công!'), 'success');
-};
-/**
- * Xuất Báo Cáo Tổng Quan KPI & Pareto ra tệp HTML độc lập
- */
 QIT.exportKPIStandaloneHTML = function () {
   var topDefects = QIT.analysisData.errorPareto;
   var paretoRowsHtml = '';
@@ -269,5 +125,46 @@ QIT.exportKPIStandaloneHTML = function () {
   htmlContent = htmlContent.replace("<script>\n", "<script>\nvar escapeHtml = " + QIT.escapeHtml.toString() + ";\n");
   QIT.downloadBlobFile(htmlContent, "QIT_KPI_Pareto_Report_".concat(QIT.toLocalDateStr(new Date()), ".html"), 'text/html;charset=utf-8');
   QIT.showToast(QIT._t(' Đã xuất Báo Cáo KPI HTML độc lập thành công!'), 'success');
+};
+})(window.QIT);
+
+(function (QIT) {
+"use strict";
+QIT.exportCpkHTML = function () {
+  if (QIT.parametricAnalysisMap.size === 0) {
+    QIT.showToast(QIT._t(' Không có thông số đo liên tục để xuất Cpk.'), 'warning');
+    return;
+  }
+  var rowsHtml = '';
+  var totalParams = 0,
+    excellentCount = 0,
+    capableCount = 0,
+    marginalCount = 0,
+    incapableCount = 0;
+  QIT.parametricAnalysisMap.forEach(function (m) {
+    totalParams++;
+    var ratingBadge = '<span class="badge" style="background:rgba(148,163,184,0.15); color:var(--txt-sub);">N/A</span>';
+    if (m.cpk !== null) {
+      if (m.cpk >= QIT.CFG.CPK_EXCELLENT) {
+        ratingBadge = '<span class="badge badge-pass">' + QIT._t(' Xuất Sắc (&ge;1.67)') + '</span>';
+        excellentCount++;
+      } else if (m.cpk >= QIT.CFG.CPK_CAPABLE) {
+        ratingBadge = '<span class="badge badge-capable">' + QIT._t('✓ Đạt Năng Lực (&ge;1.33)') + '</span>';
+        capableCount++;
+      } else if (m.cpk >= QIT.CFG.CPK_MARGINAL) {
+        ratingBadge = '<span class="badge badge-warn">' + QIT._t(' Cận Biên (1.00 - 1.33)') + '</span>';
+        marginalCount++;
+      } else {
+        ratingBadge = '<span class="badge badge-fail">' + QIT._t('✕ Không Đạt (&lt;1.00)') + '</span>';
+        incapableCount++;
+      }
+    }
+    var nearFailCount = m.nearFailList ? m.nearFailList.length : 0;
+    var nearFailTag = nearFailCount > 0 ? "<span style=\"color:#f87171; font-weight:800;\">".concat(nearFailCount, "</span>") : "<span style=\"color:var(--txt-sub);\">0</span>";
+    rowsHtml += "<tr>\n            <td style=\"font-weight:700; text-align:left;\">\n                ".concat(QIT.escapeHtml(m.name), "\n                <span style=\"font-size:10px; color:var(--txt-sub); font-family:monospace; display:block;\">(").concat(QIT.escapeHtml(m.condition || 'Standard'), ")</span>\n            </td>\n            <td><strong style=\"color:var(--cyan); font-family:monospace;\">").concat(QIT.escapeHtml(m.unit || '—'), "</strong></td>\n            <td style=\"font-family:monospace;\">").concat(m.lsl !== null ? m.lsl : '—', "</td>\n            <td style=\"font-family:monospace;\">").concat(m.usl !== null ? m.usl : '—', "</td>\n            <td style=\"font-family:monospace; font-weight:700;\">").concat(m.count, "</td>\n            <td style=\"font-family:monospace; font-weight:700;\">").concat(m.mean.toFixed(3), "</td>\n            <td style=\"font-family:monospace;\">").concat(m.stdDev.toFixed(3), "</td>\n            <td style=\"font-family:monospace;\">").concat(m.cp !== null ? m.cp.toFixed(2) : '—', "</td>\n            <td style=\"font-family:monospace; font-weight:900; font-size:13px; color:").concat(m.cpk !== null && m.cpk >= 1.33 ? 'var(--pass)' : m.cpk !== null && m.cpk >= 1.0 ? 'var(--warn)' : 'var(--fail)', ";\">").concat(m.cpk !== null ? m.cpk.toFixed(2) : '—', "</td>\n            <td style=\"font-family:monospace;\">").concat(nearFailTag, "</td>\n            <td>").concat(ratingBadge, "</td>\n        </tr>");
+  });
+  var htmlContent = "<!DOCTYPE html>\n<html lang=\"vi\" data-theme=\"dark\">\n<head>\n<meta charset=\"utf-8\">\n<title>".concat(QIT._t('QIT Scanner v2 Pro - Báo Cáo Năng Lực Quy Trình Cpk'), "</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<style>\n  :root {\n    --bg: #090d16; --bg-card: rgba(17, 24, 39, 0.88); --bg-elevated: #1e293b;\n    --border: rgba(148, 163, 184, 0.16); --txt: #f1f5f9; --txt-sub: #94a3b8;\n    --cyan: #80B0D6; --blue: #4089C1; --foster-blue: #0062AC; --pass: #10b981; --pass-bg: rgba(16, 185, 129, 0.16);\n    --capable-bg: rgba(64, 137, 193, 0.16); --fail: #ef4444; --fail-bg: rgba(239, 68, 68, 0.16);\n    --warn: #f59e0b; --warn-bg: rgba(245, 158, 11, 0.16);\n  }\n  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; }\n  body { background: var(--bg); color: var(--txt); padding: 24px; }\n  .container { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }\n  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; }\n  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }\n  .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }\n  .kpi-label { font-size: 10.5px; font-weight: 800; color: var(--txt-sub); text-transform: uppercase; }\n  .kpi-val { font-size: 22px; font-weight: 900; margin-top: 4px; font-family: monospace; }\n  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }\n  table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; white-space: nowrap; }\n  th { background: var(--bg-elevated); color: var(--txt-sub); font-weight: 800; padding: 10px 14px; border-bottom: 1px solid var(--border); }\n  td { padding: 10px 14px; border-bottom: 1px solid var(--border); }\n  .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; }\n  .badge-pass { background: var(--pass-bg); color: var(--pass); border: 1px solid var(--pass); }\n  .badge-capable { background: var(--capable-bg); color: var(--blue); border: 1px solid var(--blue); }\n  .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }\n  .badge-fail { background: var(--fail-bg); color: var(--fail); border: 1px solid var(--fail); }\n</style>\n</head>\n<body>\n<div class=\"container\">\n  <div class=\"header\">\n    <div>\n      <h1 style=\"font-size:19px; font-weight:900; color:var(--cyan);\"> ").concat(QIT._t('BÁO CÁO NĂNG LỰC QUY TRÌNH & DUNG SAI 6-SIGMA (Cpk)'), "</h1>\n      <p style=\"font-size:11px; color:var(--txt-sub); font-family:monospace; margin-top:3px;\">QIT SCANNER V2 PRO \xB7 PARAMETRIC STATISTICAL PROCESS CONTROL (SPC)</p>\n    </div>\n    <div style=\"font-size:11.5px; color:var(--txt-sub); font-family:monospace;\">").concat(QIT._t('Xuất lúc'), ": <strong>").concat(new Date().toLocaleString(), "</strong></div>\n  </div>\n  <div class=\"kpi-grid\">\n    <div class=\"kpi-card\"><div class=\"kpi-label\">").concat(QIT._t('TỔNG THÔNG SỐ SPC'), "</div><div class=\"kpi-val\" style=\"color:var(--cyan);\">").concat(totalParams, "</div></div>\n    <div class=\"kpi-card\"><div class=\"kpi-label\">").concat(QIT._t('XUẤT SẮC (&ge;1.67)'), "</div><div class=\"kpi-val\" style=\"color:var(--pass);\">").concat(excellentCount, "</div></div>\n    <div class=\"kpi-card\"><div class=\"kpi-label\">").concat(QIT._t('ĐẠT NĂNG LỰC (&ge;1.33)'), "</div><div class=\"kpi-val\" style=\"color:var(--blue);\">").concat(capableCount, "</div></div>\n    <div class=\"kpi-card\"><div class=\"kpi-label\">").concat(QIT._t('CẬN BIÊN (1.00-1.33)'), "</div><div class=\"kpi-val\" style=\"color:var(--warn);\">").concat(marginalCount, "</div></div>\n    <div class=\"kpi-card\"><div class=\"kpi-label\">").concat(QIT._t('KHÔNG ĐẠT (&lt;1.00)'), "</div><div class=\"kpi-val\" style=\"color:var(--fail);\">").concat(incapableCount, "</div></div>\n  </div>\n  <div class=\"card\">\n    <div style=\"overflow-x:auto;\">\n      <table>\n        <thead>\n          <tr>\n            <th style=\"text-align:left;\">").concat(QIT._t('Thông Số Đo'), "</th>\n            <th>").concat(QIT._t('Đơn Vị'), "</th>\n            <th>LSL</th>\n            <th>USL</th>\n            <th>").concat(QIT._t('Số Mẫu (N)'), "</th>\n            <th>Mean (&mu;)</th>\n            <th>StdDev (&sigma;)</th>\n            <th>Cp</th>\n            <th>Cpk</th>\n            <th>").concat(QIT._t('Sát Giới Hạn'), "</th>\n            <th>").concat(QIT._t('Đánh Giá Năng Lực'), "</th>\n          </tr>\n        </thead>\n        <tbody>").concat(rowsHtml, "</tbody>\n      </table>\n    </div>\n  </div>\n</div>\n</body>\n</html>");
+  QIT.downloadBlobFile(htmlContent, "QIT_Cpk_Statistical_Report_".concat(QIT.toLocalDateStr(new Date()), ".html"), 'text/html;charset=utf-8');
+  QIT.showToast(QIT._t(' Đã xuất Báo Cáo Cpk HTML độc lập thành công!'), 'success');
 };
 })(window.QIT);

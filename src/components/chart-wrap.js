@@ -40,7 +40,7 @@
                 yAxis: [{ axisLabel: { color: next.ink }, splitLine: { lineStyle: { color: next.line } } }, { axisLabel: { color: next.ink } }] });
         });
         return { instance: chart, destroy: function () { off(); observer.disconnect(); chart.dispose(); },
-            png: function () { return chart.getDataURL({ type: 'png', pixelRatio: 2 }); } };
+            png: function () { return QIT.exportChartPng(chart); } };
     }
     function category(element, labels, datasets, onClick) {
         if (!element || !window.echarts || !element.clientWidth || !element.clientHeight) return null;

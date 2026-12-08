@@ -1,144 +1,171 @@
+/* tabs/audit-ui.js: one responsibility; public QIT APIs retained. */
 (function (QIT) {
 "use strict";
-function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var r, e, o = "function" == typeof Symbol ? Symbol : {}, n = o.iterator || "@@iterator", a = o.toStringTag || "@@toStringTag"; function i(o, n, a, i) { var u = n && n.prototype instanceof Generator ? n : Generator, f = Object.create(u.prototype); return _regeneratorDefine2(f, "_invoke", function (t, o, n) { var a, i, u, f = 0, p = n || [], y = !1, G = { p: 0, n: 0, v: r, a: l, f: l.bind(r, 4), d: function d(t, e) { return a = t, i = 0, u = r, G.n = e, c; } }; function l(t, o) { for (i = t, u = o, e = 0; !y && f && !n && e < p.length; e++) { var n, a = p[e], l = G.p, F = a[2]; t > 3 ? (n = F === o) && (u = a[(i = a[4]) ? 5 : (i = 3, 3)], a[4] = a[5] = r) : a[0] <= l && ((n = t < 2 && l < a[1]) ? (i = 0, G.v = o, G.n = a[1]) : l < F && (n = t < 3 || a[0] > o || o > F) && (a[4] = t, a[5] = o, G.n = F, i = 0)); } if (n || t > 1) return c; throw y = !0, o; } return function (n, p, F) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && l(p, F), i = p, u = F; (e = i < 2 ? r : u) || !y;) { a || (i ? (i > 1 && (G.n = i < 3 ? -1 : u), l(i, u)) : G.v = u); try { if (f = 2, a) { if (i || (n = "next"), e = a[n]) { if (!(e = e.call(a, u))) throw TypeError("iterator result is not an object"); if (!e.done) return e; u = e.value, i < 2 && (i = 0); } else 1 === i && (e = a.return) && e.call(a), i < 2 && (u = TypeError("The iterator does not provide a '" + n + "' method"), i = 1); a = r; } else if ((e = (y = G.n < 0) ? u : t.call(o, G)) !== c) break; } catch (t) { a = r, i = 1, u = t; } finally { f = 1; } } return { value: e, done: y }; }; }(o, a, i), !0), f; } var c = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} e = Object.getPrototypeOf; var u = [][n] ? e(e([][n]())) : (_regeneratorDefine2(e = {}, n, function () { return this; }), e), f = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(u); function p(r) { return Object.setPrototypeOf ? Object.setPrototypeOf(r, GeneratorFunctionPrototype) : (r.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(r, a, "GeneratorFunction")), r.prototype = Object.create(f), r; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(f, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, a, "GeneratorFunction"), _regeneratorDefine2(f), _regeneratorDefine2(f, a, "Generator"), _regeneratorDefine2(f, n, function () { return this; }), _regeneratorDefine2(f, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: p }; })(); }
-function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
-function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-/**
- * Xử lý quét mã vạch đối soát thông minh theo Group
- */
-QIT.handleAuditScan = function (rawBarcode) {
-  if (!QIT.auditState.targetList || QIT.auditState.targetList.length === 0) {
-    QIT.showToast(QIT._t(' Chưa có danh sách mục tiêu. Vui lòng nạp danh sách trước.'), 'warning');
-    return;
-  }
-
-  // Nếu người dùng truyền trực tiếp auditState.targetList mà chưa có auditState.groups (tương thích ngược)
-  if (!QIT.auditState.groups || QIT.auditState.groups.length === 0) {
-    var fallbackGrp = QIT.createAuditGroupObject(QIT._t('Group #01 · Mặc Định'), null, '', QIT.auditState.targetList);
-    QIT.auditState.groups = [fallbackGrp];
-    QIT.syncAuditFlatState();
-  }
-  var activeGrp = QIT.auditState.activeGroupId !== 'ALL' ? QIT.auditState.groups.find(function (g) {
-    return g.id === QIT.auditState.activeGroupId;
-  }) : null;
-  var isStrictActiveScope = QIT.auditState.scanScope === 'ACTIVE' && activeGrp;
-  var primaryPool = isStrictActiveScope ? activeGrp.targetList : QIT.auditState.targetList;
-  var matchRes = QIT.matchScanToTargets(rawBarcode, primaryPool, QIT.CFG.SCAN_MATCH_MODE || 'flex');
-  var nowStr = new Date().toLocaleTimeString('vi-VN', {
-    hour12: false
-  });
-  var logEntry = {
-    time: nowStr,
-    rawScan: rawBarcode,
-    result: matchRes.result,
-    groupName: activeGrp ? activeGrp.name : QIT._t('Toàn bộ'),
-    targetItem: null,
-    klippelVerdict: null
-  };
-  if (matchRes.result === 'MATCH' && matchRes.best) {
-    var item = matchRes.best;
-    var owningGroup = QIT.auditState.groups.find(function (g) {
-      return g.id === item.groupId;
-    });
-
-    // Kiểm tra nếu Group chứa mã này đã bị Khóa (Locked)
-    if (owningGroup && owningGroup.locked) {
-      QIT.playScanSound('FAIL');
-      logEntry.result = 'GROUP_LOCKED';
-      logEntry.groupName = owningGroup.name;
-      logEntry.targetItem = item;
-      QIT.auditState.scanLog.unshift(logEntry);
-      QIT.updateAuditHeroBanner(logEntry);
-      QIT.saveAuditStateToStorage();
-      QIT.renderAuditDashboard();
-      QIT.showToast(QIT._t(' TỪ CHỐI: [{0}] đã khóa hoàn tất, không nhận thêm mã quét!', owningGroup.name), 'error');
-      return;
-    }
-    var isFirstScan = item.scanCount === 0;
-    item.scanCount++;
-    if (!item.firstScanTime) item.firstScanTime = nowStr;
-    item.lastScanTime = nowStr;
-
-    // Tự động nhảy sang Group vừa khớp nếu đang ở chế độ xem từng Group và bật Auto-Switch
-    if (!isStrictActiveScope && QIT.auditState.autoSwitchGroup && QIT.auditState.activeGroupId !== 'ALL' && owningGroup && QIT.auditState.activeGroupId !== owningGroup.id) {
-      QIT.auditState.activeGroupId = owningGroup.id;
-    }
-
-    // Kiểm tra chất lượng Klippel QC của mã vừa quét (Outgoing Quality Gate)
-    var klippelRec = null;
-    var isKlippelFail = false;
-    if (QIT.loadedFilesMap.size > 0) {
-      var klMatch = QIT.findRecordByBarcode(item.rawId);
-      if (klMatch && klMatch.record) {
-        klippelRec = klMatch.record;
-        isKlippelFail = !QIT.isRecordPass(klippelRec);
-        logEntry.klippelVerdict = isKlippelFail ? 'FAIL' : 'PASS';
-      }
-    }
-    logEntry.groupName = owningGroup ? owningGroup.name : item.groupName || 'Group #1';
-    logEntry.targetItem = item;
-    QIT.syncAuditFlatState();
-    if (isKlippelFail && QIT.auditState.warnOnKlippelFail) {
-      QIT.playScanSound('FAIL');
-      QIT.showToast(QIT._t(' CẢNH BÁO NG: Mã [{0}] khớp tại [{1}] nhưng bị LỖI (FAIL) trong Klippel QC!', item.rawId, logEntry.groupName), 'error');
-    } else if (isFirstScan) {
-      QIT.playScanSound('PASS');
-      // Kiểm tra nếu Group vừa hoàn thành 100%
-      if (owningGroup && owningGroup.scannedCount === owningGroup.targetList.length) {
-        if (typeof QIT.triggerConfetti === 'function') QIT.triggerConfetti();
-        QIT.showToast(QIT._t(' HOÀN TẤT 100% [{0}] ({1}/{2} mã)!', owningGroup.name, owningGroup.scannedCount, owningGroup.targetList.length), 'success');
-      } else {
-        QIT.showToast(QIT._t('✓ Khớp [{0}]: {1} (#{2})', logEntry.groupName, item.rawId, item.index), 'success');
-      }
-    } else {
-      QIT.playScanSound('DUPLICATE');
-      logEntry.result = 'DUPLICATE';
-      QIT.showToast(QIT._t(' Quét lặp lần {0} tại [{1}]: {2}', item.scanCount, logEntry.groupName, item.rawId), 'warning');
-    }
-  } else if (matchRes.result === 'AMBIGUOUS') {
-    QIT.playScanSound('NOT_FOUND');
-    QIT.showToast(QIT._t(' Nhập nhằng ({0} mã trùng độ khớp)', matchRes.candidates.length), 'warning');
-  } else {
-    // Nếu đang khóa trong Group hiện tại (ACTIVE), kiểm tra xem mã này có nằm ở Group KHÁC không!
-    if (isStrictActiveScope) {
-      var globalCheck = QIT.matchScanToTargets(rawBarcode, QIT.auditState.targetList, QIT.CFG.SCAN_MATCH_MODE || 'flex');
-      if (globalCheck.result === 'MATCH' && globalCheck.best) {
-        var otherItem = globalCheck.best;
-        var otherGroup = QIT.auditState.groups.find(function (g) {
-          return g.id === otherItem.groupId;
-        });
-        QIT.playScanSound('FAIL');
-        logEntry.result = 'WRONG_GROUP';
-        logEntry.groupName = otherGroup ? otherGroup.name : QIT._t('Group khác');
-        logEntry.targetItem = otherItem;
-        QIT.auditState.scanLog.unshift(logEntry);
-        QIT.updateAuditHeroBanner(logEntry);
-        QIT.saveAuditStateToStorage();
-        QIT.renderAuditDashboard();
-        QIT.showToast(QIT._t(' NHẦM KIỆN HÀNG: Mã [{0}] thuộc [{1}], KHÔNG thuộc [{2}]!', otherItem.rawId, logEntry.groupName, activeGrp.name), 'error');
-        return;
-      }
-    }
-    QIT.playScanSound('NOT_FOUND');
-    QIT.auditState.strangerList.unshift({
-      time: nowStr,
-      rawScan: rawBarcode,
-      cleanScan: QIT.getAlphaNum(rawBarcode),
-      activeGroupName: activeGrp ? activeGrp.name : QIT._t('Toàn bộ')
-    });
-    QIT.showToast(QIT._t('✕ MÃ LẠ: [{0}] không có trong danh sách mục tiêu!', rawBarcode), 'error');
-  }
-  QIT.auditState.scanLog.unshift(logEntry);
-  if (QIT.auditState.scanLog.length > 200) QIT.auditState.scanLog.pop();
-  QIT.updateAuditHeroBanner(logEntry);
+QIT.selectAuditGroup = function (groupId) {
+  QIT.auditState.activeGroupId = groupId || 'ALL';
   QIT.saveAuditStateToStorage();
   QIT.renderAuditDashboard();
+  QIT.focusActiveScanInput();
 };
-/**
- * Cập nhật Banner Định Tuyến Nhóm Hàng Cỡ Lớn (Smart Group Routing Hero Banner)
- * Hỗ trợ các trạng thái PASS, DUPLICATE, KLIPPEL_FAIL, WRONG_GROUP, GROUP_LOCKED, UNKNOWN
- */
+QIT.setAuditScanScope = function (scope) {
+  QIT.auditState.scanScope = scope === 'ACTIVE' ? 'ACTIVE' : 'GLOBAL';
+  QIT.CFG.AUDIT_SCAN_SCOPE = QIT.auditState.scanScope;
+  QIT.saveCustomConfig();
+  QIT.saveAuditStateToStorage();
+  QIT.renderAuditDashboard();
+  QIT.showToast(QIT.auditState.scanScope === 'ACTIVE' ? QIT._t(' Đã bật [Khóa Phạm Vi Group]: Chỉ cho phép quét mã thuộc Group đang chọn (Chống đóng nhầm thùng)!') : QIT._t(' Đã bật [Quét Tự Động Toàn Cục]: Tự động nhận diện và phân bổ mã quét vào đúng Group!'), 'info');
+  QIT.focusActiveScanInput();
+};
+QIT.toggleAuditScanScope = function () {
+  var newScope = QIT.auditState.scanScope === 'ACTIVE' ? 'GLOBAL' : 'ACTIVE';
+  QIT.setAuditScanScope(newScope);
+  QIT.updateAuditScopeButtonUI();
+};
+QIT.updateAuditScopeButtonUI = function () {
+  var iconEl = document.getElementById('audit-scope-btn-icon');
+  var textEl = document.getElementById('audit-scope-btn-text');
+  if (!iconEl || !textEl) return;
+  if (QIT.auditState.scanScope === 'ACTIVE') {
+    iconEl.textContent = '';
+    textEl.textContent = QIT._t('Khóa Riêng Group Này');
+  } else {
+    iconEl.textContent = '';
+    textEl.textContent = QIT._t('Tự Động Định Tuyến Mọi Group');
+  }
+};
+QIT.toggleAuditEngineeringDrawer = function () {
+  var drawer = document.getElementById('audit-eng-drawer');
+  if (!drawer) return;
+  drawer.classList.toggle('collapsed');
+  var isOpen = !drawer.classList.contains('collapsed');
+  try {
+    localStorage.setItem('qit_eng_drawer_open', isOpen ? '1' : '0');
+  } catch (e) {}
+  QIT.updateEngineeringDrawerButtonUI();
+};
+QIT.updateEngineeringDrawerButtonUI = function () {
+  var drawer = document.getElementById('audit-eng-drawer');
+  var btn = document.getElementById('audit-drawer-toggle-btn');
+  if (!drawer || !btn) return;
+  var isOpen = !drawer.classList.contains('collapsed');
+  btn.classList.toggle('btn-primary', isOpen);
+  btn.classList.toggle('btn-secondary', !isOpen);
+};
+QIT.toggleAuditAutoSwitchGroup = function (checked) {
+  QIT.auditState.autoSwitchGroup = !!checked;
+  QIT.CFG.AUDIT_AUTO_SWITCH_GROUP = !!checked;
+  QIT.saveCustomConfig();
+  QIT.saveAuditStateToStorage();
+};
+QIT.toggleLockAuditGroup = function (groupId, evt) {
+  if (evt) evt.stopPropagation();
+  var grp = QIT.auditState.groups.find(function (g) {
+    return g.id === groupId;
+  });
+  if (!grp) return;
+  grp.locked = !grp.locked;
+  QIT.saveAuditStateToStorage();
+  QIT.renderAuditDashboard();
+  QIT.showToast(grp.locked ? QIT._t(' Đã khóa bảo vệ [{0}]', grp.name) : QIT._t(' Đã mở khóa [{0}]', grp.name), 'info');
+};
+QIT.renameAuditGroup = function (groupId, evt) {
+  if (evt) evt.stopPropagation();
+  var grp = QIT.auditState.groups.find(function (g) {
+    return g.id === groupId;
+  });
+  if (!grp) return;
+  QIT.openAppDialog({
+    title: QIT._t(' Đổi Tên Group Kiểm Soát'),
+    message: QIT._t('Nhập tên mới cho Group <strong>{0}</strong> ({1} mã):', QIT.escapeHtml(grp.name), grp.targetList.length),
+    showInput: true,
+    inputPlaceholder: QIT._t('VD: Thùng #01 - Pallet A'),
+    inputDefault: grp.name,
+    confirmText: QIT._t('Lưu Tên Mới'),
+    onConfirm: function onConfirm(newName) {
+      if (newName && String(newName).trim()) {
+        grp.name = String(newName).trim();
+        QIT.syncAuditFlatState();
+        QIT.renderAuditDashboard();
+        QIT.showToast(QIT._t('✓ Đã đổi tên Group thành: {0}', grp.name), 'success');
+      }
+    }
+  });
+};
+QIT.resetSingleAuditGroup = function (groupId, evt) {
+  if (evt) evt.stopPropagation();
+  var grp = QIT.auditState.groups.find(function (g) {
+    return g.id === groupId;
+  });
+  if (!grp) return;
+  QIT.openAppDialog({
+    title: QIT._t(' Đặt Lại Tiến Độ Riêng Group Này'),
+    message: QIT._t('Bạn có chắc muốn đặt lại số lần quét của riêng <strong>{0}</strong> về 0? Các Group khác vẫn giữ nguyên 100% dữ liệu.', QIT.escapeHtml(grp.name)),
+    confirmText: QIT._t('Đặt Lại Group Này'),
+    danger: true,
+    onConfirm: function onConfirm() {
+      grp.targetList.forEach(function (it) {
+        it.scanCount = 0;
+        it.firstScanTime = null;
+        it.lastScanTime = null;
+      });
+      grp.locked = false;
+      QIT.syncAuditFlatState();
+      QIT.renderAuditDashboard();
+      QIT.showToast(QIT._t('✓ Đã đặt lại tiến độ của [{0}]', grp.name), 'info');
+    }
+  });
+};
+QIT.deleteSingleAuditGroup = function (groupId, evt) {
+  if (evt) evt.stopPropagation();
+  var idx = QIT.auditState.groups.findIndex(function (g) {
+    return g.id === groupId;
+  });
+  if (idx === -1) return;
+  var grp = QIT.auditState.groups[idx];
+  QIT.openAppDialog({
+    title: QIT._t(' Xóa Group Kiểm Soát'),
+    message: QIT._t('Xóa <strong>{0}</strong> ({1} mã) khỏi danh sách đối soát?', QIT.escapeHtml(grp.name), grp.targetList.length),
+    confirmText: QIT._t('Xóa Group'),
+    danger: true,
+    onConfirm: function onConfirm() {
+      QIT.auditState.groups.splice(idx, 1);
+      if (QIT.auditState.activeGroupId === groupId) {
+        QIT.auditState.activeGroupId = 'ALL';
+      }
+      QIT.syncAuditFlatState();
+      QIT.renderAuditDashboard();
+      QIT.showToast(QIT._t(' Đã xóa [{0}]', grp.name), 'info');
+    }
+  });
+};
+QIT.setAuditFilterStatus = function (status) {
+  QIT.auditState.filterStatus = status || 'ALL';
+  QIT.renderAuditTable();
+};
+QIT.onAuditTableSearch = function (q) {
+  QIT.auditState.searchQuery = String(q || '').trim();
+  QIT.renderAuditTable();
+};
+QIT.onAuditScanKeydown = function (e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    QIT.onAuditManualSubmit();
+  }
+};
+QIT.onAuditManualSubmit = function () {
+  var input = document.getElementById('audit-scanner-input');
+  if (!input) return;
+  var val = input.value.trim();
+  if (val) {
+    QIT.handleAuditScan(val);
+    input.value = '';
+    input.focus();
+  }
+};
+})(window.QIT);
+
+(function (QIT) {
+"use strict";
 QIT.updateAuditHeroBanner = function () {
   var logEntry = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : null;
   var banner = document.getElementById('audit-hero-banner');
@@ -253,9 +280,6 @@ QIT.updateAuditHeroBanner = function () {
   if (statusPillEl) statusPillEl.innerHTML = pillHtml;
   if (qcEl) qcEl.innerHTML = qcHtml;
 };
-/**
- * Đánh dấu thủ công / Bỏ đánh dấu 1 mục tiêu trong bảng (dành cho kiểm tra viên có quyền điều chỉnh)
- */
 QIT.toggleManualAuditItemScan = function (groupId, itemIndex) {
   var grp = QIT.auditState.groups.find(function (g) {
     return g.id === groupId;
@@ -284,9 +308,6 @@ QIT.toggleManualAuditItemScan = function (groupId, itemIndex) {
   QIT.syncAuditFlatState();
   QIT.renderAuditDashboard();
 };
-/**
- * Sao chép nhanh danh sách các mã CÒN THIẾU (Chưa quét) của phạm vi đang xem
- */
 QIT.copyMissingAuditTargets = function () {
   var pool = QIT.getActiveAuditViewItems();
   var missing = pool.filter(function (it) {
@@ -309,9 +330,6 @@ QIT.getActiveAuditViewItems = function () {
   });
   return grp ? grp.targetList : [];
 };
-/**
- * Render toàn bộ bảng điều khiển Đối Soát Đa Group (Multi-Group Audit Dashboard)
- */
 QIT.renderAuditDashboard = function () {
   // Khôi phục từ bộ nhớ nếu chưa khởi tạo
   if ((!QIT.auditState.groups || QIT.auditState.groups.length === 0) && (!QIT.auditState.targetList || QIT.auditState.targetList.length === 0)) {
@@ -440,9 +458,6 @@ QIT.renderAuditDashboard = function () {
   }
   QIT.renderAuditTable();
 };
-/**
- * Render Bảng Điều Khiển Các Group Độc Lập (Multi-Group Control Deck)
- */
 QIT.renderAuditGroupsPanel = function () {
   var container = document.getElementById('audit-groups-deck');
   var countBadge = document.getElementById('audit-groups-count-badge');
@@ -478,9 +493,6 @@ QIT.renderAuditGroupsPanel = function () {
   });
   container.innerHTML = html;
 };
-/**
- * Đóng / Mở hàng chi tiết kỹ thuật Accordion trong bảng đối soát
- */
 QIT.toggleAuditRowAccordion = function (itemIndex) {
   var row = document.getElementById("audit-accordion-".concat(itemIndex));
   var icon = document.getElementById("audit-acc-icon-".concat(itemIndex));
@@ -491,9 +503,6 @@ QIT.toggleAuditRowAccordion = function (itemIndex) {
     icon.textContent = willShow ? '▾' : '▸';
   }
 };
-/**
- * Render Bảng Danh Sách Thích Ứng 5 Cột + Hàng Accordion Mở Rộng
- */
 QIT.renderAuditTable = function () {
   var tbody = document.getElementById('audit-table-tbody');
   var countBadge = document.getElementById('audit-filtered-count-label');
@@ -606,95 +615,4 @@ QIT.resetAuditList = function () {
     }
   });
 };
-/**
- * Xuất Báo Cáo Đối Soát ra Excel (.xlsx) — Hỗ trợ xuất riêng 1 Group hoặc xuất Đa Sheet cho toàn bộ các Group
- */
-QIT.exportAuditReport = /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
-  var targetGroupId,
-    workbook,
-    groupsToExport,
-    wsSummary,
-    itemsPool,
-    buffer,
-    blob,
-    url,
-    a,
-    _args = arguments;
-  return _regenerator().w(function (_context) {
-    while (1) switch (_context.n) {
-      case 0:
-        targetGroupId = _args.length > 0 && _args[0] !== undefined ? _args[0] : null;
-        if (!(typeof ExcelJS === 'undefined')) {
-          _context.n = 1;
-          break;
-        }
-        QIT.showToast(QIT._t(' Thư viện ExcelJS chưa sẵn sàng'), 'warning');
-        return _context.a(2);
-      case 1:
-        if (!(!QIT.auditState.targetList || QIT.auditState.targetList.length === 0)) {
-          _context.n = 2;
-          break;
-        }
-        QIT.showToast(QIT._t(' Không có dữ liệu đối soát để xuất'), 'warning');
-        return _context.a(2);
-      case 2:
-        workbook = new ExcelJS.Workbook();
-        workbook.creator = 'QIT Scanner v2 Pro';
-        groupsToExport = targetGroupId ? QIT.auditState.groups.filter(function (g) {
-          return g.id === targetGroupId;
-        }) : QIT.auditState.groups; // Sheet 1: Tổng hợp tất cả Group
-        wsSummary = workbook.addWorksheet('Audit Summary');
-        wsSummary.addRow([QIT._t('QIT SCANNER V2 PRO — BÁO CÁO ĐỐI SOÁT DANH SÁCH MÃ VẠCH THEO GROUP')]);
-        wsSummary.addRow([QIT._t('Thời gian xuất:'), new Date().toLocaleString()]);
-        wsSummary.addRow([QIT._t('Tổng số Group:'), groupsToExport.length]);
-        wsSummary.addRow([QIT._t('Tổng số mã mục tiêu:'), QIT.auditState.targetList.length]);
-        wsSummary.addRow([QIT._t('Đã quét khớp:'), QIT.auditState.scannedCount]);
-        wsSummary.addRow([QIT._t('Còn thiếu:'), Math.max(0, QIT.auditState.targetList.length - QIT.auditState.scannedCount)]);
-        wsSummary.addRow([QIT._t('Mã lạ ngoài danh sách:'), QIT.auditState.strangerList ? QIT.auditState.strangerList.length : 0]);
-        wsSummary.addRow([]);
-        wsSummary.addRow([QIT._t('STT Group'), QIT._t('Tên Group / Kiện Hàng'), QIT._t('Ghi Chú'), QIT._t('Tổng Số Mã'), QIT._t('Đã Quét'), QIT._t('Còn Thiếu'), QIT._t('Tiến Độ (%)'), QIT._t('Trạng Thái Khóa')]);
-        groupsToExport.forEach(function (g, idx) {
-          var gTot = g.targetList.length;
-          var gSc = g.scannedCount || 0;
-          var gPct = gTot > 0 ? (gSc / gTot * 100).toFixed(1) + '%' : '0%';
-          wsSummary.addRow([idx + 1, g.name, g.note || '', gTot, gSc, Math.max(0, gTot - gSc), gPct, g.locked ? QIT._t('ĐÃ KHÓA') : QIT._t('ĐANG MỞ')]);
-        });
-        wsSummary.addRow([]);
-        wsSummary.addRow([QIT._t('STT'), QIT._t('Group / Kiện Hàng'), QIT._t('Mã Mục Tiêu (Target ID)'), 'Model', QIT._t('Serial Tách'), QIT._t('Trạng Thái Đối Soát'), QIT._t('Số Lần Quét'), QIT._t('Lần Quét Đầu'), QIT._t('Lần Quét Cuối'), 'Klippel QC', QIT._t('Trạm Đo'), QIT._t('Lỗi Klippel')]);
-        itemsPool = targetGroupId && groupsToExport[0] ? groupsToExport[0].targetList : QIT.auditState.targetList;
-        itemsPool.forEach(function (item, idx) {
-          var klStatus = '—',
-            stName = '—',
-            klErrs = '';
-          if (QIT.loadedFilesMap.size > 0) {
-            var m = QIT.findRecordByBarcode(item.rawId);
-            if (m && m.record) {
-              klStatus = QIT.isRecordPass(m.record) ? 'PASS' : 'FAIL';
-              stName = m.record.stationName || '—';
-              klErrs = QIT.activeErrors(m.record.errors).map(QIT.getMappedName).join('; ');
-            } else {
-              klStatus = QIT._t('Chưa đo');
-            }
-          }
-          wsSummary.addRow([idx + 1, item.groupName || 'Group #1', item.rawId, item.modelHint || '', item.serialOnly || item.cleanId, item.scanCount > 0 ? QIT._t('ĐÃ QUÉT') : QIT._t('CHƯA QUÉT'), item.scanCount || 0, item.firstScanTime || '', item.lastScanTime || '', klStatus, stName, klErrs]);
-        });
-        _context.n = 3;
-        return workbook.xlsx.writeBuffer();
-      case 3:
-        buffer = _context.v;
-        blob = new Blob([buffer], {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        });
-        url = window.URL.createObjectURL(blob);
-        a = document.createElement('a');
-        a.href = url;
-        a.download = "QIT_MultiGroup_Audit_Report_".concat(QIT.toLocalDateStr(new Date()), ".xlsx");
-        a.click();
-        window.URL.revokeObjectURL(url);
-        QIT.showToast(QIT._t(' Đã xuất báo cáo Excel Đối Soát Đa Group thành công!'), 'success');
-      case 4:
-        return _context.a(2);
-    }
-  }, _callee);
-}));
 })(window.QIT);

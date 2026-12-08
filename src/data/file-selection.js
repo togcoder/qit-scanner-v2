@@ -1,8 +1,6 @@
+/* data/file-selection.js: one responsibility; public QIT APIs retained. */
 (function (QIT) {
 "use strict";
-/**
- * Xử lý danh sách tệp được chọn từ File/Folder picker hoặc Drag-Drop
- */
 QIT.handleSelectedFiles = function (files) {
   var isFromFolder = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
   var autoProcess = arguments.length > 2 && arguments[2] !== undefined ? arguments[2] : false;

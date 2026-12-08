@@ -8,10 +8,11 @@ This document describes the implementation loaded by `index.html`, the HTML bund
 
 | Layer | Primary files | Responsibility |
 |---|---|---|
-| Entry and shell | `index.html`, `src/core/namespace.js`, `src/core/dom.js`, `src/core/actions.js`, `src/boot*.js` | App shell, single namespace, delegated UI actions, startup, file/drop selection, barcode keyboard handling |
-| Configuration and UI | `src/core/config.js`, `src/core/i18n.js`, `src/core/ui.js`, `src/core/shortcuts.js`, `src/core/icons.js`, `src/core/host.js` | Legacy `qit_v2_*` settings, four languages, views/theme/audio/status, keyboard palette, native bridge |
-| Data and quality | `src/data/store.js`, `parser*.js`, `matcher.js`, `stats*.js`, `import.js`, `persist.js`, `src/worker/*` | Klippel import, lookups, quality metrics, worker/fallback, IndexedDB and `.qitwork` |
-| Components and workspaces | `src/components/*`, `src/tabs/*` | Virtualized tables, ECharts wrapper, scan, audit, quality analysis, parametric Cpk, file manager, Auto-Watch, settings |
+| Entry and shell | `index.html`, `src/core/namespace.js`, `src/core/dom.js`, `src/core/actions.js`, `src/app.js`, `src/boot.js` | App shell, single namespace, delegated UI actions, view refresh/reset, startup listeners |
+| Configuration and UI | `src/core/config.js`, `i18n.js`, `theme.js`, `audio.js`, `toast.js`, `dialog.js`, `tabs.js`, `status.js`, `scanner-input.js`, `shortcuts.js`, `icons.js`, `host.js` | Legacy `qit_v2_*` settings, four languages, display/audio/status, focus guard, keyboard palette, native bridge |
+| Data and quality | `src/data/store.js`, `parser.js`, `matcher.js`, `stats*.js`, `import.js`, `persist.js`, `smart-scan.js`, `file-selection.js`, `demo.js`, `src/worker/*` | Klippel import, folder/drop selection, lookups, quality metrics, worker/fallback, IndexedDB and `.qitwork` |
+| Components and workspaces | `src/components/*`, `src/tabs/*` | Virtualized tables, ECharts wrapper, DUT inspector, camera dock, scan, audit model/import/UI, quality analysis, parametric Cpk, file manager, Auto-Watch, settings |
+| Reports | `src/report/export-excel.js`, `export-html.js`, `export-image.js`, `download.js` | Excel/CSV reports, escaped standalone HTML reports, PNG serialization, native/browser downloads |
 | Offline distribution | `build-bundle.js`, `host/build.js`, `host/src/*` | Standalone HTML and C# 5/WebView2 Windows executable |
 
 Source JavaScript modules stay at or below 800 lines and are checked with Acorn's ES5 grammar. Babel-generated regenerator helpers are intentionally scoped inside their IIFEs; worker factories are serialized with `Function.prototype.toString()` and need self-contained factory closures.

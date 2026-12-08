@@ -1,9 +1,6 @@
+/* data/demo.js: one responsibility; public QIT APIs retained. */
 (function (QIT) {
 "use strict";
-/**
- *  BỘ SINH DỮ LIỆU MẪU ĐA TRẠM CHUẨN KLIPPEL QC (3 TRẠM · 150 BẢN GHI THỰC TẾ)
- * Giúp kỹ sư và người vận hành trải nghiệm tức thì toàn bộ 5 không gian làm việc.
- */
 QIT.loadBuiltInDemoKlippelLogs = function () {
   var silent = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
   QIT.resetAllData();
