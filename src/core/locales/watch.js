@@ -1,0 +1,11 @@
+(function (QIT) {
+    'use strict';
+    var words = {
+        vi: ['Theo dõi thư mục log', 'Tự động nạp các dòng log đã ghi hoàn tất. Dữ liệu đã nạp được giữ lại khi dừng.', 'Chọn thư mục', 'Kiểm tra ngay', 'Dừng', 'Chỉ tệp Summary', 'Đã dừng', 'Đang theo dõi', 'Đang kiểm tra', 'Chưa chọn thư mục', '{0} tệp · {1} lần cập nhật · Kiểm tra: {2}', 'Chưa kiểm tra', 'Đang chờ dòng log hoàn tất', 'Trình duyệt này chưa hỗ trợ theo dõi thư mục. Dùng Chrome/Edge hoặc bản desktop.', 'Không thể đọc thư mục: {0}', 'Quyền truy cập đã hết. Chọn lại thư mục.', 'Bỏ qua {0} tệp lỗi đọc/định dạng; sẽ thử lại.', 'Đã cập nhật {0} tệp log'],
+        en: ['Log folder Auto-Watch', 'Automatically import completed log rows. Imported data stays when watching stops.', 'Choose folder', 'Check now', 'Stop', 'Summary logs only', 'Stopped', 'Watching', 'Checking', 'No folder selected', '{0} files · {1} updates · Checked: {2}', 'Not checked yet', 'Waiting for a complete log row', 'This browser cannot watch folders. Use Chrome/Edge or the desktop app.', 'Cannot read folder: {0}', 'Folder permission expired. Choose the folder again.', '{0} files could not be read/parsed; will retry.', 'Updated {0} log files'],
+        ja: ['ログフォルダーの自動監視', '書き込み済みのログ行を自動で読み込みます。監視を停止してもデータは保持されます。', 'フォルダーを選択', '今すぐ確認', '停止', 'Summary ログのみ', '停止中', '監視中', '確認中', 'フォルダー未選択', '{0} ファイル · {1} 回更新 · 確認: {2}', '未確認', 'ログ行の書き込み完了を待機中', 'このブラウザーでは監視できません。Chrome/Edge またはデスクトップ版を使用してください。', 'フォルダーを読み込めません: {0}', 'アクセス権が失効しました。フォルダーを再選択してください。', '{0} ファイルを読み込めません。再試行します。', '{0} 個のログを更新しました'],
+        zh: ['日志文件夹自动监控', '自动导入已写完的日志行。停止监控后保留已导入数据。', '选择文件夹', '立即检查', '停止', '仅 Summary 日志', '已停止', '监控中', '检查中', '尚未选择文件夹', '{0} 个文件 · {1} 次更新 · 检查: {2}', '尚未检查', '等待日志行写入完成', '此浏览器不支持文件夹监控。请使用 Chrome/Edge 或桌面版。', '无法读取文件夹: {0}', '文件夹权限已过期。请重新选择。', '{0} 个文件无法读取或解析，将重试。', '已更新 {0} 个日志文件']
+    };
+    var keys = ['title', 'help', 'choose', 'refresh', 'stop', 'summary', 'stopped', 'running', 'checking', 'empty', 'detail', 'never', 'pending', 'unsupported', 'error', 'permission', 'retry', 'updated'];
+    Object.keys(words).forEach(function (lang) { keys.forEach(function (key, i) { QIT.I18N_DICT[lang]['watch.' + key] = words[lang][i]; }); });
+})(window.QIT);

@@ -29,3 +29,9 @@ pnpm-debug.log*
 # Temp & local caches
 *.tmp
 *.temp
+
+# Desktop outputs and relay state
+host/*.exe
+host/du-lieu/
+.relay/
+.test-output/

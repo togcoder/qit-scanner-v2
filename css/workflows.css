@@ -1,0 +1,16 @@
+.command-dialog { width: min(560px, calc(100vw - 32px)); padding: 16px; margin: min(12vh, 80px) auto auto; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: var(--shadow-lg); }
+.command-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 12px; }
+.command-heading h2 { font-size: 16px; }
+#command-search { width: 100%; min-height: 38px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--ink); background: var(--surface-2); }
+#command-results { max-height: min(48vh, 360px); overflow: auto; margin-top: 8px; }
+.command-result { display: block; width: 100%; min-height: 36px; border: 0; border-radius: 4px; padding: 8px 12px; color: var(--ink); background: transparent; text-align: left; }
+.command-result.active, .command-result:hover { background: var(--accent-soft); color: var(--accent); }
+.shop-floor .app-container { grid-template-columns: 0 minmax(0,1fr); }
+.shop-floor .navigation-rail { visibility: hidden; padding: 0; border: 0; }
+.shop-floor .verdict-title { font-size: clamp(36px, 5vw, 80px); line-height: 1.05; }
+.shop-floor #verdict-title { font-size: clamp(36px, 5vw, 80px); }
+.shop-floor .usb-input { font-size: clamp(22px, 3vw, 38px); }
+.shop-floor .scan-bottom-grid, .shop-floor #dut-inspector-container { display: none !important; }
+.shop-floor .snapshot-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.shop-floor .snapshot-val { font-size: clamp(22px, 3vw, 40px); }
+.shop-floor .usb-btn-submit { min-height: 48px; }
