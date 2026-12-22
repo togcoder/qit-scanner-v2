@@ -38,14 +38,18 @@ function switchTab(tabId) {
         activePane.classList.add('active');
     }
 
-    // Render nội dung tương ứng theo tab
+    renderAllViews();
+    if (tabId === 'scan' || tabId === 'audit') focusActiveScanInput();
+}
+
+// Tab ẩn sẽ lấy dữ liệu mới nhất khi người dùng chuyển sang tab đó.
+function renderAllViews() {
+    const tabId = currentTab;
     if (tabId === 'scan') {
         renderScanStatsOverview();
         renderScanHistoryTable();
-        focusActiveScanInput();
     } else if (tabId === 'audit') {
         renderAuditDashboard();
-        focusActiveScanInput();
     } else if (tabId === 'analysis') {
         renderAnalysisDashboard();
     } else if (tabId === 'parametric') {
@@ -57,14 +61,22 @@ function switchTab(tabId) {
     updateStatusBar();
 }
 
-function renderAllViews() {
-    renderScanStatsOverview();
-    renderScanHistoryTable();
-    if (typeof renderAuditDashboard === 'function') renderAuditDashboard();
-    renderAnalysisDashboard();
-    renderParametricDashboard();
-    renderFilesManager();
-    updateStatusBar();
+function renderTablePager(pager, total, size, page, handler) {
+    if (pager) pager.hidden = true;
+    const pages = Math.ceil(total / size);
+    page = Math.max(0, Math.min(page, pages - 1));
+    if (pager && pages > 1) {
+        pager.hidden = false;
+        pager.innerHTML = `
+            <button class="btn btn-sm btn-outline" onclick="${handler}(${page - 1})" ${page === 0 ? 'disabled' : ''}>◀</button>
+            <select class="settings-select" onchange="${handler}(Number(this.value))">
+                ${Array.from({ length: pages }, (_, i) =>
+                    `<option value="${i}" ${i === page ? 'selected' : ''}>${i * size + 1}–${Math.min((i + 1) * size, total)}</option>`
+                ).join('')}
+            </select>
+            <button class="btn btn-sm btn-outline" onclick="${handler}(${page + 1})" ${page === pages - 1 ? 'disabled' : ''}>▶</button>`;
+    }
+    return page;
 }
 
 function focusActiveScanInput() {
@@ -566,16 +578,23 @@ async function exportFullExcelReport() {
         ]);
     });
 
+    // Giữ cùng tập dữ liệu nếu người dùng đổi bộ lọc trong lúc tạo báo cáo.
+    const matrix = matrixData;
+    const records = filteredTimelineData;
+    const metrics = Array.from(parametricAnalysisMap.values());
+    const metricKeys = Array.from(allKnownMetrics.keys());
+
     // SHEET 3: MA TRẬN ĐA LƯỢT ĐO (MULTI-RUN MATRIX)
     const wsMatrix = workbook.addWorksheet('Multi-Run Matrix');
     const matrixHeader = ['STT', 'Serial Number / ID'];
-    matrixData.runs.forEach(r => matrixHeader.push(`${r.stationName} (${r.fileName})`));
+    matrix.runs.forEach(r => matrixHeader.push(`${r.stationName} (${r.fileName})`));
     matrixHeader.push(_t('Phán Định Cuối'), _t('Tổng Lần Đo'));
     wsMatrix.addRow(matrixHeader);
 
-    matrixData.rows.forEach((row, idx) => {
+    for (const [idx, row] of matrix.rows.entries()) {
+        if (idx % 500 === 0) await yieldToUI();
         const rowData = [idx + 1, row.rawSN || row.sn];
-        matrixData.runs.forEach(r => {
+        matrix.runs.forEach(r => {
             const res = row.runResults[r.id];
             if (!res) rowData.push('—');
             else if (res.pass) rowData.push(res.count > 1 ? `PASS (${res.count}x)` : 'PASS');
@@ -583,12 +602,12 @@ async function exportFullExcelReport() {
         });
         rowData.push(row.finalVerdict ? 'PASS' : 'FAIL', row.totalScans);
         wsMatrix.addRow(rowData);
-    });
+    }
 
     // SHEET 4: NĂNG LỰC QUY TRÌNH CPK (PARAMETRIC STATS)
     const wsCpk = workbook.addWorksheet('Parametric & Cpk');
     wsCpk.addRow([_t('Thông Số Đo'), _t('Điều Kiện Kích Thích'), _t('Đơn Vị'), _t('LSL (Min Limit)'), _t('USL (Max Limit)'), _t('Số Mẫu (N)'), _t('Trung Bình (Mean)'), _t('Độ Lệch Chuẩn (StdDev)'), 'Min', 'Max', 'Cp', 'Cpk', 'Ppk', _t('Đánh Giá Năng Lực')]);
-    parametricAnalysisMap.forEach(m => {
+    metrics.forEach(m => {
         let rating = 'N/A';
         if (m.cpk !== null) {
             if (m.cpk >= CFG.CPK_EXCELLENT) rating = _t('Xuất sắc (>=1.67)');
@@ -617,11 +636,11 @@ async function exportFullExcelReport() {
     // SHEET 5: TOÀN BỘ DỮ LIỆU ĐO CHI TIẾT (RAW RECORDS)
     const wsRaw = workbook.addWorksheet('Raw Measurements');
     const rawHeaders = ['ID', _t('Tệp Nguồn'), _t('Trạm Đo'), _t('Mã Model'), 'Serial Number', _t('Định Danh Gốc'), _t('Ngày Giờ'), _t('Kết Luận Tổng Thể'), _t('Lỗi Phát Hiện')];
-    const metricKeys = Array.from(allKnownMetrics.keys());
     metricKeys.forEach(k => rawHeaders.push(k));
     wsRaw.addRow(rawHeaders);
 
-    filteredTimelineData.forEach(r => {
+    for (const [idx, r] of records.entries()) {
+        if (idx % 500 === 0) await yieldToUI();
         const row = [
             r.id,
             r.fileName,
@@ -641,7 +660,7 @@ async function exportFullExcelReport() {
             }
         });
         wsRaw.addRow(row);
-    });
+    }
 
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });

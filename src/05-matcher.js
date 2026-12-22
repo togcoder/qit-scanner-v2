@@ -1,5 +1,6 @@
 /* ════════════ THUẬT TOÁN ĐỐI SOÁT & TÌM KIẾM MÃ VẠCH V2 PRO ════════════ */
 
+const historyIndexes = new WeakMap();
 var MATCH_TIER = { EXACT: 100, SUFFIX: 80, PREFIX: 60, CONTAINS: 40, REVERSE: 20 };
 function getMatchTierName(tier) {
     var names = {
@@ -65,10 +66,27 @@ function findAllRecordsForDUT(record) {
     const targetClean = record.cleanSN;
     const targetSeri = record.cleanSeri;
     const pool = (filteredTimelineData && filteredTimelineData.length > 0) ? filteredTimelineData : timelineData;
-    return pool.filter(r =>
-        (targetClean && r.cleanSN === targetClean) ||
-        (targetSeri && targetSeri.length >= 4 && r.cleanSeri === targetSeri)
-    ).sort((a, b) => (a.timestamp ? a.timestamp.getTime() : 0) - (b.timestamp ? b.timestamp.getTime() : 0));
+    // Bộ lọc tạo mảng mới. WeakMap cho phép giải phóng chỉ mục cũ khi đổi tập dữ liệu.
+    let index = historyIndexes.get(pool);
+    if (!index || index.length !== pool.length) {
+        index = { length: pool.length, full: new Map(), serial: new Map() };
+        pool.forEach((r, i) => {
+            for (const [key, map] of [[r.cleanSN, index.full], [r.cleanSeri, index.serial]]) {
+                if (!key) continue;
+                if (!map.has(key)) map.set(key, []);
+                map.get(key).push(i);
+            }
+        });
+        historyIndexes.set(pool, index);
+    }
+    const positions = new Set(index.full.get(targetClean));
+    if (targetSeri && targetSeri.length >= 4) {
+        for (const i of index.serial.get(targetSeri) || []) positions.add(i);
+    }
+    // Giữ thứ tự nhập nếu hai lần đo trùng thời gian.
+    return Array.from(positions).sort((a, b) =>
+        (pool[a].timestamp?.getTime() || 0) - (pool[b].timestamp?.getTime() || 0) || a - b
+    ).map(i => pool[i]);
 }
 
 /**

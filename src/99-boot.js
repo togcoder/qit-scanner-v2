@@ -285,7 +285,7 @@ async function extractFilesFromDataTransfer(dataTransfer) {
         }
     } else if (dataTransfer.files && dataTransfer.files.length > 0) {
         const arr = Array.from(dataTransfer.files).filter(f => !isNonLogBinaryFile(f.name));
-        files.push(...arr);
+        for (const file of arr) files.push(file);
     }
 
     return files;
@@ -674,7 +674,7 @@ function handleSelectedFiles(files, isFromFolder = false, autoProcess = false) {
     }
 }
 
-function renderFilePreviewList() {
+function renderFilePreviewList(page = 0) {
     const preview = document.getElementById('file-list-preview');
     const processBtn = document.getElementById('btn-process');
     if (!preview) return;
@@ -686,7 +686,9 @@ function renderFilePreviewList() {
     }
 
     let html = '<div class="preview-stack" style="max-height:180px; overflow-y:auto; text-align:left;">';
-    filesToLoad.forEach((f, idx) => {
+    const pager = document.createElement('div');
+    const start = renderTablePager(pager, filesToLoad.length, 100, page, 'renderFilePreviewList') * 100;
+    filesToLoad.slice(start, start + 100).forEach(f => {
         const displayName = f.webkitRelativePath || f.name;
         const isSum = /summary/i.test(f.name);
         html += `
@@ -701,7 +703,7 @@ function renderFilePreviewList() {
     });
     html += '</div>';
 
-    preview.innerHTML = html;
+    preview.innerHTML = (pager.innerHTML || '') + html;
     if (processBtn) processBtn.disabled = false;
 }
 

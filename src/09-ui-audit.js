@@ -678,24 +678,6 @@ const AUDIT_PAGE_SIZE = 100;
 let auditPage = 0;
 let auditPageGroup = null;
 
-function renderAuditPager(pager, total, size, page, handler) {
-    if (pager) pager.hidden = true;
-    const pages = Math.ceil(total / size);
-    page = Math.max(0, Math.min(page, pages - 1));
-    if (pager && pages > 1) {
-        pager.hidden = false;
-        pager.innerHTML = `
-            <button class="btn btn-sm btn-outline" onclick="${handler}(${page - 1})" ${page === 0 ? 'disabled' : ''}>◀</button>
-            <select class="settings-select" onchange="${handler}(Number(this.value))">
-                ${Array.from({ length: pages }, (_, i) =>
-                    `<option value="${i}" ${i === page ? 'selected' : ''}>${i * size + 1}–${Math.min((i + 1) * size, total)}</option>`
-                ).join('')}
-            </select>
-            <button class="btn btn-sm btn-outline" onclick="${handler}(${page + 1})" ${page === pages - 1 ? 'disabled' : ''}>▶</button>`;
-    }
-    return page;
-}
-
 const GROUP_PAGE_SIZE = 40;
 let groupPage = 0;
 let lastActiveGroup = null;
@@ -1207,7 +1189,7 @@ function renderAuditGroupsPanel(lookup) {
         const selected = groups.findIndex(g => g.id === lastActiveGroup);
         groupPage = Math.floor(Math.max(0, selected) / GROUP_PAGE_SIZE);
     }
-    groupPage = renderAuditPager(document.getElementById('audit-group-pager'),
+    groupPage = renderTablePager(document.getElementById('audit-group-pager'),
         groups.length, GROUP_PAGE_SIZE, groupPage, 'changeAuditGroupPage');
     if (groups.length === 0) {
         container.innerHTML = `
@@ -1366,7 +1348,7 @@ function renderAuditTable(lookup = createAuditLookup()) {
     }
 
     let html = '';
-    auditPage = renderAuditPager(pager, filtered.length, AUDIT_PAGE_SIZE, auditPage, 'changeAuditPage');
+    auditPage = renderTablePager(pager, filtered.length, AUDIT_PAGE_SIZE, auditPage, 'changeAuditPage');
     const start = auditPage * AUDIT_PAGE_SIZE;
     filtered.slice(start, start + AUDIT_PAGE_SIZE).forEach(item => {
         const isDone = (item.scanCount || 0) > 0;
@@ -1699,6 +1681,7 @@ function exportAuditHTML() {
       <option value="MISSING">${_t('Chỉ mã CÒN THIẾU ({0})', missing)}</option>
     </select>
     <input type="text" id="auditRptSearchInput" placeholder="${_t('🔍 Tìm kiếm mã mục tiêu...')}" oninput="applyFilters()" style="min-width:240px;">
+    <span id="reportPager" hidden></span>
     <span id="auditRptMatchCount" style="font-size:12px; color:var(--txt-sub); margin-left:auto; font-weight:700;"></span>
   </div>
   <div class="card">
@@ -1724,7 +1707,8 @@ function exportAuditHTML() {
 </div>
 <script>
   const items = ${itemsJson};
-  function applyFilters() {
+  ${renderTablePager.toString()}
+  function applyFilters(page = 0) {
     const grp = document.getElementById('groupSelect').value;
     const filter = document.getElementById('auditRptFilterSelect').value;
     const q = document.getElementById('auditRptSearchInput').value.trim().toUpperCase();
@@ -1735,11 +1719,14 @@ function exportAuditHTML() {
       if (filter === 'MISSING' && item.scanned) return;
       if (q && !item.rawId.toUpperCase().includes(q) && !item.groupName.toUpperCase().includes(q)) return;
       matches++;
+      if (matches <= page * 100 || matches > (page + 1) * 100) return;
       const statusBadge = item.scanned ? ('<span class="badge badge-pass">' + '${_t('✓ ĐÃ QUÉT')}' + '</span>') : ('<span class="badge badge-fail">' + '${_t('✕ CHƯA QUÉT')}' + '</span>');
       const klBadge = item.klippelQC === 'PASS' ? '<span class="badge badge-pass">✓ PASS</span>' : (item.klippelQC === 'FAIL' ? '<span class="badge badge-fail">✕ FAIL</span>' : item.klippelQC);
       html += '<tr><td>' + item.index + '</td><td style="text-align:left;color:var(--cyan);font-weight:700;">' + item.groupName + '</td><td style="text-align:left;font-family:monospace;font-weight:700;">' + item.rawId + '</td><td>' + statusBadge + '</td><td>' + item.scanCount + '</td><td>' + item.firstScanTime + '</td><td>' + item.lastScanTime + '</td><td>' + klBadge + '</td><td>' + item.station + '</td></tr>';
     });
     document.getElementById('auditTbody').innerHTML = html || ('<tr><td colspan="9" style="padding:24px;color:var(--txt-sub);">' + '${_t('Không có mã phù hợp.')}' + '</td></tr>');
+    renderTablePager(document.getElementById('reportPager'), matches, 100, page, 'applyFilters');
+    document.getElementById('auditTbody').closest('table').parentElement.scrollTop = 0;
     document.getElementById('auditRptMatchCount').innerHTML = '${_t('Hiển thị')}: <strong style="color:var(--cyan);">' + matches + '</strong> ${_t('mã')}';
   }
   applyFilters();

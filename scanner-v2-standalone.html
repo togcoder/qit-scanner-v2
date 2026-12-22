@@ -3837,6 +3837,7 @@ body.light-theme .qit-acoustic-ripple {
                 <button class="btn-icon" onclick="closeDrilldownModal()">✕</button>
             </div>
             <div class="modal-body">
+                <div id="drilldown-pager" hidden></div>
                 <div class="table-wrapper">
                     <table class="data-table">
                         <thead>
@@ -8745,8 +8746,11 @@ function normalPdf(x, mean, stdDev) {
 function createHistogramBins(values, binCount = 15, lsl = null, usl = null) {
     if (!values || values.length === 0) return { bins: [], labels: [], counts: [] };
 
-    let minVal = Math.min(...values);
-    let maxVal = Math.max(...values);
+    let minVal = Infinity, maxVal = -Infinity;
+    for (const value of values) {
+        if (value < minVal) minVal = value;
+        if (value > maxVal) maxVal = value;
+    }
 
     if (typeof lsl === 'number' && !isNaN(lsl)) minVal = Math.min(minVal, lsl);
     if (typeof usl === 'number' && !isNaN(usl)) maxVal = Math.max(maxVal, usl);
@@ -8939,8 +8943,26 @@ function processFiles() {
 /**
  * Xử lý danh sách nhiều file log đầu vào
  */
-async function processMultipleLogFiles(fileList) {
-    if (!fileList || fileList.length === 0) return;
+let importQueue = Promise.resolve();
+
+async function runImportSteps(steps) {
+    let start = performance.now();
+    while (!steps.next().done) {
+        if (performance.now() - start >= 12) {
+            await yieldToUI();
+            start = performance.now();
+        }
+    }
+}
+
+function processMultipleLogFiles(fileList) {
+    if (!fileList || !fileList.length) return importQueue;
+    const files = Array.from(fileList);
+    importQueue = importQueue.then(() => importLogBatch(files));
+    return importQueue;
+}
+
+async function importLogBatch(fileList) {
 
     showSplash(_t('ĐANG NẠP DỮ LIỆU...'), _t('Đang xử lý {0} tệp log Klippel QC', fileList.length));
     setProcessingButtonState(true, _t('ĐANG ĐỌC & PHÂN TÍCH TỆP...'));
@@ -8950,18 +8972,19 @@ async function processMultipleLogFiles(fileList) {
     try {
         for (let i = 0; i < fileList.length; i++) {
             const file = fileList[i];
+            showSplash(null, `${i + 1} / ${fileList.length} · ${file.name}`);
             const fileId = `FILE_${Date.now()}_${i}_${Math.random().toString(36).substr(2, 4)}`;
             const textContent = await readFileAsText(file);
-            processSingleLogFile(textContent, file.name, fileId);
+            await runImportSteps(parseLogSteps(textContent, file.name, fileId));
         }
 
-        completeImport();
+        await completeImport();
     } catch (err) {
         console.error('File parsing error:', err);
         showToast(_t('❌ Đã xảy ra lỗi khi đọc tệp: {0}', err.message), 'error');
         setProcessingButtonState(false, _t('TIẾN HÀNH XỬ LÝ DỮ LIỆU'));
     } finally {
-        setTimeout(() => hideSplash(), 400);
+        hideSplash();
     }
 }
 
@@ -8981,6 +9004,11 @@ function readFileAsText(file) {
  * Phân tích cấu trúc của một tệp log Klippel QC duy nhất
  */
 function processSingleLogFile(rawContent, fileName, fileId) {
+    const steps = parseLogSteps(rawContent, fileName, fileId);
+    while (!steps.next().done) { /* API đồng bộ cho dữ liệu mẫu và kiểm thử */ }
+}
+
+function* parseLogSteps(rawContent, fileName, fileId) {
     if (!rawContent || !rawContent.trim()) return;
 
     const lines = rawContent.split(/\r?\n/).map(l => l.replace(/\r$/, '')).filter(line => line.trim().length > 0);
@@ -9014,6 +9042,7 @@ function processSingleLogFile(rawContent, fileName, fileId) {
 
     // 4. Bóc tách từng bản ghi đo kiểm
     for (let rowIdx = headerRowIndex + 1; rowIdx < lines.length; rowIdx++) {
+        if (rowIdx % 256 === 0) yield;
         const line = lines[rowIdx];
         const cols = splitDelimitedLine(line, delimiter);
         if (cols.length < 2) continue;
@@ -9396,7 +9425,7 @@ function extractStationFromDbPath(dbPath, fileName) {
 /**
  * Hoàn tất quá trình nạp tệp và chuyển sang màn hình chính
  */
-function completeImport() {
+async function completeImport() {
     if (dictLookupClean.size === 0 && timelineData.length === 0) {
         setProcessingButtonState(false, _t('TIẾN HÀNH XỬ LÝ DỮ LIỆU'));
         showToast(_t('❌ Không đọc được bản ghi nào. Kiểm tra lại định dạng tệp.'), 'error');
@@ -9410,10 +9439,7 @@ function completeImport() {
     if (setupScr) setupScr.classList.add('hidden');
     if (mainScr) mainScr.classList.remove('hidden');
 
-    applyFileFiltersAndRecalculate();
-    if (typeof syncAuditWithKlippelLogs === 'function') {
-        syncAuditWithKlippelLogs();
-    }
+    await runImportSteps(recalculateSteps());
     showToast(_t('✅ Đã nạp thành công {0} tệp ({1} bản ghi đo)!', loadedFilesMap.size, timelineData.length.toLocaleString()), 'success');
 }
 
@@ -9558,6 +9584,7 @@ function loadBuiltInDemoKlippelLogs(silent = false) {
 /* ── Module: 05-matcher.js ── */
 /* ════════════ THUẬT TOÁN ĐỐI SOÁT & TÌM KIẾM MÃ VẠCH V2 PRO ════════════ */
 
+const historyIndexes = new WeakMap();
 var MATCH_TIER = { EXACT: 100, SUFFIX: 80, PREFIX: 60, CONTAINS: 40, REVERSE: 20 };
 function getMatchTierName(tier) {
     var names = {
@@ -9623,10 +9650,27 @@ function findAllRecordsForDUT(record) {
     const targetClean = record.cleanSN;
     const targetSeri = record.cleanSeri;
     const pool = (filteredTimelineData && filteredTimelineData.length > 0) ? filteredTimelineData : timelineData;
-    return pool.filter(r =>
-        (targetClean && r.cleanSN === targetClean) ||
-        (targetSeri && targetSeri.length >= 4 && r.cleanSeri === targetSeri)
-    ).sort((a, b) => (a.timestamp ? a.timestamp.getTime() : 0) - (b.timestamp ? b.timestamp.getTime() : 0));
+    // Bộ lọc tạo mảng mới. WeakMap cho phép giải phóng chỉ mục cũ khi đổi tập dữ liệu.
+    let index = historyIndexes.get(pool);
+    if (!index || index.length !== pool.length) {
+        index = { length: pool.length, full: new Map(), serial: new Map() };
+        pool.forEach((r, i) => {
+            for (const [key, map] of [[r.cleanSN, index.full], [r.cleanSeri, index.serial]]) {
+                if (!key) continue;
+                if (!map.has(key)) map.set(key, []);
+                map.get(key).push(i);
+            }
+        });
+        historyIndexes.set(pool, index);
+    }
+    const positions = new Set(index.full.get(targetClean));
+    if (targetSeri && targetSeri.length >= 4) {
+        for (const i of index.serial.get(targetSeri) || []) positions.add(i);
+    }
+    // Giữ thứ tự nhập nếu hai lần đo trùng thời gian.
+    return Array.from(positions).sort((a, b) =>
+        (pool[a].timestamp?.getTime() || 0) - (pool[b].timestamp?.getTime() || 0) || a - b
+    ).map(i => pool[i]);
 }
 
 /**
@@ -9861,6 +9905,11 @@ function matchScanToTargets(rawScan, targets, mode) {
  * Áp dụng bộ lọc tệp/trạm đo và tính toán lại toàn bộ KPI, Pareto, Ma trận, Tương quan, Cpk
  */
 function applyFileFiltersAndRecalculate() {
+    const steps = recalculateSteps();
+    while (!steps.next().done) { /* Đồng bộ khi đổi bộ lọc */ }
+}
+
+function* recalculateSteps() {
     // 1. Lọc tập bản ghi dữ liệu theo tệp kích hoạt
     if (currentActiveFileFilter === 'ALL') {
         filteredTimelineData = timelineData.filter(r => {
@@ -9872,23 +9921,30 @@ function applyFileFiltersAndRecalculate() {
     }
 
     // 2. Tính toán KPI & Pareto Lỗi
+    yield;
     calculateAnalysisKPIs();
 
     // 3. Tính toán Ma Trận Đa Lượt Đo (Multi-Run Matrix)
+    yield;
     calculateMatrixData();
 
     // 4. Tính toán Ma Trận Tương Quan Lỗi Chéo (Defect Co-occurrence Matrix)
+    yield;
     calculateCorrelationData();
 
     // 5. Tính toán Phân Tích Ca Kíp (Shift Analytics) & Diễn Biến Sản Xuất Đa Khung Giờ
+    yield;
     calculateShiftData();
+    yield;
     calculateProductionTimelineData();
 
     // 6. Tính toán So Sánh Năng Lực Trạm & Model (Benchmarking)
+    yield;
     calculateBenchmarkData();
 
     // 7. Tính toán Thống kê Thông số Đo & Năng lực Cpk
-    calculateParametricCpkStats();
+    yield;
+    yield* parametricSteps();
 
     // 8. Cập nhật giao diện toàn diện
     renderAllViews();
@@ -10078,6 +10134,7 @@ function calculateMatrixData() {
     });
 
     const unitMap = new Map();
+    const runOrder = new Map(matrixData.runs.map((run, i) => [run.id, i]));
 
     analysisData.events.forEach(ev => {
         const sn = ev.sn;
@@ -10096,39 +10153,46 @@ function calculateMatrixData() {
 
         let lastVerdict = null;
 
-        matrixData.runs.forEach(run => {
-            const runRecords = ev.records.filter(r => r.fileId === run.id);
-            if (runRecords.length > 0) {
-                // Chọn kết quả Lần đầu hay Lần cuối theo cấu hình matrixEvalMode
-                const targetRunRec = matrixEvalMode === 'FIRST' ? runRecords[0] : runRecords[runRecords.length - 1];
-                const pass = isRecordPass(targetRunRec);
-                const activeErrs = activeErrors(targetRunRec.errors);
-
-                if (!pass || activeErrs.length > 0) {
-                    row.hasFail = true;
-                }
-
-                if (lastVerdict !== null && lastVerdict !== pass) {
-                    row.hasChanged = true;
-                }
-                lastVerdict = pass;
-
-                row.runResults[run.id] = {
-                    pass: pass,
-                    errors: activeErrs.map(e => getMappedName(e)),
-                    rawErrors: activeErrs,
-                    count: runRecords.length,
-                    timestamp: targetRunRec.timestamp ? targetRunRec.timestamp.toLocaleString() : '—',
-                    stationName: targetRunRec.stationName,
-                    modelName: targetRunRec.modelName || run.modelName,
-                    fileName: targetRunRec.fileName,
-                    recordId: targetRunRec.id,
-                    metrics: targetRunRec.metrics || {}
-                };
-            } else {
-                row.runResults[run.id] = null;
+        // Chỉ lưu các lượt có dữ liệu, theo đúng thứ tự cột của ma trận.
+        const byRun = new Map();
+        for (const rec of ev.records) {
+            const order = runOrder.get(rec.fileId);
+            if (order === undefined) continue;
+            const entry = byRun.get(order);
+            if (!entry) byRun.set(order, { targetRunRec: rec, count: 1 });
+            else {
+                entry.count++;
+                if (matrixEvalMode !== 'FIRST') entry.targetRunRec = rec;
             }
-        });
+        }
+        for (const order of Array.from(byRun.keys()).sort((a, b) => a - b)) {
+            const run = matrixData.runs[order];
+            const { targetRunRec, count } = byRun.get(order);
+            const pass = isRecordPass(targetRunRec);
+            const activeErrs = activeErrors(targetRunRec.errors);
+
+            if (!pass || activeErrs.length > 0) {
+                row.hasFail = true;
+            }
+
+            if (lastVerdict !== null && lastVerdict !== pass) {
+                row.hasChanged = true;
+            }
+            lastVerdict = pass;
+
+            row.runResults[run.id] = {
+                pass: pass,
+                errors: activeErrs.map(e => getMappedName(e)),
+                rawErrors: activeErrs,
+                count: count,
+                timestamp: targetRunRec.timestamp ? targetRunRec.timestamp.toLocaleString() : '—',
+                stationName: targetRunRec.stationName,
+                modelName: targetRunRec.modelName || run.modelName,
+                fileName: targetRunRec.fileName,
+                recordId: targetRunRec.id,
+                metrics: targetRunRec.metrics || {}
+            };
+        }
 
         unitMap.set(sn, row);
     });
@@ -10625,25 +10689,32 @@ function calculateBenchmarkData() {
  * Tính toán Năng lực Quy trình Cpk cho toàn bộ thông số đo liên tục (Chuẩn SPC Klippel QC & 6-Sigma)
  */
 function calculateParametricCpkStats() {
+    const steps = parametricSteps();
+    while (!steps.next().done) { /* Đồng bộ khi đổi chế độ Cpk */ }
+}
+
+function* parametricSteps() {
     parametricAnalysisMap.clear();
 
-    allKnownMetrics.forEach((mMeta, metricKey) => {
+    const passed = filteredTimelineData.map(isRecordPass);
+    for (const [metricKey, mMeta] of allKnownMetrics) {
+        yield;
         const allValues = [];
         const passValues = [];
         const recordsWithVal = [];
 
-        filteredTimelineData.forEach(r => {
+        filteredTimelineData.forEach((r, i) => {
             if (r.metrics && r.metrics[metricKey] && r.metrics[metricKey].value !== null && !isNaN(r.metrics[metricKey].value)) {
                 const val = r.metrics[metricKey].value;
                 allValues.push(val);
-                if (isRecordPass(r)) {
+                if (passed[i]) {
                     passValues.push(val);
                 }
-                recordsWithVal.push({ val, record: r });
+                recordsWithVal.push(r);
             }
         });
 
-        if (allValues.length === 0) return;
+        if (allValues.length === 0) continue;
 
         // Chọn tập giá trị theo bộ lọc dữ liệu Cpk (Mặc định: 'PASS_ONLY' chuẩn SPC để đánh giá đúng năng lực biến thiên tự nhiên)
         const filterMode = CFG.CPK_DATA_FILTER || 'PASS_ONLY';
@@ -10664,7 +10735,7 @@ function calculateParametricCpkStats() {
         const stats = calcCpk(selectedValues, mMeta.minLimit, mMeta.maxLimit);
 
         // Tính Ppk trên toàn bộ sản phẩm thực tế (Bao gồm cả hàng lỗi)
-        const overallStats = calcCpk(allValues, mMeta.minLimit, mMeta.maxLimit);
+        const overallStats = selectedValues === allValues ? stats : calcCpk(allValues, mMeta.minLimit, mMeta.maxLimit);
 
         // Tính độ lệch tâm k (Process Off-center index)
         let kFactor = null;
@@ -10682,9 +10753,8 @@ function calculateParametricCpkStats() {
             const range = (usl !== null && lsl !== null) ? (usl - lsl) : ((usl || lsl || 10) * 0.2);
             const margin = range * (CFG.NEAR_FAIL_MARGIN_PCT / 100);
 
-            recordsWithVal.forEach(item => {
-                const val = item.val;
-                const r = item.record;
+            recordsWithVal.forEach((r, i) => {
+                const val = allValues[i];
                 let isNear = false;
                 let nearLimit = '';
 
@@ -10737,7 +10807,7 @@ function calculateParametricCpkStats() {
             histogram: hist,
             nearFailList: nearFailList
         });
-    });
+    }
 
     if (!currentSelectedMetric && parametricAnalysisMap.size > 0) {
         currentSelectedMetric = parametricAnalysisMap.keys().next().value;
@@ -10786,14 +10856,18 @@ function switchTab(tabId) {
         activePane.classList.add('active');
     }
 
-    // Render nội dung tương ứng theo tab
+    renderAllViews();
+    if (tabId === 'scan' || tabId === 'audit') focusActiveScanInput();
+}
+
+// Tab ẩn sẽ lấy dữ liệu mới nhất khi người dùng chuyển sang tab đó.
+function renderAllViews() {
+    const tabId = currentTab;
     if (tabId === 'scan') {
         renderScanStatsOverview();
         renderScanHistoryTable();
-        focusActiveScanInput();
     } else if (tabId === 'audit') {
         renderAuditDashboard();
-        focusActiveScanInput();
     } else if (tabId === 'analysis') {
         renderAnalysisDashboard();
     } else if (tabId === 'parametric') {
@@ -10805,14 +10879,22 @@ function switchTab(tabId) {
     updateStatusBar();
 }
 
-function renderAllViews() {
-    renderScanStatsOverview();
-    renderScanHistoryTable();
-    if (typeof renderAuditDashboard === 'function') renderAuditDashboard();
-    renderAnalysisDashboard();
-    renderParametricDashboard();
-    renderFilesManager();
-    updateStatusBar();
+function renderTablePager(pager, total, size, page, handler) {
+    if (pager) pager.hidden = true;
+    const pages = Math.ceil(total / size);
+    page = Math.max(0, Math.min(page, pages - 1));
+    if (pager && pages > 1) {
+        pager.hidden = false;
+        pager.innerHTML = `
+            <button class="btn btn-sm btn-outline" onclick="${handler}(${page - 1})" ${page === 0 ? 'disabled' : ''}>◀</button>
+            <select class="settings-select" onchange="${handler}(Number(this.value))">
+                ${Array.from({ length: pages }, (_, i) =>
+                    `<option value="${i}" ${i === page ? 'selected' : ''}>${i * size + 1}–${Math.min((i + 1) * size, total)}</option>`
+                ).join('')}
+            </select>
+            <button class="btn btn-sm btn-outline" onclick="${handler}(${page + 1})" ${page === pages - 1 ? 'disabled' : ''}>▶</button>`;
+    }
+    return page;
 }
 
 function focusActiveScanInput() {
@@ -11314,16 +11396,23 @@ async function exportFullExcelReport() {
         ]);
     });
 
+    // Giữ cùng tập dữ liệu nếu người dùng đổi bộ lọc trong lúc tạo báo cáo.
+    const matrix = matrixData;
+    const records = filteredTimelineData;
+    const metrics = Array.from(parametricAnalysisMap.values());
+    const metricKeys = Array.from(allKnownMetrics.keys());
+
     // SHEET 3: MA TRẬN ĐA LƯỢT ĐO (MULTI-RUN MATRIX)
     const wsMatrix = workbook.addWorksheet('Multi-Run Matrix');
     const matrixHeader = ['STT', 'Serial Number / ID'];
-    matrixData.runs.forEach(r => matrixHeader.push(`${r.stationName} (${r.fileName})`));
+    matrix.runs.forEach(r => matrixHeader.push(`${r.stationName} (${r.fileName})`));
     matrixHeader.push(_t('Phán Định Cuối'), _t('Tổng Lần Đo'));
     wsMatrix.addRow(matrixHeader);
 
-    matrixData.rows.forEach((row, idx) => {
+    for (const [idx, row] of matrix.rows.entries()) {
+        if (idx % 500 === 0) await yieldToUI();
         const rowData = [idx + 1, row.rawSN || row.sn];
-        matrixData.runs.forEach(r => {
+        matrix.runs.forEach(r => {
             const res = row.runResults[r.id];
             if (!res) rowData.push('—');
             else if (res.pass) rowData.push(res.count > 1 ? `PASS (${res.count}x)` : 'PASS');
@@ -11331,12 +11420,12 @@ async function exportFullExcelReport() {
         });
         rowData.push(row.finalVerdict ? 'PASS' : 'FAIL', row.totalScans);
         wsMatrix.addRow(rowData);
-    });
+    }
 
     // SHEET 4: NĂNG LỰC QUY TRÌNH CPK (PARAMETRIC STATS)
     const wsCpk = workbook.addWorksheet('Parametric & Cpk');
     wsCpk.addRow([_t('Thông Số Đo'), _t('Điều Kiện Kích Thích'), _t('Đơn Vị'), _t('LSL (Min Limit)'), _t('USL (Max Limit)'), _t('Số Mẫu (N)'), _t('Trung Bình (Mean)'), _t('Độ Lệch Chuẩn (StdDev)'), 'Min', 'Max', 'Cp', 'Cpk', 'Ppk', _t('Đánh Giá Năng Lực')]);
-    parametricAnalysisMap.forEach(m => {
+    metrics.forEach(m => {
         let rating = 'N/A';
         if (m.cpk !== null) {
             if (m.cpk >= CFG.CPK_EXCELLENT) rating = _t('Xuất sắc (>=1.67)');
@@ -11365,11 +11454,11 @@ async function exportFullExcelReport() {
     // SHEET 5: TOÀN BỘ DỮ LIỆU ĐO CHI TIẾT (RAW RECORDS)
     const wsRaw = workbook.addWorksheet('Raw Measurements');
     const rawHeaders = ['ID', _t('Tệp Nguồn'), _t('Trạm Đo'), _t('Mã Model'), 'Serial Number', _t('Định Danh Gốc'), _t('Ngày Giờ'), _t('Kết Luận Tổng Thể'), _t('Lỗi Phát Hiện')];
-    const metricKeys = Array.from(allKnownMetrics.keys());
     metricKeys.forEach(k => rawHeaders.push(k));
     wsRaw.addRow(rawHeaders);
 
-    filteredTimelineData.forEach(r => {
+    for (const [idx, r] of records.entries()) {
+        if (idx % 500 === 0) await yieldToUI();
         const row = [
             r.id,
             r.fileName,
@@ -11389,7 +11478,7 @@ async function exportFullExcelReport() {
             }
         });
         wsRaw.addRow(row);
-    });
+    }
 
     const buffer = await workbook.xlsx.writeBuffer();
     const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
@@ -12805,24 +12894,6 @@ const AUDIT_PAGE_SIZE = 100;
 let auditPage = 0;
 let auditPageGroup = null;
 
-function renderAuditPager(pager, total, size, page, handler) {
-    if (pager) pager.hidden = true;
-    const pages = Math.ceil(total / size);
-    page = Math.max(0, Math.min(page, pages - 1));
-    if (pager && pages > 1) {
-        pager.hidden = false;
-        pager.innerHTML = `
-            <button class="btn btn-sm btn-outline" onclick="${handler}(${page - 1})" ${page === 0 ? 'disabled' : ''}>◀</button>
-            <select class="settings-select" onchange="${handler}(Number(this.value))">
-                ${Array.from({ length: pages }, (_, i) =>
-                    `<option value="${i}" ${i === page ? 'selected' : ''}>${i * size + 1}–${Math.min((i + 1) * size, total)}</option>`
-                ).join('')}
-            </select>
-            <button class="btn btn-sm btn-outline" onclick="${handler}(${page + 1})" ${page === pages - 1 ? 'disabled' : ''}>▶</button>`;
-    }
-    return page;
-}
-
 const GROUP_PAGE_SIZE = 40;
 let groupPage = 0;
 let lastActiveGroup = null;
@@ -13334,7 +13405,7 @@ function renderAuditGroupsPanel(lookup) {
         const selected = groups.findIndex(g => g.id === lastActiveGroup);
         groupPage = Math.floor(Math.max(0, selected) / GROUP_PAGE_SIZE);
     }
-    groupPage = renderAuditPager(document.getElementById('audit-group-pager'),
+    groupPage = renderTablePager(document.getElementById('audit-group-pager'),
         groups.length, GROUP_PAGE_SIZE, groupPage, 'changeAuditGroupPage');
     if (groups.length === 0) {
         container.innerHTML = `
@@ -13493,7 +13564,7 @@ function renderAuditTable(lookup = createAuditLookup()) {
     }
 
     let html = '';
-    auditPage = renderAuditPager(pager, filtered.length, AUDIT_PAGE_SIZE, auditPage, 'changeAuditPage');
+    auditPage = renderTablePager(pager, filtered.length, AUDIT_PAGE_SIZE, auditPage, 'changeAuditPage');
     const start = auditPage * AUDIT_PAGE_SIZE;
     filtered.slice(start, start + AUDIT_PAGE_SIZE).forEach(item => {
         const isDone = (item.scanCount || 0) > 0;
@@ -13826,6 +13897,7 @@ function exportAuditHTML() {
       <option value="MISSING">${_t('Chỉ mã CÒN THIẾU ({0})', missing)}</option>
     </select>
     <input type="text" id="auditRptSearchInput" placeholder="${_t('🔍 Tìm kiếm mã mục tiêu...')}" oninput="applyFilters()" style="min-width:240px;">
+    <span id="reportPager" hidden></span>
     <span id="auditRptMatchCount" style="font-size:12px; color:var(--txt-sub); margin-left:auto; font-weight:700;"></span>
   </div>
   <div class="card">
@@ -13851,7 +13923,8 @@ function exportAuditHTML() {
 </div>
 <script>
   const items = ${itemsJson};
-  function applyFilters() {
+  ${renderTablePager.toString()}
+  function applyFilters(page = 0) {
     const grp = document.getElementById('groupSelect').value;
     const filter = document.getElementById('auditRptFilterSelect').value;
     const q = document.getElementById('auditRptSearchInput').value.trim().toUpperCase();
@@ -13862,11 +13935,14 @@ function exportAuditHTML() {
       if (filter === 'MISSING' && item.scanned) return;
       if (q && !item.rawId.toUpperCase().includes(q) && !item.groupName.toUpperCase().includes(q)) return;
       matches++;
+      if (matches <= page * 100 || matches > (page + 1) * 100) return;
       const statusBadge = item.scanned ? ('<span class="badge badge-pass">' + '${_t('✓ ĐÃ QUÉT')}' + '</span>') : ('<span class="badge badge-fail">' + '${_t('✕ CHƯA QUÉT')}' + '</span>');
       const klBadge = item.klippelQC === 'PASS' ? '<span class="badge badge-pass">✓ PASS</span>' : (item.klippelQC === 'FAIL' ? '<span class="badge badge-fail">✕ FAIL</span>' : item.klippelQC);
       html += '<tr><td>' + item.index + '</td><td style="text-align:left;color:var(--cyan);font-weight:700;">' + item.groupName + '</td><td style="text-align:left;font-family:monospace;font-weight:700;">' + item.rawId + '</td><td>' + statusBadge + '</td><td>' + item.scanCount + '</td><td>' + item.firstScanTime + '</td><td>' + item.lastScanTime + '</td><td>' + klBadge + '</td><td>' + item.station + '</td></tr>';
     });
     document.getElementById('auditTbody').innerHTML = html || ('<tr><td colspan="9" style="padding:24px;color:var(--txt-sub);">' + '${_t('Không có mã phù hợp.')}' + '</td></tr>');
+    renderTablePager(document.getElementById('reportPager'), matches, 100, page, 'applyFilters');
+    document.getElementById('auditTbody').closest('table').parentElement.scrollTop = 0;
     document.getElementById('auditRptMatchCount').innerHTML = '${_t('Hiển thị')}: <strong style="color:var(--cyan);">' + matches + '</strong> ${_t('mã')}';
   }
   applyFilters();
@@ -14381,6 +14457,12 @@ function removeFlagZone(idx) {
 }
 
 /* ════════════ KHÔNG GIAN 2: MA TRẬN ĐA LƯỢT & TƯƠNG QUAN LỖI CHÉO ════════════ */
+let matrixPage = 0;
+function changeMatrixPage(page) {
+    matrixPage = page;
+    renderWorkspace2_Matrix(document.getElementById('analysis-workspace-content'));
+}
+
 function renderWorkspace2_Matrix(container) {
     const { runs, rows } = matrixData;
     const totalUnits = rows.length;
@@ -14399,6 +14481,11 @@ function renderWorkspace2_Matrix(container) {
         return true;
     });
 
+    // Giới hạn cả số hàng và số ô khi so sánh nhiều tệp.
+    const pageSize = Math.max(1, Math.min(100, Math.floor(1200 / (runs.length + 4))));
+    const pager = document.createElement('div');
+    matrixPage = renderTablePager(pager, filteredRows.length, pageSize, matrixPage, 'changeMatrixPage');
+    const start = matrixPage * pageSize;
     let matrixTableHtml = '';
     if (runs.length === 0 || rows.length === 0) {
         matrixTableHtml = `<div style="text-align:center; padding:30px; color:var(--text-muted);">${_t('Nạp từ 2 tệp log/trạm đo trở lên để xem ma trận so sánh từng PCS')}</div>`;
@@ -14431,7 +14518,8 @@ function renderWorkspace2_Matrix(container) {
         if (filteredRows.length === 0) {
             matrixTableHtml += `<tr><td colspan="${runs.length + 4}" style="text-align:center; color:var(--text-muted); padding:30px;">${_t('Không tìm thấy sản phẩm nào phù hợp bộ lọc.')}</td></tr>`;
         } else {
-            filteredRows.forEach((row, idx) => {
+            filteredRows.slice(start, start + pageSize).forEach((row, idx) => {
+                idx += start;
                 const finalBadge = row.finalVerdict ? `<span class="badge-pill badge-pass">PASS</span>` : `<span class="badge-pill badge-fail">FAIL</span>`;
                 matrixTableHtml += `
                     <tr>
@@ -14493,7 +14581,7 @@ function renderWorkspace2_Matrix(container) {
                             <option value="CHANGED" ${matrixFilterStatus === 'CHANGED' ? 'selected' : ''}>${_t('PCS bị đổi kết quả (PASS ↔ FAIL)')}</option>
                             <option value="RETEST" ${matrixFilterStatus === 'RETEST' ? 'selected' : ''}>${_t('PCS đo lại nhiều lần (Retest)')}</option>
                         </select>
-                        <input type="text" placeholder="${_t('🔍 Tìm Serial Number...')}" value="${escapeHtml(matrixSearchKeyword)}" class="settings-input" style="width:180px; font-size:12px;" oninput="onMatrixSearchInput(this.value)">
+                        <input id="matrix-search" type="text" placeholder="${_t('🔍 Tìm Serial Number...')}" value="${escapeHtml(matrixSearchKeyword)}" class="settings-input" style="width:180px; font-size:12px;" oninput="onMatrixSearchInput(this.value)">
                         <button class="btn btn-sm btn-outline" onclick="exportMatrixStandaloneHTML()">📤 ${_t('Xuất Ma Trận HTML')}</button>
                         <button class="btn btn-sm btn-secondary" onclick="exportMatrixExcel()">📥 ${_t('Xuất Excel Ma Trận')}</button>
                     </div>
@@ -14523,6 +14611,7 @@ function renderWorkspace2_Matrix(container) {
                     </div>
                 </div>
 
+                <div id="matrix-pager">${pager.innerHTML || ''}</div>
                 ${matrixTableHtml}
             </div>
 
@@ -14779,7 +14868,7 @@ function renderWorkspace3_Timeline(container) {
                         </div>
                     </div>
                 </div>
-                ${renderProductionTimelineBreakdownTable()}
+                <div id="timeline-breakdown">${renderProductionTimelineBreakdownTable()}</div>
             </div>
 
             <!-- PHẦN 4: CỘT MỐC SỰ KIỆN CA SẢN XUẤT (EVENT MILESTONES) -->
@@ -15032,13 +15121,19 @@ function renderProductionTimelineChart() {
 /**
  * Render Bảng Chi Tiết Diễn Biến Sản Xuất & Bóc Tách Lỗi NG Cụ Thể Từng Khung Giờ
  */
-function renderProductionTimelineBreakdownTable() {
+function changeTimelinePage(page) {
+    document.getElementById('timeline-breakdown').innerHTML = renderProductionTimelineBreakdownTable(page);
+}
+
+function renderProductionTimelineBreakdownTable(page = 0) {
     const buckets = productionTimelineData.buckets || [];
     if (buckets.length === 0) {
         return `<div style="text-align:center; color:var(--text-muted); padding:20px;">${_t('Không có dữ liệu thời gian để lập bảng chi tiết')}</div>`;
     }
 
-    let html = `
+    const pager = document.createElement('div');
+    const start = renderTablePager(pager, buckets.length, 100, page, 'changeTimelinePage') * 100;
+    let html = `${pager.innerHTML || ''}
         <div class="table-wrapper" style="max-height:420px; overflow-y:auto;">
             <table class="data-table" style="font-size:12px;">
                 <thead style="position:sticky; top:0; z-index:2; background:var(--bg-surface-elevated);">
@@ -15056,7 +15151,8 @@ function renderProductionTimelineBreakdownTable() {
                 <tbody>
     `;
 
-    buckets.forEach((b, idx) => {
+    buckets.slice(start, start + 100).forEach((b, idx) => {
+        idx += start;
         const rateColor = b.yieldRate >= 90 ? '#10b981' : (b.yieldRate >= 80 ? '#f59e0b' : '#ef4444');
         
         let errorChipsHtml = '';
@@ -15172,13 +15268,13 @@ function openCustomRecordsModal(hourOrFilter, optionalRecords) {
             </tr>
         `;
     }
-    if (tbody) {
-        tbody.innerHTML = recordsList.map((rec, idx) => {
+    if (tbody) showDrilldownPages(recordsList, (items, start) => {
+        tbody.innerHTML = items.map((rec, idx) => {
             const pass = isRecordPass(rec);
             const errs = activeErrors(rec.errors).map(getMappedName).join(', ');
             return `
                 <tr>
-                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">${idx + 1}</td>
+                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">${start + idx + 1}</td>
                     <td style="font-family:var(--font-mono); font-weight:700;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                             <span>${escapeHtml(rec.displayID || rec.rawSN)}</span>
@@ -15194,7 +15290,7 @@ function openCustomRecordsModal(hourOrFilter, optionalRecords) {
                 </tr>
             `;
         }).join('');
-    }
+    });
     modal.classList.remove('hidden');
 }
 if (typeof window !== 'undefined') {
@@ -15531,13 +15627,15 @@ function renderHourlyYieldHeatmap() {
 }
 
 function onMatrixFilterChange(val) {
+    matrixPage = 0;
     matrixFilterStatus = val;
     renderAnalysisDashboard();
 }
 
 function onMatrixSearchInput(val) {
     matrixSearchKeyword = getAlphaNum(val);
-    renderAnalysisDashboard();
+    changeMatrixPage(0);
+    document.getElementById('matrix-search')?.focus({ preventScroll: true });
 }
 
 function onMatrixEvalModeChange(val) {
@@ -15604,12 +15702,12 @@ function openMatrixDetailModal(sn, runId, showAllRuns = false) {
         `;
     }
 
-    if (tbody) {
+    if (tbody) showDrilldownPages(targetRecords, (items, start) => {
         tbody.innerHTML = '';
         if (targetRecords.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--text-muted);">${_t('Không tìm thấy bản ghi đo nào trong lượt này.')}</td></tr>`;
         } else {
-            targetRecords.forEach((rec, idx) => {
+            items.forEach((rec, idx) => {
                 const tr = document.createElement('tr');
                 const pass = isRecordPass(rec);
                 const errs = activeErrors(rec.errors);
@@ -15633,7 +15731,7 @@ function openMatrixDetailModal(sn, runId, showAllRuns = false) {
                 }
 
                 tr.innerHTML = `
-                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">#${idx + 1}</td>
+                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">#${start + idx + 1}</td>
                     <td>
                         <strong style="color:var(--accent-blue);">${escapeHtml(rec.modelName ? ('Model ' + rec.modelName) : rec.fileName)}</strong>
                         <div style="font-size:11px; color:var(--text-muted);">${_t('Trạm')}: ${escapeHtml(rec.stationName)} · ${_t('Tệp')}: ${escapeHtml(rec.fileName)}</div>
@@ -15645,8 +15743,7 @@ function openMatrixDetailModal(sn, runId, showAllRuns = false) {
                 tbody.appendChild(tr);
             });
         }
-    }
-
+    });
     modal.classList.remove('hidden');
 }
 
@@ -15691,16 +15788,16 @@ function openDrilldownModal(errorName) {
         `;
     }
 
-    if (tbody) {
+    if (tbody) showDrilldownPages(affected, (items, start) => {
         tbody.innerHTML = '';
         if (affected.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">${_t('Không tìm thấy PCS nào')}</td></tr>`;
         } else {
-            affected.forEach((ev, idx) => {
+            items.forEach((ev, idx) => {
                 const tr = document.createElement('tr');
                 const rec = ev.lastRun;
                 tr.innerHTML = `
-                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">${idx + 1}</td>
+                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">${start + idx + 1}</td>
                     <td style="font-family:var(--font-mono); font-weight:700; color:var(--text-main);">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span>${escapeHtml(ev.rawSN || ev.sn)}</span>
@@ -15714,12 +15811,26 @@ function openDrilldownModal(errorName) {
                 tbody.appendChild(tr);
             });
         }
-    }
-
+    });
     modal.classList.remove('hidden');
 }
 
+let changeDrilldownPage = null;
+
+function showDrilldownPages(records, render) {
+    changeDrilldownPage = page => {
+        const pager = document.getElementById('drilldown-pager');
+        const start = renderTablePager(pager, records.length, 100, page, 'changeDrilldownPage') * 100;
+        render(records.slice(start, start + 100), start);
+        const wrapper = document.getElementById('drilldown-modal-tbody').closest?.('.table-wrapper');
+        if (wrapper) wrapper.scrollTop = 0;
+    };
+    changeDrilldownPage(0);
+}
+
 function closeDrilldownModal() {
+    changeDrilldownPage = null;
+    currentDrilldownList = [];
     const modal = document.getElementById('drilldown-modal');
     if (modal) modal.classList.add('hidden');
 }
@@ -15771,10 +15882,9 @@ function exportMatrixStandaloneHTML() {
 
     let rowsJson = JSON.stringify(rows.map((row, idx) => {
         const runResults = {};
-        runs.forEach(r => {
-            const res = row.runResults[r.id];
-            runResults[r.id] = res ? { pass: res.pass, count: res.count, errors: res.errors, timestamp: res.timestamp } : null;
-        });
+        for (const [id, res] of Object.entries(row.runResults)) {
+            runResults[id] = { pass: res.pass, count: res.count, errors: res.errors, timestamp: res.timestamp };
+        }
         return {
             idx: idx + 1,
             sn: row.sn,
@@ -15929,6 +16039,7 @@ function exportMatrixStandaloneHTML() {
       <option value="RETEST">${_t('PCS đo lại nhiều lần ({0})', retestUnits)}</option>
     </select>
     <input type="text" id="searchInput" class="search-input" placeholder="${_t('🔍 Tìm kiếm Serial Number...')}" oninput="applyFilters()">
+    <span id="reportPager" hidden></span>
     <span id="matchCount" style="font-size:12px; color:var(--txt-sub); margin-left:auto; font-weight:700;">${_t('Hiển thị')}: <strong style="color:var(--cyan);">${totalUnits}</strong> PCS</span>
   </div>
 
@@ -15958,7 +16069,8 @@ function exportMatrixStandaloneHTML() {
     document.querySelector('.rpt-theme-icon').innerText = next === 'light' ? '🌙' : '☀️';
   }
 
-  function applyFilters() {
+  ${renderTablePager.toString()}
+  function applyFilters(page = 0) {
     const filter = document.getElementById('filterSelect').value;
     const q = document.getElementById('searchInput').value.trim().toUpperCase();
     const tbody = document.getElementById('matrixTbody');
@@ -15973,6 +16085,7 @@ function exportMatrixStandaloneHTML() {
       if (q && !row.rawSN.toUpperCase().includes(q) && !row.sn.toUpperCase().includes(q)) return;
 
       matches++;
+      if (matches <= page * 100 || matches > (page + 1) * 100) return;
       const finalBadge = row.finalVerdict ? '<span class=\"badge badge-pass\">PASS</span>' : '<span class=\"badge badge-fail\">FAIL</span>';
       
       html += '<tr>';
@@ -15999,6 +16112,8 @@ function exportMatrixStandaloneHTML() {
     });
 
     tbody.innerHTML = html || '<tr><td colspan=\"' + (runsData.length + 4) + '\" style=\"text-align:center; padding:30px; color:var(--txt-sub);\">${_t('Không tìm thấy bản ghi nào phù hợp.')}</td></tr>';
+    renderTablePager(document.getElementById('reportPager'), matches, 100, page, 'applyFilters');
+    document.getElementById('matrixTbody').closest('table').parentElement.scrollTop = 0;
     document.getElementById('matchCount').innerHTML = '${_t('Hiển thị')}: <strong style="color:var(--cyan);">' + matches + '</strong> PCS';
   }
 
@@ -16899,6 +17014,12 @@ function exportCpkHTML() {
 /* ── Module: 12-ui-files.js ── */
 /* ════════════ GIAO DIỆN QUẢN LÝ ĐA TỆP & TRẠM ĐO (FILES UI) V2 PRO ════════════ */
 
+let filesPage = 0;
+function changeFilesPage(page) {
+    filesPage = page;
+    renderFilesManager();
+}
+
 function renderFilesManager() {
     const container = document.getElementById('files-manager-container');
     if (!container) return;
@@ -16927,7 +17048,10 @@ function renderFilesManager() {
         return;
     }
 
-    const activeCount = Array.from(loadedFilesMap.values()).filter(f => f.active).length;
+    const files = Array.from(loadedFilesMap.values());
+    const activeCount = files.filter(f => f.active).length;
+    const pager = document.createElement('div');
+    filesPage = renderTablePager(pager, files.length, 40, filesPage, 'changeFilesPage');
 
     let html = `
         <div class="card" style="padding:16px 20px; margin-bottom:16px;">
@@ -16947,11 +17071,12 @@ function renderFilesManager() {
             </div>
         </div>
 
+        ${pager.innerHTML || ''}
         <div class="files-grid">
     `;
 
-    loadedFilesMap.forEach(fileInfo => {
-        const passCount = fileInfo.records.filter(r => isRecordPass(r)).length;
+    files.slice(filesPage * 40, filesPage * 40 + 40).forEach(fileInfo => {
+        const passCount = fileInfo.records.reduce((n, r) => n + Number(isRecordPass(r)), 0);
         const failCount = fileInfo.records.length - passCount;
         const passRate = fileInfo.records.length > 0 ? (passCount / fileInfo.records.length) * 100 : 0;
         const rateColor = passRate >= 92 ? '#10b981' : (passRate >= 85 ? '#f59e0b' : '#ef4444');
@@ -18082,7 +18207,7 @@ async function extractFilesFromDataTransfer(dataTransfer) {
         }
     } else if (dataTransfer.files && dataTransfer.files.length > 0) {
         const arr = Array.from(dataTransfer.files).filter(f => !isNonLogBinaryFile(f.name));
-        files.push(...arr);
+        for (const file of arr) files.push(file);
     }
 
     return files;
@@ -18471,7 +18596,7 @@ function handleSelectedFiles(files, isFromFolder = false, autoProcess = false) {
     }
 }
 
-function renderFilePreviewList() {
+function renderFilePreviewList(page = 0) {
     const preview = document.getElementById('file-list-preview');
     const processBtn = document.getElementById('btn-process');
     if (!preview) return;
@@ -18483,7 +18608,9 @@ function renderFilePreviewList() {
     }
 
     let html = '<div class="preview-stack" style="max-height:180px; overflow-y:auto; text-align:left;">';
-    filesToLoad.forEach((f, idx) => {
+    const pager = document.createElement('div');
+    const start = renderTablePager(pager, filesToLoad.length, 100, page, 'renderFilePreviewList') * 100;
+    filesToLoad.slice(start, start + 100).forEach(f => {
         const displayName = f.webkitRelativePath || f.name;
         const isSum = /summary/i.test(f.name);
         html += `
@@ -18498,7 +18625,7 @@ function renderFilePreviewList() {
     });
     html += '</div>';
 
-    preview.innerHTML = html;
+    preview.innerHTML = (pager.innerHTML || '') + html;
     if (processBtn) processBtn.disabled = false;
 }
 

@@ -154,8 +154,26 @@ function processFiles() {
 /**
  * Xử lý danh sách nhiều file log đầu vào
  */
-async function processMultipleLogFiles(fileList) {
-    if (!fileList || fileList.length === 0) return;
+let importQueue = Promise.resolve();
+
+async function runImportSteps(steps) {
+    let start = performance.now();
+    while (!steps.next().done) {
+        if (performance.now() - start >= 12) {
+            await yieldToUI();
+            start = performance.now();
+        }
+    }
+}
+
+function processMultipleLogFiles(fileList) {
+    if (!fileList || !fileList.length) return importQueue;
+    const files = Array.from(fileList);
+    importQueue = importQueue.then(() => importLogBatch(files));
+    return importQueue;
+}
+
+async function importLogBatch(fileList) {
 
     showSplash(_t('ĐANG NẠP DỮ LIỆU...'), _t('Đang xử lý {0} tệp log Klippel QC', fileList.length));
     setProcessingButtonState(true, _t('ĐANG ĐỌC & PHÂN TÍCH TỆP...'));
@@ -165,18 +183,19 @@ async function processMultipleLogFiles(fileList) {
     try {
         for (let i = 0; i < fileList.length; i++) {
             const file = fileList[i];
+            showSplash(null, `${i + 1} / ${fileList.length} · ${file.name}`);
             const fileId = `FILE_${Date.now()}_${i}_${Math.random().toString(36).substr(2, 4)}`;
             const textContent = await readFileAsText(file);
-            processSingleLogFile(textContent, file.name, fileId);
+            await runImportSteps(parseLogSteps(textContent, file.name, fileId));
         }
 
-        completeImport();
+        await completeImport();
     } catch (err) {
         console.error('File parsing error:', err);
         showToast(_t('❌ Đã xảy ra lỗi khi đọc tệp: {0}', err.message), 'error');
         setProcessingButtonState(false, _t('TIẾN HÀNH XỬ LÝ DỮ LIỆU'));
     } finally {
-        setTimeout(() => hideSplash(), 400);
+        hideSplash();
     }
 }
 
@@ -196,6 +215,11 @@ function readFileAsText(file) {
  * Phân tích cấu trúc của một tệp log Klippel QC duy nhất
  */
 function processSingleLogFile(rawContent, fileName, fileId) {
+    const steps = parseLogSteps(rawContent, fileName, fileId);
+    while (!steps.next().done) { /* API đồng bộ cho dữ liệu mẫu và kiểm thử */ }
+}
+
+function* parseLogSteps(rawContent, fileName, fileId) {
     if (!rawContent || !rawContent.trim()) return;
 
     const lines = rawContent.split(/\r?\n/).map(l => l.replace(/\r$/, '')).filter(line => line.trim().length > 0);
@@ -229,6 +253,7 @@ function processSingleLogFile(rawContent, fileName, fileId) {
 
     // 4. Bóc tách từng bản ghi đo kiểm
     for (let rowIdx = headerRowIndex + 1; rowIdx < lines.length; rowIdx++) {
+        if (rowIdx % 256 === 0) yield;
         const line = lines[rowIdx];
         const cols = splitDelimitedLine(line, delimiter);
         if (cols.length < 2) continue;
@@ -611,7 +636,7 @@ function extractStationFromDbPath(dbPath, fileName) {
 /**
  * Hoàn tất quá trình nạp tệp và chuyển sang màn hình chính
  */
-function completeImport() {
+async function completeImport() {
     if (dictLookupClean.size === 0 && timelineData.length === 0) {
         setProcessingButtonState(false, _t('TIẾN HÀNH XỬ LÝ DỮ LIỆU'));
         showToast(_t('❌ Không đọc được bản ghi nào. Kiểm tra lại định dạng tệp.'), 'error');
@@ -625,10 +650,7 @@ function completeImport() {
     if (setupScr) setupScr.classList.add('hidden');
     if (mainScr) mainScr.classList.remove('hidden');
 
-    applyFileFiltersAndRecalculate();
-    if (typeof syncAuditWithKlippelLogs === 'function') {
-        syncAuditWithKlippelLogs();
-    }
+    await runImportSteps(recalculateSteps());
     showToast(_t('✅ Đã nạp thành công {0} tệp ({1} bản ghi đo)!', loadedFilesMap.size, timelineData.length.toLocaleString()), 'success');
 }
 

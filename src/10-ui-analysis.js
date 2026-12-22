@@ -250,6 +250,12 @@ function removeFlagZone(idx) {
 }
 
 /* ════════════ KHÔNG GIAN 2: MA TRẬN ĐA LƯỢT & TƯƠNG QUAN LỖI CHÉO ════════════ */
+let matrixPage = 0;
+function changeMatrixPage(page) {
+    matrixPage = page;
+    renderWorkspace2_Matrix(document.getElementById('analysis-workspace-content'));
+}
+
 function renderWorkspace2_Matrix(container) {
     const { runs, rows } = matrixData;
     const totalUnits = rows.length;
@@ -268,6 +274,11 @@ function renderWorkspace2_Matrix(container) {
         return true;
     });
 
+    // Giới hạn cả số hàng và số ô khi so sánh nhiều tệp.
+    const pageSize = Math.max(1, Math.min(100, Math.floor(1200 / (runs.length + 4))));
+    const pager = document.createElement('div');
+    matrixPage = renderTablePager(pager, filteredRows.length, pageSize, matrixPage, 'changeMatrixPage');
+    const start = matrixPage * pageSize;
     let matrixTableHtml = '';
     if (runs.length === 0 || rows.length === 0) {
         matrixTableHtml = `<div style="text-align:center; padding:30px; color:var(--text-muted);">${_t('Nạp từ 2 tệp log/trạm đo trở lên để xem ma trận so sánh từng PCS')}</div>`;
@@ -300,7 +311,8 @@ function renderWorkspace2_Matrix(container) {
         if (filteredRows.length === 0) {
             matrixTableHtml += `<tr><td colspan="${runs.length + 4}" style="text-align:center; color:var(--text-muted); padding:30px;">${_t('Không tìm thấy sản phẩm nào phù hợp bộ lọc.')}</td></tr>`;
         } else {
-            filteredRows.forEach((row, idx) => {
+            filteredRows.slice(start, start + pageSize).forEach((row, idx) => {
+                idx += start;
                 const finalBadge = row.finalVerdict ? `<span class="badge-pill badge-pass">PASS</span>` : `<span class="badge-pill badge-fail">FAIL</span>`;
                 matrixTableHtml += `
                     <tr>
@@ -362,7 +374,7 @@ function renderWorkspace2_Matrix(container) {
                             <option value="CHANGED" ${matrixFilterStatus === 'CHANGED' ? 'selected' : ''}>${_t('PCS bị đổi kết quả (PASS ↔ FAIL)')}</option>
                             <option value="RETEST" ${matrixFilterStatus === 'RETEST' ? 'selected' : ''}>${_t('PCS đo lại nhiều lần (Retest)')}</option>
                         </select>
-                        <input type="text" placeholder="${_t('🔍 Tìm Serial Number...')}" value="${escapeHtml(matrixSearchKeyword)}" class="settings-input" style="width:180px; font-size:12px;" oninput="onMatrixSearchInput(this.value)">
+                        <input id="matrix-search" type="text" placeholder="${_t('🔍 Tìm Serial Number...')}" value="${escapeHtml(matrixSearchKeyword)}" class="settings-input" style="width:180px; font-size:12px;" oninput="onMatrixSearchInput(this.value)">
                         <button class="btn btn-sm btn-outline" onclick="exportMatrixStandaloneHTML()">📤 ${_t('Xuất Ma Trận HTML')}</button>
                         <button class="btn btn-sm btn-secondary" onclick="exportMatrixExcel()">📥 ${_t('Xuất Excel Ma Trận')}</button>
                     </div>
@@ -392,6 +404,7 @@ function renderWorkspace2_Matrix(container) {
                     </div>
                 </div>
 
+                <div id="matrix-pager">${pager.innerHTML || ''}</div>
                 ${matrixTableHtml}
             </div>
 
@@ -648,7 +661,7 @@ function renderWorkspace3_Timeline(container) {
                         </div>
                     </div>
                 </div>
-                ${renderProductionTimelineBreakdownTable()}
+                <div id="timeline-breakdown">${renderProductionTimelineBreakdownTable()}</div>
             </div>
 
             <!-- PHẦN 4: CỘT MỐC SỰ KIỆN CA SẢN XUẤT (EVENT MILESTONES) -->
@@ -901,13 +914,19 @@ function renderProductionTimelineChart() {
 /**
  * Render Bảng Chi Tiết Diễn Biến Sản Xuất & Bóc Tách Lỗi NG Cụ Thể Từng Khung Giờ
  */
-function renderProductionTimelineBreakdownTable() {
+function changeTimelinePage(page) {
+    document.getElementById('timeline-breakdown').innerHTML = renderProductionTimelineBreakdownTable(page);
+}
+
+function renderProductionTimelineBreakdownTable(page = 0) {
     const buckets = productionTimelineData.buckets || [];
     if (buckets.length === 0) {
         return `<div style="text-align:center; color:var(--text-muted); padding:20px;">${_t('Không có dữ liệu thời gian để lập bảng chi tiết')}</div>`;
     }
 
-    let html = `
+    const pager = document.createElement('div');
+    const start = renderTablePager(pager, buckets.length, 100, page, 'changeTimelinePage') * 100;
+    let html = `${pager.innerHTML || ''}
         <div class="table-wrapper" style="max-height:420px; overflow-y:auto;">
             <table class="data-table" style="font-size:12px;">
                 <thead style="position:sticky; top:0; z-index:2; background:var(--bg-surface-elevated);">
@@ -925,7 +944,8 @@ function renderProductionTimelineBreakdownTable() {
                 <tbody>
     `;
 
-    buckets.forEach((b, idx) => {
+    buckets.slice(start, start + 100).forEach((b, idx) => {
+        idx += start;
         const rateColor = b.yieldRate >= 90 ? '#10b981' : (b.yieldRate >= 80 ? '#f59e0b' : '#ef4444');
         
         let errorChipsHtml = '';
@@ -1041,13 +1061,13 @@ function openCustomRecordsModal(hourOrFilter, optionalRecords) {
             </tr>
         `;
     }
-    if (tbody) {
-        tbody.innerHTML = recordsList.map((rec, idx) => {
+    if (tbody) showDrilldownPages(recordsList, (items, start) => {
+        tbody.innerHTML = items.map((rec, idx) => {
             const pass = isRecordPass(rec);
             const errs = activeErrors(rec.errors).map(getMappedName).join(', ');
             return `
                 <tr>
-                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">${idx + 1}</td>
+                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">${start + idx + 1}</td>
                     <td style="font-family:var(--font-mono); font-weight:700;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                             <span>${escapeHtml(rec.displayID || rec.rawSN)}</span>
@@ -1063,7 +1083,7 @@ function openCustomRecordsModal(hourOrFilter, optionalRecords) {
                 </tr>
             `;
         }).join('');
-    }
+    });
     modal.classList.remove('hidden');
 }
 if (typeof window !== 'undefined') {
@@ -1400,13 +1420,15 @@ function renderHourlyYieldHeatmap() {
 }
 
 function onMatrixFilterChange(val) {
+    matrixPage = 0;
     matrixFilterStatus = val;
     renderAnalysisDashboard();
 }
 
 function onMatrixSearchInput(val) {
     matrixSearchKeyword = getAlphaNum(val);
-    renderAnalysisDashboard();
+    changeMatrixPage(0);
+    document.getElementById('matrix-search')?.focus({ preventScroll: true });
 }
 
 function onMatrixEvalModeChange(val) {
@@ -1473,12 +1495,12 @@ function openMatrixDetailModal(sn, runId, showAllRuns = false) {
         `;
     }
 
-    if (tbody) {
+    if (tbody) showDrilldownPages(targetRecords, (items, start) => {
         tbody.innerHTML = '';
         if (targetRecords.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--text-muted);">${_t('Không tìm thấy bản ghi đo nào trong lượt này.')}</td></tr>`;
         } else {
-            targetRecords.forEach((rec, idx) => {
+            items.forEach((rec, idx) => {
                 const tr = document.createElement('tr');
                 const pass = isRecordPass(rec);
                 const errs = activeErrors(rec.errors);
@@ -1502,7 +1524,7 @@ function openMatrixDetailModal(sn, runId, showAllRuns = false) {
                 }
 
                 tr.innerHTML = `
-                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">#${idx + 1}</td>
+                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">#${start + idx + 1}</td>
                     <td>
                         <strong style="color:var(--accent-blue);">${escapeHtml(rec.modelName ? ('Model ' + rec.modelName) : rec.fileName)}</strong>
                         <div style="font-size:11px; color:var(--text-muted);">${_t('Trạm')}: ${escapeHtml(rec.stationName)} · ${_t('Tệp')}: ${escapeHtml(rec.fileName)}</div>
@@ -1514,8 +1536,7 @@ function openMatrixDetailModal(sn, runId, showAllRuns = false) {
                 tbody.appendChild(tr);
             });
         }
-    }
-
+    });
     modal.classList.remove('hidden');
 }
 
@@ -1560,16 +1581,16 @@ function openDrilldownModal(errorName) {
         `;
     }
 
-    if (tbody) {
+    if (tbody) showDrilldownPages(affected, (items, start) => {
         tbody.innerHTML = '';
         if (affected.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:20px;">${_t('Không tìm thấy PCS nào')}</td></tr>`;
         } else {
-            affected.forEach((ev, idx) => {
+            items.forEach((ev, idx) => {
                 const tr = document.createElement('tr');
                 const rec = ev.lastRun;
                 tr.innerHTML = `
-                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">${idx + 1}</td>
+                    <td style="text-align:center; font-weight:700; color:var(--text-muted);">${start + idx + 1}</td>
                     <td style="font-family:var(--font-mono); font-weight:700; color:var(--text-main);">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <span>${escapeHtml(ev.rawSN || ev.sn)}</span>
@@ -1583,12 +1604,26 @@ function openDrilldownModal(errorName) {
                 tbody.appendChild(tr);
             });
         }
-    }
-
+    });
     modal.classList.remove('hidden');
 }
 
+let changeDrilldownPage = null;
+
+function showDrilldownPages(records, render) {
+    changeDrilldownPage = page => {
+        const pager = document.getElementById('drilldown-pager');
+        const start = renderTablePager(pager, records.length, 100, page, 'changeDrilldownPage') * 100;
+        render(records.slice(start, start + 100), start);
+        const wrapper = document.getElementById('drilldown-modal-tbody').closest?.('.table-wrapper');
+        if (wrapper) wrapper.scrollTop = 0;
+    };
+    changeDrilldownPage(0);
+}
+
 function closeDrilldownModal() {
+    changeDrilldownPage = null;
+    currentDrilldownList = [];
     const modal = document.getElementById('drilldown-modal');
     if (modal) modal.classList.add('hidden');
 }
@@ -1640,10 +1675,9 @@ function exportMatrixStandaloneHTML() {
 
     let rowsJson = JSON.stringify(rows.map((row, idx) => {
         const runResults = {};
-        runs.forEach(r => {
-            const res = row.runResults[r.id];
-            runResults[r.id] = res ? { pass: res.pass, count: res.count, errors: res.errors, timestamp: res.timestamp } : null;
-        });
+        for (const [id, res] of Object.entries(row.runResults)) {
+            runResults[id] = { pass: res.pass, count: res.count, errors: res.errors, timestamp: res.timestamp };
+        }
         return {
             idx: idx + 1,
             sn: row.sn,
@@ -1798,6 +1832,7 @@ function exportMatrixStandaloneHTML() {
       <option value="RETEST">${_t('PCS đo lại nhiều lần ({0})', retestUnits)}</option>
     </select>
     <input type="text" id="searchInput" class="search-input" placeholder="${_t('🔍 Tìm kiếm Serial Number...')}" oninput="applyFilters()">
+    <span id="reportPager" hidden></span>
     <span id="matchCount" style="font-size:12px; color:var(--txt-sub); margin-left:auto; font-weight:700;">${_t('Hiển thị')}: <strong style="color:var(--cyan);">${totalUnits}</strong> PCS</span>
   </div>
 
@@ -1827,7 +1862,8 @@ function exportMatrixStandaloneHTML() {
     document.querySelector('.rpt-theme-icon').innerText = next === 'light' ? '🌙' : '☀️';
   }
 
-  function applyFilters() {
+  ${renderTablePager.toString()}
+  function applyFilters(page = 0) {
     const filter = document.getElementById('filterSelect').value;
     const q = document.getElementById('searchInput').value.trim().toUpperCase();
     const tbody = document.getElementById('matrixTbody');
@@ -1842,6 +1878,7 @@ function exportMatrixStandaloneHTML() {
       if (q && !row.rawSN.toUpperCase().includes(q) && !row.sn.toUpperCase().includes(q)) return;
 
       matches++;
+      if (matches <= page * 100 || matches > (page + 1) * 100) return;
       const finalBadge = row.finalVerdict ? '<span class=\"badge badge-pass\">PASS</span>' : '<span class=\"badge badge-fail\">FAIL</span>';
       
       html += '<tr>';
@@ -1868,6 +1905,8 @@ function exportMatrixStandaloneHTML() {
     });
 
     tbody.innerHTML = html || '<tr><td colspan=\"' + (runsData.length + 4) + '\" style=\"text-align:center; padding:30px; color:var(--txt-sub);\">${_t('Không tìm thấy bản ghi nào phù hợp.')}</td></tr>';
+    renderTablePager(document.getElementById('reportPager'), matches, 100, page, 'applyFilters');
+    document.getElementById('matrixTbody').closest('table').parentElement.scrollTop = 0;
     document.getElementById('matchCount').innerHTML = '${_t('Hiển thị')}: <strong style="color:var(--cyan);">' + matches + '</strong> PCS';
   }
 

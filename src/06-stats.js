@@ -4,6 +4,11 @@
  * Áp dụng bộ lọc tệp/trạm đo và tính toán lại toàn bộ KPI, Pareto, Ma trận, Tương quan, Cpk
  */
 function applyFileFiltersAndRecalculate() {
+    const steps = recalculateSteps();
+    while (!steps.next().done) { /* Đồng bộ khi đổi bộ lọc */ }
+}
+
+function* recalculateSteps() {
     // 1. Lọc tập bản ghi dữ liệu theo tệp kích hoạt
     if (currentActiveFileFilter === 'ALL') {
         filteredTimelineData = timelineData.filter(r => {
@@ -15,23 +20,30 @@ function applyFileFiltersAndRecalculate() {
     }
 
     // 2. Tính toán KPI & Pareto Lỗi
+    yield;
     calculateAnalysisKPIs();
 
     // 3. Tính toán Ma Trận Đa Lượt Đo (Multi-Run Matrix)
+    yield;
     calculateMatrixData();
 
     // 4. Tính toán Ma Trận Tương Quan Lỗi Chéo (Defect Co-occurrence Matrix)
+    yield;
     calculateCorrelationData();
 
     // 5. Tính toán Phân Tích Ca Kíp (Shift Analytics) & Diễn Biến Sản Xuất Đa Khung Giờ
+    yield;
     calculateShiftData();
+    yield;
     calculateProductionTimelineData();
 
     // 6. Tính toán So Sánh Năng Lực Trạm & Model (Benchmarking)
+    yield;
     calculateBenchmarkData();
 
     // 7. Tính toán Thống kê Thông số Đo & Năng lực Cpk
-    calculateParametricCpkStats();
+    yield;
+    yield* parametricSteps();
 
     // 8. Cập nhật giao diện toàn diện
     renderAllViews();
@@ -221,6 +233,7 @@ function calculateMatrixData() {
     });
 
     const unitMap = new Map();
+    const runOrder = new Map(matrixData.runs.map((run, i) => [run.id, i]));
 
     analysisData.events.forEach(ev => {
         const sn = ev.sn;
@@ -239,39 +252,46 @@ function calculateMatrixData() {
 
         let lastVerdict = null;
 
-        matrixData.runs.forEach(run => {
-            const runRecords = ev.records.filter(r => r.fileId === run.id);
-            if (runRecords.length > 0) {
-                // Chọn kết quả Lần đầu hay Lần cuối theo cấu hình matrixEvalMode
-                const targetRunRec = matrixEvalMode === 'FIRST' ? runRecords[0] : runRecords[runRecords.length - 1];
-                const pass = isRecordPass(targetRunRec);
-                const activeErrs = activeErrors(targetRunRec.errors);
-
-                if (!pass || activeErrs.length > 0) {
-                    row.hasFail = true;
-                }
-
-                if (lastVerdict !== null && lastVerdict !== pass) {
-                    row.hasChanged = true;
-                }
-                lastVerdict = pass;
-
-                row.runResults[run.id] = {
-                    pass: pass,
-                    errors: activeErrs.map(e => getMappedName(e)),
-                    rawErrors: activeErrs,
-                    count: runRecords.length,
-                    timestamp: targetRunRec.timestamp ? targetRunRec.timestamp.toLocaleString() : '—',
-                    stationName: targetRunRec.stationName,
-                    modelName: targetRunRec.modelName || run.modelName,
-                    fileName: targetRunRec.fileName,
-                    recordId: targetRunRec.id,
-                    metrics: targetRunRec.metrics || {}
-                };
-            } else {
-                row.runResults[run.id] = null;
+        // Chỉ lưu các lượt có dữ liệu, theo đúng thứ tự cột của ma trận.
+        const byRun = new Map();
+        for (const rec of ev.records) {
+            const order = runOrder.get(rec.fileId);
+            if (order === undefined) continue;
+            const entry = byRun.get(order);
+            if (!entry) byRun.set(order, { targetRunRec: rec, count: 1 });
+            else {
+                entry.count++;
+                if (matrixEvalMode !== 'FIRST') entry.targetRunRec = rec;
             }
-        });
+        }
+        for (const order of Array.from(byRun.keys()).sort((a, b) => a - b)) {
+            const run = matrixData.runs[order];
+            const { targetRunRec, count } = byRun.get(order);
+            const pass = isRecordPass(targetRunRec);
+            const activeErrs = activeErrors(targetRunRec.errors);
+
+            if (!pass || activeErrs.length > 0) {
+                row.hasFail = true;
+            }
+
+            if (lastVerdict !== null && lastVerdict !== pass) {
+                row.hasChanged = true;
+            }
+            lastVerdict = pass;
+
+            row.runResults[run.id] = {
+                pass: pass,
+                errors: activeErrs.map(e => getMappedName(e)),
+                rawErrors: activeErrs,
+                count: count,
+                timestamp: targetRunRec.timestamp ? targetRunRec.timestamp.toLocaleString() : '—',
+                stationName: targetRunRec.stationName,
+                modelName: targetRunRec.modelName || run.modelName,
+                fileName: targetRunRec.fileName,
+                recordId: targetRunRec.id,
+                metrics: targetRunRec.metrics || {}
+            };
+        }
 
         unitMap.set(sn, row);
     });
@@ -768,25 +788,32 @@ function calculateBenchmarkData() {
  * Tính toán Năng lực Quy trình Cpk cho toàn bộ thông số đo liên tục (Chuẩn SPC Klippel QC & 6-Sigma)
  */
 function calculateParametricCpkStats() {
+    const steps = parametricSteps();
+    while (!steps.next().done) { /* Đồng bộ khi đổi chế độ Cpk */ }
+}
+
+function* parametricSteps() {
     parametricAnalysisMap.clear();
 
-    allKnownMetrics.forEach((mMeta, metricKey) => {
+    const passed = filteredTimelineData.map(isRecordPass);
+    for (const [metricKey, mMeta] of allKnownMetrics) {
+        yield;
         const allValues = [];
         const passValues = [];
         const recordsWithVal = [];
 
-        filteredTimelineData.forEach(r => {
+        filteredTimelineData.forEach((r, i) => {
             if (r.metrics && r.metrics[metricKey] && r.metrics[metricKey].value !== null && !isNaN(r.metrics[metricKey].value)) {
                 const val = r.metrics[metricKey].value;
                 allValues.push(val);
-                if (isRecordPass(r)) {
+                if (passed[i]) {
                     passValues.push(val);
                 }
-                recordsWithVal.push({ val, record: r });
+                recordsWithVal.push(r);
             }
         });
 
-        if (allValues.length === 0) return;
+        if (allValues.length === 0) continue;
 
         // Chọn tập giá trị theo bộ lọc dữ liệu Cpk (Mặc định: 'PASS_ONLY' chuẩn SPC để đánh giá đúng năng lực biến thiên tự nhiên)
         const filterMode = CFG.CPK_DATA_FILTER || 'PASS_ONLY';
@@ -807,7 +834,7 @@ function calculateParametricCpkStats() {
         const stats = calcCpk(selectedValues, mMeta.minLimit, mMeta.maxLimit);
 
         // Tính Ppk trên toàn bộ sản phẩm thực tế (Bao gồm cả hàng lỗi)
-        const overallStats = calcCpk(allValues, mMeta.minLimit, mMeta.maxLimit);
+        const overallStats = selectedValues === allValues ? stats : calcCpk(allValues, mMeta.minLimit, mMeta.maxLimit);
 
         // Tính độ lệch tâm k (Process Off-center index)
         let kFactor = null;
@@ -825,9 +852,8 @@ function calculateParametricCpkStats() {
             const range = (usl !== null && lsl !== null) ? (usl - lsl) : ((usl || lsl || 10) * 0.2);
             const margin = range * (CFG.NEAR_FAIL_MARGIN_PCT / 100);
 
-            recordsWithVal.forEach(item => {
-                const val = item.val;
-                const r = item.record;
+            recordsWithVal.forEach((r, i) => {
+                const val = allValues[i];
                 let isNear = false;
                 let nearLimit = '';
 
@@ -880,7 +906,7 @@ function calculateParametricCpkStats() {
             histogram: hist,
             nearFailList: nearFailList
         });
-    });
+    }
 
     if (!currentSelectedMetric && parametricAnalysisMap.size > 0) {
         currentSelectedMetric = parametricAnalysisMap.keys().next().value;
