@@ -1,5 +1,6 @@
 /* ════════════ THUẬT TOÁN ĐỐI SOÁT & TÌM KIẾM MÃ VẠCH V2 PRO ════════════ */
 
+const historyIndexes = new WeakMap();
 var MATCH_TIER = { EXACT: 100, SUFFIX: 80, PREFIX: 60, CONTAINS: 40, REVERSE: 20 };
 function getMatchTierName(tier) {
     var names = {
@@ -65,10 +66,27 @@ function findAllRecordsForDUT(record) {
     const targetClean = record.cleanSN;
     const targetSeri = record.cleanSeri;
     const pool = (filteredTimelineData && filteredTimelineData.length > 0) ? filteredTimelineData : timelineData;
-    return pool.filter(r =>
-        (targetClean && r.cleanSN === targetClean) ||
-        (targetSeri && targetSeri.length >= 4 && r.cleanSeri === targetSeri)
-    ).sort((a, b) => (a.timestamp ? a.timestamp.getTime() : 0) - (b.timestamp ? b.timestamp.getTime() : 0));
+    // Bộ lọc tạo mảng mới. WeakMap cho phép giải phóng chỉ mục cũ khi đổi tập dữ liệu.
+    let index = historyIndexes.get(pool);
+    if (!index || index.length !== pool.length) {
+        index = { length: pool.length, full: new Map(), serial: new Map() };
+        pool.forEach((r, i) => {
+            for (const [key, map] of [[r.cleanSN, index.full], [r.cleanSeri, index.serial]]) {
+                if (!key) continue;
+                if (!map.has(key)) map.set(key, []);
+                map.get(key).push(i);
+            }
+        });
+        historyIndexes.set(pool, index);
+    }
+    const positions = new Set(index.full.get(targetClean));
+    if (targetSeri && targetSeri.length >= 4) {
+        for (const i of index.serial.get(targetSeri) || []) positions.add(i);
+    }
+    // Giữ thứ tự nhập nếu hai lần đo trùng thời gian.
+    return Array.from(positions).sort((a, b) =>
+        (pool[a].timestamp?.getTime() || 0) - (pool[b].timestamp?.getTime() || 0) || a - b
+    ).map(i => pool[i]);
 }
 
 /**
@@ -150,6 +168,84 @@ function findRecordByBarcode(rawScan, stationFilter) {
     }
 
     return null;
+}
+
+/**
+ * Tra cứu theo lô cho checklist. Chỉ cần bản ghi hiện tại, không lấy lịch sử
+ * retest. Mỗi lần dựng bảng / xuất báo cáo dùng một bộ tra cứu riêng.
+ */
+function createAuditLookup() {
+    if (!loadedFilesMap.size) return () => null;
+    const station = liveScanSession.stationFilter || 'ALL';
+    let full = dictLookupClean;
+    let serial = dictLookupSeri;
+    if (station !== 'ALL') {
+        // Tại một trạm, ưu tiên bản ghi cuối cùng khớp SN hoặc serial.
+        full = new Map();
+        serial = new Map();
+        const pool = filteredTimelineData.length ? filteredTimelineData : timelineData;
+        for (let i = pool.length - 1; i >= 0; i--) {
+            const r = pool[i];
+            if (r.stationName !== station) continue;
+            if (r.cleanSN && !full.has(r.cleanSN)) full.set(r.cleanSN, r);
+            for (const key of [r.cleanSN, r.cleanSeri]) {
+                if (key && !serial.has(key)) serial.set(key, r);
+            }
+        }
+    }
+
+    // scoreMatch chỉ nhận khi một chuỗi chứa chuỗi kia. Giữ thứ tự
+    // duyệt ban đầu để hai kết quả cùng khớp vẫn chọn đúng bản ghi.
+    const width = Math.max(1, Math.min(4, CFG.MIN_SCAN_LEN));
+    const byTail = new Map();
+    const ranks = new Map();
+    const lengths = new Set();
+    function matchPartial(scan) {
+        if (!ranks.size) {
+            for (const key of full.keys()) {
+                ranks.set(key, ranks.size);
+                lengths.add(key.length);
+                // Không bật khớp ngược thì chỉ cần xét hậu tố.
+                const first = CFG.ALLOW_REVERSE_MATCH ? width : key.length;
+                for (let end = first; end <= key.length; end++) {
+                    const tail = key.slice(Math.max(0, end - width), end);
+                    if (!byTail.has(tail)) byTail.set(tail, []);
+                    byTail.get(tail).push(key);
+                }
+            }
+        }
+        let best = Infinity;
+        let result = null;
+        function consider(key) {
+            const rank = ranks.get(key);
+            if (rank < best && scoreMatch(scan, key)) {
+                best = rank;
+                result = full.get(key);
+            }
+        }
+        // Mã log ngắn hơn nằm trong mã quét.
+        for (const n of lengths) {
+            if (n >= scan.length) continue;
+            for (let i = 0; i <= scan.length - n; i++) consider(scan.slice(i, i + n));
+        }
+        // Mã quét ngắn hơn nằm trong mã log.
+        for (const key of byTail.get(scan.slice(-width)) || []) consider(key);
+        return result;
+    }
+
+    const cache = new Map();
+    return raw => {
+        if (cache.has(raw)) return cache.get(raw);
+        const scan = getAlphaNum(preprocessRawScan(raw));
+        let record = null;
+        if (scan && scan.length >= CFG.MIN_SCAN_LEN) {
+            record = station === 'ALL' ? full.get(scan) || serial.get(scan) : serial.get(scan);
+            if (!record && CFG.SCAN_MATCH_MODE !== 'exact') record = matchPartial(scan);
+        }
+        const match = record ? { record } : null;
+        cache.set(raw, match);
+        return match;
+    };
 }
 
 /**

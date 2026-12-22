@@ -224,8 +224,11 @@ function normalPdf(x, mean, stdDev) {
 function createHistogramBins(values, binCount = 15, lsl = null, usl = null) {
     if (!values || values.length === 0) return { bins: [], labels: [], counts: [] };
 
-    let minVal = Math.min(...values);
-    let maxVal = Math.max(...values);
+    let minVal = Infinity, maxVal = -Infinity;
+    for (const value of values) {
+        if (value < minVal) minVal = value;
+        if (value > maxVal) maxVal = value;
+    }
 
     if (typeof lsl === 'number' && !isNaN(lsl)) minVal = Math.min(minVal, lsl);
     if (typeof usl === 'number' && !isNaN(usl)) maxVal = Math.max(maxVal, usl);

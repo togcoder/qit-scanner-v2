@@ -1,5 +1,11 @@
 /* ════════════ GIAO DIỆN QUẢN LÝ ĐA TỆP & TRẠM ĐO (FILES UI) V2 PRO ════════════ */
 
+let filesPage = 0;
+function changeFilesPage(page) {
+    filesPage = page;
+    renderFilesManager();
+}
+
 function renderFilesManager() {
     const container = document.getElementById('files-manager-container');
     if (!container) return;
@@ -28,7 +34,10 @@ function renderFilesManager() {
         return;
     }
 
-    const activeCount = Array.from(loadedFilesMap.values()).filter(f => f.active).length;
+    const files = Array.from(loadedFilesMap.values());
+    const activeCount = files.filter(f => f.active).length;
+    const pager = document.createElement('div');
+    filesPage = renderTablePager(pager, files.length, 40, filesPage, 'changeFilesPage');
 
     let html = `
         <div class="card" style="padding:16px 20px; margin-bottom:16px;">
@@ -48,11 +57,12 @@ function renderFilesManager() {
             </div>
         </div>
 
+        ${pager.innerHTML || ''}
         <div class="files-grid">
     `;
 
-    loadedFilesMap.forEach(fileInfo => {
-        const passCount = fileInfo.records.filter(r => isRecordPass(r)).length;
+    files.slice(filesPage * 40, filesPage * 40 + 40).forEach(fileInfo => {
+        const passCount = fileInfo.records.reduce((n, r) => n + Number(isRecordPass(r)), 0);
         const failCount = fileInfo.records.length - passCount;
         const passRate = fileInfo.records.length > 0 ? (passCount / fileInfo.records.length) * 100 : 0;
         const rateColor = passRate >= 92 ? '#10b981' : (passRate >= 85 ? '#f59e0b' : '#ef4444');

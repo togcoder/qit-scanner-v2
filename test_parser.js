@@ -110,6 +110,7 @@ console.log('🧪 Starting Full System Audit for QIT Scanner v2...');
 
 const candidateDirs = [
     path.join(__dirname, '..', 'cũ', 'scanner'),
+    path.join(__dirname, '..', 'luu-tru-cu', 'scanner'),
     path.join(__dirname, '..', 'scanner'),
     path.join(__dirname, 'fixtures')
 ];
@@ -336,7 +337,99 @@ if (auditState.groups.length !== 2) {
 }
 console.log('  ✓ Auto-Split by Batch Size & Model/Klippel QC verified');
 
-console.log('✅ AUDIT PASSED: ALL 9 CORE ENGINE SUITES ARE 100% OPERATIONAL!');
+console.log('10. Large checklist and Klippel lookup parity');
+resetAllData();
+loadedFilesMap.set('perf', { active: true });
+function addAuditLog(cleanSN, cleanSeri, stationName, verdictOverall) {
+    const rec = { cleanSN, cleanSeri, stationName, verdictOverall, errors: [] };
+    timelineData.push(rec);
+    dictLookupClean.set(cleanSN, rec);
+    dictLookupSeri.set(cleanSeri, rec);
+}
+addAuditLog('PREFIX123', '123', 'A', 1);
+addAuditLog('ALT123', '123', 'B', 0);
+addAuditLog('XYZPREFIX123', 'ABC', 'A', 0);
+addAuditLog('XYZPREFIX123', 'ABC', 'A', 1);
+CFG.MIN_SCAN_LEN = 3;
+CFG.REVERSE_MIN_RATIO = 0.2;
+for (const station of ['ALL', 'A', 'B']) {
+    liveScanSession.stationFilter = station;
+    for (const mode of ['flex', 'exact']) {
+        CFG.SCAN_MATCH_MODE = mode;
+        for (const reverse of [false, true]) {
+            CFG.ALLOW_REVERSE_MATCH = reverse;
+            const lookup = createAuditLookup();
+            for (const code of ['123', 'ABC', 'prefix-123', 'X123', 'FIX', 'XALT123Z', 'ALT123', 'XYZPREFIX123', '12', '404']) {
+                if (lookup(code)?.record !== findRecordByBarcode(code)?.record) {
+                    throw Error('Batch lookup mismatch: ' + [station, mode, reverse, code]);
+                }
+            }
+        }
+    }
+}
+liveScanSession.stationFilter = 'ALL';
+CFG.SCAN_MATCH_MODE = 'flex';
+CFG.ALLOW_REVERSE_MATCH = false;
+const codes = Array.from({ length: 6000 }, (_, i) => 'QIT' + String(i).padStart(8, '0'));
+codes.forEach((code, i) => addAuditLog(code, code, 'A', i === 5999 ? 0 : 1));
+targetInput.value = codes.join(String.fromCharCode(10));
+onAuditTableSearch('');
+setAuditFilterStatus('ALL');
+const historyLookup = findAllRecordsForDUT;
+findAllRecordsForDUT = () => { throw Error('Bulk render performed a retest lookup'); };
+loadAuditTargetList();
+const table = document.getElementById('audit-table-tbody');
+if (auditState.targetList.length !== 6000 || (table.innerHTML.match(/audit-main-row/g) || []).length !== 100 ||
+    !table.innerHTML.includes(codes[0]) || table.innerHTML.includes(codes[100])) throw Error('Large checklist page 1');
+changeAuditPage(59);
+if (!table.innerHTML.includes(codes[5999])) throw Error('Missing last row');
+setAuditFilterStatus('KLIPPEL_FAIL');
+if (!table.innerHTML.includes(codes[5999]) || table.innerHTML.includes(codes[5998])) throw Error('QC filter across pages');
+setAuditFilterStatus('ALL');
+onAuditTableSearch(codes[5999]);
+if (!table.innerHTML.includes(codes[5999]) || table.innerHTML.includes(codes[0])) throw Error('Search across pages');
+findAllRecordsForDUT = historyLookup;
+handleAuditScan(codes[5999]);
+if (!loadAuditStateFromStorage() || auditState.targetList[5999].scanCount !== 1) throw Error('Last scan not persisted');
+console.log('  ✓ 6000 targets, pagination, QC, search, scan and restore');
+
+console.log('11. Large data analytics and paging');
+const histogram = computeHistogram(Array.from({ length: 250000 }, (_, i) => i % 500), 20);
+if (histogram.counts.reduce((sum, n) => sum + n, 0) !== 250000) throw Error('Histogram lost samples');
+
+const shared = { cleanSN: 'ALT1', cleanSeri: 'SAME', timestamp: new Date(100) };
+const fullMatch = { cleanSN: 'ALT2', cleanSeri: 'SAME', timestamp: new Date(100) };
+const earlier = { cleanSN: 'ALT2', cleanSeri: 'DIFFERENT', timestamp: new Date(50) };
+filteredTimelineData = [shared, fullMatch, earlier];
+const history = findAllRecordsForDUT(fullMatch);
+if (history.length !== 3 || history[0] !== earlier || history[1] !== shared || history[2] !== fullMatch) {
+    throw Error('History order or deduplication changed');
+}
+filteredTimelineData = [earlier];
+if (findAllRecordsForDUT(fullMatch).length !== 1) throw Error('Stale history after filtering');
+
+const records = timelineData.slice(-6000);
+records.forEach((rec, i) => {
+    rec.rawSN = rec.cleanSN;
+    rec.fileId = 'perf';
+    rec.id = String(i);
+});
+loadedFilesMap.set('perf', { fileId: 'perf', fileName: 'test.log', stationName: 'A', active: true, records });
+filteredTimelineData = records;
+calculateAnalysisKPIs();
+calculateMatrixData();
+if (matrixData.rows.length !== 6000 || !matrixData.rows[5999].hasFail) throw Error('Matrix totals');
+changeMatrixPage(59);
+const workspace = document.getElementById('analysis-workspace-content');
+if (!workspace.innerHTML.includes(codes[5999]) || workspace.innerHTML.includes(codes[0])) throw Error('Matrix paging');
+openCustomRecordsModal('test', records);
+changeDrilldownPage(59);
+const details = document.getElementById('drilldown-modal-tbody').innerHTML;
+if (!details.includes(codes[5999]) || details.includes(codes[0])) throw Error('Detail paging');
+closeDrilldownModal();
+console.log('  ✓ Histogram, history, matrix and drilldown verified');
+
+console.log('✅ AUDIT PASSED: ALL 11 CORE ENGINE SUITES ARE 100% OPERATIONAL!');
 `;
 
 const context = vm.createContext(Object.assign({}, global, {
