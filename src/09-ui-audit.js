@@ -15,7 +15,9 @@ function saveAuditStateToStorage() {
             scanLog: (auditState.scanLog || []).slice(0, 200)
         };
         localStorage.setItem(LS.AUDIT, JSON.stringify(serialized));
-    } catch (e) {}
+    } catch (e) {
+        showToast(_t('Không lưu được tiến độ. Hãy xuất Excel trước khi đóng ứng dụng.'), 'error');
+    }
 }
 
 function loadAuditStateFromStorage() {
@@ -31,7 +33,7 @@ function loadAuditStateFromStorage() {
             auditState.warnOnKlippelFail = parsed.warnOnKlippelFail !== false;
             auditState.strangerList = Array.isArray(parsed.strangerList) ? parsed.strangerList : [];
             auditState.scanLog = Array.isArray(parsed.scanLog) ? parsed.scanLog : [];
-            syncAuditFlatState();
+            syncAuditFlatState(false);
             return true;
         }
     } catch (e) {}
@@ -105,7 +107,7 @@ function createAuditGroupObject(name, rawLines, note = '', existingItems = null)
  * Đồng bộ trạng thái phẳng (auditState.targetList & auditState.scannedCount) từ danh sách các Group
  * Bảo đảm tương thích 100% với mọi hàm xuất báo cáo và bộ kiểm thử tự động.
  */
-function syncAuditFlatState() {
+function syncAuditFlatState(save = true) {
     if (!Array.isArray(auditState.groups)) {
         auditState.groups = [];
     }
@@ -145,7 +147,7 @@ function syncAuditFlatState() {
     auditState.targetList = allTargets;
     auditState.scannedCount = totalScanned;
     auditState.duplicateCount = totalDup;
-    saveAuditStateToStorage();
+    if (save) saveAuditStateToStorage();
     if (typeof updateStatusBar === 'function') updateStatusBar();
 }
 
@@ -245,6 +247,8 @@ function loadAuditTargetList(appendAsNewGroup = false) {
     const specs = parseRawTextIntoGroupSpecs(rawText, customGroupName);
     if (specs.length === 0) return;
 
+    auditPage = 0;
+    groupPage = 0;
     if (!appendAsNewGroup) {
         auditState.groups = [];
         auditState.scanLog = [];
@@ -363,6 +367,7 @@ async function handleAuditFileUpload(fileInput) {
  * 3) 'KLIPPEL_STATUS': Tách riêng Group Đạt (PASS), Group Lỗi (FAIL/NG) và Group Chưa Đo
  */
 function splitAuditIntoGroups(mode) {
+    const lookup = createAuditLookup();
     if (!auditState.targetList || auditState.targetList.length === 0) {
         showToast(_t('⚠️ Chưa có danh sách mục tiêu để tách Group. Hãy nạp danh sách hoặc bấm [Nạp Mẫu 4 Group].'), 'warning');
         return;
@@ -396,7 +401,7 @@ function splitAuditIntoGroups(mode) {
         allItems.forEach(item => {
             let groupKey = item.modelHint || '';
             if (!groupKey && loadedFilesMap.size > 0) {
-                const m = findRecordByBarcode(item.rawId);
+                const m = lookup(item.rawId);
                 if (m && m.record) {
                     groupKey = m.record.modelName ? `${m.record.modelName} (${m.record.stationName})` : m.record.stationName;
                 }
@@ -426,7 +431,7 @@ function splitAuditIntoGroups(mode) {
         const noLogList = [];
 
         allItems.forEach(item => {
-            const m = loadedFilesMap.size > 0 ? findRecordByBarcode(item.rawId) : null;
+            const m = loadedFilesMap.size > 0 ? lookup(item.rawId) : null;
             if (!m || !m.record) {
                 noLogList.push(item);
             } else if (isRecordPass(m.record)) {
@@ -669,12 +674,51 @@ function deleteSingleAuditGroup(groupId, evt) {
     });
 }
 
+const AUDIT_PAGE_SIZE = 100;
+let auditPage = 0;
+let auditPageGroup = null;
+
+function renderAuditPager(pager, total, size, page, handler) {
+    if (pager) pager.hidden = true;
+    const pages = Math.ceil(total / size);
+    page = Math.max(0, Math.min(page, pages - 1));
+    if (pager && pages > 1) {
+        pager.hidden = false;
+        pager.innerHTML = `
+            <button class="btn btn-sm btn-outline" onclick="${handler}(${page - 1})" ${page === 0 ? 'disabled' : ''}>◀</button>
+            <select class="settings-select" onchange="${handler}(Number(this.value))">
+                ${Array.from({ length: pages }, (_, i) =>
+                    `<option value="${i}" ${i === page ? 'selected' : ''}>${i * size + 1}–${Math.min((i + 1) * size, total)}</option>`
+                ).join('')}
+            </select>
+            <button class="btn btn-sm btn-outline" onclick="${handler}(${page + 1})" ${page === pages - 1 ? 'disabled' : ''}>▶</button>`;
+    }
+    return page;
+}
+
+const GROUP_PAGE_SIZE = 40;
+let groupPage = 0;
+let lastActiveGroup = null;
+
+function changeAuditGroupPage(page) {
+    groupPage = page;
+    renderAuditGroupsPanel(createAuditLookup());
+    document.getElementById('audit-groups-deck').scrollLeft = 0;
+}
+
+function changeAuditPage(page) {
+    auditPage = page;
+    renderAuditTable();
+}
+
 function setAuditFilterStatus(status) {
+    auditPage = 0;
     auditState.filterStatus = status || 'ALL';
     renderAuditTable();
 }
 
 function onAuditTableSearch(q) {
+    auditPage = 0;
     auditState.searchQuery = String(q || '').trim();
     renderAuditTable();
 }
@@ -775,7 +819,7 @@ function handleAuditScan(rawBarcode) {
         logEntry.groupName = owningGroup ? owningGroup.name : (item.groupName || 'Group #1');
         logEntry.targetItem = item;
 
-        syncAuditFlatState();
+        syncAuditFlatState(false);
 
         if (isKlippelFail && auditState.warnOnKlippelFail) {
             playScanSound('FAIL');
@@ -1012,6 +1056,7 @@ function getActiveAuditViewItems() {
  * Render toàn bộ bảng điều khiển Đối Soát Đa Group (Multi-Group Audit Dashboard)
  */
 function renderAuditDashboard() {
+    const lookup = createAuditLookup();
     // Khôi phục từ bộ nhớ nếu chưa khởi tạo
     if ((!auditState.groups || auditState.groups.length === 0) && (!auditState.targetList || auditState.targetList.length === 0)) {
         loadAuditStateFromStorage();
@@ -1041,7 +1086,7 @@ function renderAuditDashboard() {
     let qcFailInList = 0;
     if (loadedFilesMap.size > 0) {
         viewItems.forEach(it => {
-            const m = findRecordByBarcode(it.rawId);
+            const m = lookup(it.rawId);
             if (m && m.record && !isRecordPass(m.record)) qcFailInList++;
         });
     }
@@ -1087,7 +1132,7 @@ function renderAuditDashboard() {
     }
 
     // Render danh sách thẻ Group (Group Control Cards)
-    renderAuditGroupsPanel();
+    renderAuditGroupsPanel(lookup);
 
     // Render Chip Lịch Sử Quét Trực Tiếp (Live Scan Chips)
     const chipsContainer = document.getElementById('audit-chips-container');
@@ -1141,13 +1186,13 @@ function renderAuditDashboard() {
         }
     }
 
-    renderAuditTable();
+    renderAuditTable(lookup);
 }
 
 /**
  * Render Bảng Điều Khiển Các Group Độc Lập (Multi-Group Control Deck)
  */
-function renderAuditGroupsPanel() {
+function renderAuditGroupsPanel(lookup) {
     const container = document.getElementById('audit-groups-deck');
     const countBadge = document.getElementById('audit-groups-count-badge');
     if (!container) return;
@@ -1157,6 +1202,13 @@ function renderAuditGroupsPanel() {
         countBadge.textContent = `${groups.length} Group`;
     }
 
+    if (lastActiveGroup !== auditState.activeGroupId) {
+        lastActiveGroup = auditState.activeGroupId;
+        const selected = groups.findIndex(g => g.id === lastActiveGroup);
+        groupPage = Math.floor(Math.max(0, selected) / GROUP_PAGE_SIZE);
+    }
+    groupPage = renderAuditPager(document.getElementById('audit-group-pager'),
+        groups.length, GROUP_PAGE_SIZE, groupPage, 'changeAuditGroupPage');
     if (groups.length === 0) {
         container.innerHTML = `
             <div style="text-align:center; padding:18px; color:var(--text-muted); border:1px dashed var(--border-color); border-radius:12px; width:100%;">
@@ -1192,7 +1244,8 @@ function renderAuditGroupsPanel() {
         </div>
     `;
 
-    groups.forEach((g, idx) => {
+    const offset = groupPage * GROUP_PAGE_SIZE;
+    groups.slice(offset, offset + GROUP_PAGE_SIZE).forEach((g, idx) => {
         const isSelected = auditState.activeGroupId === g.id;
         const gTotal = g.targetList.length;
         const gScanned = g.scannedCount || 0;
@@ -1203,7 +1256,7 @@ function renderAuditGroupsPanel() {
         let qcNgCount = 0;
         if (loadedFilesMap.size > 0) {
             g.targetList.forEach(it => {
-                const m = findRecordByBarcode(it.rawId);
+                const m = lookup(it.rawId);
                 if (m && m.record && !isRecordPass(m.record)) qcNgCount++;
             });
         }
@@ -1215,7 +1268,7 @@ function renderAuditGroupsPanel() {
                         <div class="agc-title" title="${escapeHtml(g.name)}">
                             ${g.locked ? '🔒' : (isDone ? '✅' : '📦')} ${escapeHtml(g.name)}
                         </div>
-                        <div class="agc-sub">${escapeHtml(g.note || _t('Group #{0} · Tạo lúc {1}', idx + 1, g.createdAt))}</div>
+                        <div class="agc-sub">${escapeHtml(g.note || _t('Group #{0} · Tạo lúc {1}', offset + idx + 1, g.createdAt))}</div>
                     </div>
                     <span class="agc-pct" style="color:${isDone ? '#10b981' : 'var(--accent-blue)'}; font-weight:800;">${gPct.toFixed(0)}%</span>
                 </div>
@@ -1261,7 +1314,13 @@ function toggleAuditRowAccordion(itemIndex) {
 /**
  * Render Bảng Danh Sách Thích Ứng 5 Cột + Hàng Accordion Mở Rộng
  */
-function renderAuditTable() {
+function renderAuditTable(lookup = createAuditLookup()) {
+    if (auditPageGroup !== auditState.activeGroupId) {
+        auditPageGroup = auditState.activeGroupId;
+        auditPage = 0;
+    }
+    const pager = document.getElementById('audit-pager');
+    if (pager) pager.hidden = true;
     const tbody = document.getElementById('audit-table-tbody');
     const countBadge = document.getElementById('audit-filtered-count-label');
     if (!tbody) return;
@@ -1279,7 +1338,7 @@ function renderAuditTable() {
     const filtered = viewItems.filter(item => {
         const isScanned = (item.scanCount || 0) > 0;
         const isDup = (item.scanCount || 0) > 1;
-        const m = loadedFilesMap.size > 0 ? findRecordByBarcode(item.rawId) : null;
+        const m = loadedFilesMap.size > 0 ? lookup(item.rawId) : null;
         const rec = m ? m.record : null;
         const isQcFail = rec ? !isRecordPass(rec) : false;
         const isNoLog = loadedFilesMap.size > 0 && !rec;
@@ -1307,7 +1366,9 @@ function renderAuditTable() {
     }
 
     let html = '';
-    filtered.forEach(item => {
+    auditPage = renderAuditPager(pager, filtered.length, AUDIT_PAGE_SIZE, auditPage, 'changeAuditPage');
+    const start = auditPage * AUDIT_PAGE_SIZE;
+    filtered.slice(start, start + AUDIT_PAGE_SIZE).forEach(item => {
         const isDone = (item.scanCount || 0) > 0;
         const isDup = (item.scanCount || 0) > 1;
 
@@ -1335,7 +1396,7 @@ function renderAuditTable() {
         let errs = '';
 
         if (loadedFilesMap.size > 0) {
-            const matchRec = findRecordByBarcode(item.rawId);
+            const matchRec = lookup(item.rawId);
             if (matchRec && matchRec.record) {
                 rec = matchRec.record;
                 isPass = isRecordPass(rec);
@@ -1363,9 +1424,9 @@ function renderAuditTable() {
         }
 
         html += `
-            <tr class="${isDone ? 'row-scanned' : ''} audit-main-row" onclick="toggleAuditRowAccordion(${item.index})" style="cursor:pointer;">
+            <tr class="${isDone ? 'row-scanned' : ''} audit-main-row" onclick="toggleAuditRowAccordion(${item.globalIndex})" style="cursor:pointer;">
                 <td style="text-align:center; font-family:var(--font-mono); font-weight:700;">
-                    <span id="audit-acc-icon-${item.index}" style="font-size:10.5px; color:var(--text-muted); margin-right:4px;">▸</span>#${item.index}
+                    <span id="audit-acc-icon-${item.globalIndex}" style="font-size:10.5px; color:var(--text-muted); margin-right:4px;">▸</span>#${item.index}
                 </td>
                 <td>
                     <span class="meta-chip meta-chip-cyan" onclick="event.stopPropagation(); selectAuditGroup('${escapeHtml(item.groupId)}')">
@@ -1384,7 +1445,7 @@ function renderAuditTable() {
                     ${klippelCol}
                 </td>
             </tr>
-            <tr id="audit-accordion-${item.index}" class="audit-accordion-row hidden">
+            <tr id="audit-accordion-${item.globalIndex}" class="audit-accordion-row hidden">
                 <td colspan="5" style="background:var(--bg-surface-elevated); padding:10px 16px; border-bottom:1px solid var(--border-color);">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                         <div style="display:flex; flex-direction:column; gap:4px; font-size:11.5px;">
@@ -1418,6 +1479,11 @@ function renderAuditTable() {
         `;
     });
     tbody.innerHTML = html;
+    const wrapper = tbody.closest?.('.table-wrapper');
+    if (wrapper && wrapper.dataset.auditStart !== String(start)) {
+        wrapper.dataset.auditStart = String(start);
+        wrapper.scrollTop = 0;
+    }
 }
 
 function resetAuditList() {
@@ -1447,6 +1513,7 @@ function resetAuditList() {
  * Xuất Báo Cáo Đối Soát ra Excel (.xlsx) — Hỗ trợ xuất riêng 1 Group hoặc xuất Đa Sheet cho toàn bộ các Group
  */
 async function exportAuditReport(targetGroupId = null) {
+    const lookup = createAuditLookup();
     if (typeof ExcelJS === 'undefined') {
         showToast(_t('⚠️ Thư viện ExcelJS chưa sẵn sàng'), 'warning');
         return;
@@ -1489,7 +1556,7 @@ async function exportAuditReport(targetGroupId = null) {
     itemsPool.forEach((item, idx) => {
         let klStatus = '—', stName = '—', klErrs = '';
         if (loadedFilesMap.size > 0) {
-            const m = findRecordByBarcode(item.rawId);
+            const m = lookup(item.rawId);
             if (m && m.record) {
                 klStatus = isRecordPass(m.record) ? 'PASS' : 'FAIL';
                 stName = m.record.stationName || '—';
@@ -1529,6 +1596,7 @@ async function exportAuditReport(targetGroupId = null) {
  * Xuất Báo Cáo Đối Soát Đa Group ra tệp HTML độc lập tương tác
  */
 function exportAuditHTML() {
+    const lookup = createAuditLookup();
     if (!auditState.targetList || auditState.targetList.length === 0) {
         showToast(_t('⚠️ Không có dữ liệu đối soát để xuất.'), 'warning');
         return;
@@ -1548,7 +1616,7 @@ function exportAuditHTML() {
     const itemsJson = JSON.stringify(auditState.targetList.map(item => {
         let kl = '—', st = '—';
         if (loadedFilesMap.size > 0) {
-            const m = findRecordByBarcode(item.rawId);
+            const m = lookup(item.rawId);
             if (m && m.record) {
                 kl = isRecordPass(m.record) ? 'PASS' : 'FAIL';
                 st = m.record.stationName || '—';

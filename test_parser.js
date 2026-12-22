@@ -110,6 +110,7 @@ console.log('🧪 Starting Full System Audit for QIT Scanner v2...');
 
 const candidateDirs = [
     path.join(__dirname, '..', 'cũ', 'scanner'),
+    path.join(__dirname, '..', 'luu-tru-cu', 'scanner'),
     path.join(__dirname, '..', 'scanner'),
     path.join(__dirname, 'fixtures')
 ];
@@ -336,7 +337,63 @@ if (auditState.groups.length !== 2) {
 }
 console.log('  ✓ Auto-Split by Batch Size & Model/Klippel QC verified');
 
-console.log('✅ AUDIT PASSED: ALL 9 CORE ENGINE SUITES ARE 100% OPERATIONAL!');
+console.log('10. Large checklist and Klippel lookup parity');
+resetAllData();
+loadedFilesMap.set('perf', { active: true });
+function addAuditLog(cleanSN, cleanSeri, stationName, verdictOverall) {
+    const rec = { cleanSN, cleanSeri, stationName, verdictOverall, errors: [] };
+    timelineData.push(rec);
+    dictLookupClean.set(cleanSN, rec);
+    dictLookupSeri.set(cleanSeri, rec);
+}
+addAuditLog('PREFIX123', '123', 'A', 1);
+addAuditLog('ALT123', '123', 'B', 0);
+addAuditLog('XYZPREFIX123', 'ABC', 'A', 0);
+addAuditLog('XYZPREFIX123', 'ABC', 'A', 1);
+CFG.MIN_SCAN_LEN = 3;
+CFG.REVERSE_MIN_RATIO = 0.2;
+for (const station of ['ALL', 'A', 'B']) {
+    liveScanSession.stationFilter = station;
+    for (const mode of ['flex', 'exact']) {
+        CFG.SCAN_MATCH_MODE = mode;
+        for (const reverse of [false, true]) {
+            CFG.ALLOW_REVERSE_MATCH = reverse;
+            const lookup = createAuditLookup();
+            for (const code of ['123', 'ABC', 'prefix-123', 'X123', 'FIX', 'XALT123Z', 'ALT123', 'XYZPREFIX123', '12', '404']) {
+                if (lookup(code)?.record !== findRecordByBarcode(code)?.record) {
+                    throw Error('Batch lookup mismatch: ' + [station, mode, reverse, code]);
+                }
+            }
+        }
+    }
+}
+liveScanSession.stationFilter = 'ALL';
+CFG.SCAN_MATCH_MODE = 'flex';
+CFG.ALLOW_REVERSE_MATCH = false;
+const codes = Array.from({ length: 6000 }, (_, i) => 'QIT' + String(i).padStart(8, '0'));
+codes.forEach((code, i) => addAuditLog(code, code, 'A', i === 5999 ? 0 : 1));
+targetInput.value = codes.join(String.fromCharCode(10));
+onAuditTableSearch('');
+setAuditFilterStatus('ALL');
+const historyLookup = findAllRecordsForDUT;
+findAllRecordsForDUT = () => { throw Error('Bulk render performed a retest lookup'); };
+loadAuditTargetList();
+const table = document.getElementById('audit-table-tbody');
+if (auditState.targetList.length !== 6000 || (table.innerHTML.match(/audit-main-row/g) || []).length !== 100 ||
+    !table.innerHTML.includes(codes[0]) || table.innerHTML.includes(codes[100])) throw Error('Large checklist page 1');
+changeAuditPage(59);
+if (!table.innerHTML.includes(codes[5999])) throw Error('Missing last row');
+setAuditFilterStatus('KLIPPEL_FAIL');
+if (!table.innerHTML.includes(codes[5999]) || table.innerHTML.includes(codes[5998])) throw Error('QC filter across pages');
+setAuditFilterStatus('ALL');
+onAuditTableSearch(codes[5999]);
+if (!table.innerHTML.includes(codes[5999]) || table.innerHTML.includes(codes[0])) throw Error('Search across pages');
+findAllRecordsForDUT = historyLookup;
+handleAuditScan(codes[5999]);
+if (!loadAuditStateFromStorage() || auditState.targetList[5999].scanCount !== 1) throw Error('Last scan not persisted');
+console.log('  ✓ 6000 targets, pagination, QC, search, scan and restore');
+
+console.log('✅ AUDIT PASSED: ALL 10 CORE ENGINE SUITES ARE 100% OPERATIONAL!');
 `;
 
 const context = vm.createContext(Object.assign({}, global, {
